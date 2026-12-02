@@ -1,5 +1,6 @@
 /* Hommely recommendations + instant search. Everything stays on the visitor's device (localStorage). */
 (function () {
+  try { var u = new URLSearchParams(location.search); if (u.get('utm_source')) sessionStorage.setItem('hm_src', (u.get('utm_source') + ':' + (u.get('utm_content') || '')).slice(0, 60)); } catch (e) {}
   var C = window.HMC; if (!C) return;
   var ES = (document.documentElement.lang || '').toLowerCase().indexOf('es') === 0;
   var P = C.p, byCode = {}; P.forEach(function (p) { byCode[p.c] = p; });
@@ -16,7 +17,7 @@
     var host = a.closest('[id^="hf-"]'), code = host ? host.id.toUpperCase() : null;
     if (!code) { var c = a.closest('.fcard,.gift,.pick,.card,.srow,.hmr-card'); var el = c && c.querySelector('.code,.fcode,.scode,[data-code]'); if (el) code = (el.getAttribute('data-code') || el.textContent).trim(); }
     var href = a.getAttribute('href') || '', store = /amazon\.com/.test(href) ? 'amazon.com' : /amazon\./.test(href) ? 'amazon.ca' : /mid=53166/.test(href) ? 'well.ca' : /mid=54255/.test(href) ? 'tru earth' : /mid=53929/.test(href) ? 'artika' : /offerid=959514\.|mid=36311/.test(href) ? 'dyson' : /linksynergy/.test(href) ? 'rakuten' : 'other';
-    ga('affiliate_click', { item_id: code || '', retailer: store, page: path || 'home', link_url: href.split('?')[0] });
+    var tg = (href.match(/[?&]tag=([^&]+)/) || [])[1] || ''; var src = ''; try { src = (sessionStorage.getItem('hm_src') || ''); } catch (e) {} ga('affiliate_click', { item_id: code || '', retailer: store, page: path || 'home', link_url: href.split('?')[0], cta: a.getAttribute('data-cta') || '', tracking_id: tg, traffic_source: src });
     if (!code || !byCode[code]) return;
     var r = get('seen', []); r = [code].concat(r.filter(function (x) { return x !== code; })).slice(0, 12); set('seen', r);
     var m = get('int', {}), k = byCode[code].k; m[k] = (m[k] || 0) + 3; set('int', m);
