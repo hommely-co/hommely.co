@@ -49,7 +49,7 @@
   function store(href) { for (var i = 0; i < STORES.length; i++) if (STORES[i].re.test(href)) return STORES[i]; return null; }
 
   function fix(a) {
-    if (!a || !a.getAttribute) return;
+    if (!a || !a.getAttribute || a.hasAttribute('data-hm-keep')) return;
     var orig = a.getAttribute('data-hm-ca') || a.getAttribute('href') || '';
     var M = MARKETS[market], generic = GENERIC.test((a.textContent || '').trim()) || a.hasAttribute('data-hm-label');
     if (/amazon\.ca\//.test(orig)) {
