@@ -45,7 +45,7 @@ var d=document.querySelectorAll('.days');if(d.length){var n=new Date(),t0=new Da
 (function(){
 var S={get:function(k,d){try{var v=localStorage.getItem('hm_'+k);return v?JSON.parse(v):d}catch(e){return d}},set:function(k,v){try{localStorage.setItem('hm_'+k,JSON.stringify(v))}catch(e){}}};
 var ss={get:function(k){try{return sessionStorage.getItem('hm_'+k)}catch(e){return null}},set:function(k){try{sessionStorage.setItem('hm_'+k,'1')}catch(e){}}};
-var PAGECAT={"clever-kitchen":"kitchen","kitchen-gadgets-worth-buying":"kitchen","organize-everything":"organize","small-kitchen-organization":"organize","fridge-organization-reset":"organize","declutter-before-the-holidays":"organize","cozy-home":"cozy","cozy-winter-living-room":"cozy","slow-canadian-winter":"cozy","everyday-problem-solvers":"solvers","winter-proof-your-home":"solvers","home-but-smarter":"smart","smart-home-starter-kit":"smart","black-friday-without-regret":"smart","love-found":"love","gifts-for-her-under-50":"love","christmas-gifts":"gifts","stocking-stuffers-under-25":"gifts","gifts-for-him":"gifts","secret-santa-gifts-under-30":"gifts"};
+var PAGECAT={"clever-kitchen":"kitchen","kitchen-gadgets-worth-buying":"kitchen","organize-everything":"organize","small-kitchen-organization":"organize","fridge-organization-reset":"organize","declutter-before-the-holidays":"organize","cozy-home":"cozy","cozy-winter-living-room":"cozy","slow-canadian-winter":"cozy","everyday-problem-solvers":"solvers","winter-proof-your-home":"solvers","home-but-smarter":"smart","smart-home-starter-kit":"smart","black-friday-without-regret":"smart","love-found":"love","gifts-for-her-under-50":"love","christmas-gifts":"gifts","stocking-stuffers-under-25":"gifts","gifts-for-him":"gifts","secret-santa-gifts-under-30":"gifts","winter-pet-essentials":"pets","dry-winter-skin":"love"};
 var path=location.pathname.replace(/^\/+|\/+$/g,'').replace(/\.html$/,'');
 // interest model: decays 10% per visit day so recent interests win
 function track(cat,w){if(!cat)return;var m=S.get('int',{});m[cat]=(m[cat]||0)+w;S.set('int',m);}
@@ -65,7 +65,8 @@ function campaign(now){var y=now.getFullYear(),t=new Date(y,now.getMonth(),now.g
  if(t>=B&&t<=CM)return{id:'bfw'+y,cat:'smart',msg:'It’s Black Friday weekend. Five questions before you buy.',cta:'Read the checklist',href:'/black-friday-without-regret'};
  if(t>CM&&t<=new Date(y,11,17))return{id:'xm'+y,cat:'gifts',msg:dd(X)+' days until Christmas. Gifts they’ll actually use.',cta:'Open the Gift Guide',href:'/christmas-gifts'};
  if(t>new Date(y,11,17)&&t<X)return{id:'lm'+y,cat:'gifts',msg:'Last-minute? Check delivery dates on each listing before you order.',cta:'Stocking stuffers under $25',href:'/stocking-stuffers-under-25'};
- if(t>=X||t.getMonth()===0)return{id:'ny'+y,cat:'organize',msg:'New year, calmer home. Start with one drawer.',cta:'Get organized',href:'/declutter-before-the-holidays'};
+ if(t.getMonth()===0&&t.getDate()>=15)return{id:'skin'+y,cat:'love',msg:'Furnace-season skin? Here’s what actually helps.',cta:'Read the dry-skin guide',href:'/dry-winter-skin'};
+ if(t>=X||t.getMonth()===0)return{id:'ny'+y,cat:'organize',msg:'New year, calmer home. Start with one drawer.',cta:'Get organized',href:'/organize-everything'};
  if(t.getMonth()===1&&t.getDate()<=14)return{id:'vd'+y,cat:'love',msg:'Valentine’s Day is coming. Little luxuries under $50.',cta:'See the gifts',href:'/gifts-for-her-under-50'};
  return{id:'qz'+y+t.getMonth(),cat:'cozy',msg:'What’s your home personality? Find out in one minute.',cta:'Take the quiz',href:'/quiz'};}
 var C=campaign(new Date());window.hommelyCampaign=C;
