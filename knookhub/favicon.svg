@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><g transform="translate(0,0)">
+<defs>
+<radialGradient id="nook2Body" cx="0.32" cy="0.3" r="0.85"><stop offset="0" stop-color="#7AD9CB"></stop><stop offset="0.5" stop-color="#2A9D8F"></stop><stop offset="1" stop-color="#11544C"></stop></radialGradient>
+<linearGradient id="nook2Roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF9A80"></stop><stop offset="1" stop-color="#C2432C"></stop></linearGradient>
+<radialGradient id="nook2Door" cx="0.4" cy="0.3" r="0.8"><stop offset="0" stop-color="#F2FFFC"></stop><stop offset="1" stop-color="#97D1C7"></stop></radialGradient>
+<linearGradient id="nook2Wing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E8F83"></stop><stop offset="1" stop-color="#0E4A43"></stop></linearGradient>
+<radialGradient id="nook2Eye" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#55535F"></stop><stop offset="1" stop-color="#141318"></stop></radialGradient>
+<linearGradient id="nook2Beak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD271"></stop><stop offset="1" stop-color="#C98516"></stop></linearGradient>
+<filter id="nook2Blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter>
+<filter id="nook2Soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"></feGaussianBlur></filter>
+</defs>
+<circle cx="36" cy="60" r="6" fill="#F2B544"></circle><rect x="196" y="58" rx="2" fill="#7B5EA7" transform="rotate(25 201 63)"></rect><circle cx="210" cy="190" r="5" fill="#E8664F"></circle><rect x="26" y="180" width="10" height="10" rx="2" fill="#F2B544" transform="rotate(-20 31 185)"></rect>
+<ellipse cx="120" cy="216" rx="64" ry="9" fill="#0B3C36" opacity="0.3" filter="url(#nook2Blur)"></ellipse>
+<path d="M100 200 v12 M92 213 h16 M140 200 v12 M132 213 h16" stroke="#C98516" stroke-width="6" stroke-linecap="round"></path>
+<path d="M60 112 L120 60 L180 112 V186 a18 18 0 0 1 -18 18 H78 a18 18 0 0 1 -18 -18 Z" fill="url(#nook2Body)"></path>
+<path d="M58 148 q-24 6 -20 32 q18 -2 22 -16z" fill="url(#nook2Wing)"></path>
+<path d="M182 148 q24 6 20 32 q-18 -2 -22 -16z" fill="url(#nook2Wing)"></path>
+<ellipse cx="88" cy="128" rx="10" ry="30" fill="#FFFFFF" opacity="0.28" filter="url(#nook2Soft)"></ellipse>
+<ellipse cx="120" cy="172" rx="26" ry="24" fill="#0E4A43" opacity="0.35" transform="translate(0 3)"></ellipse>
+<ellipse cx="120" cy="172" rx="26" ry="24" fill="url(#nook2Door)"></ellipse>
+<path d="M44 118 L120 52 L196 118" stroke="#8C2D1D" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.5" transform="translate(0 4)"></path>
+<path d="M44 118 L120 52 L196 118" stroke="url(#nook2Roof)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+<path d="M60 108 L118 58" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.45"></path>
+<circle cx="100" cy="122" r="9" fill="url(#nook2Eye)"></circle><circle cx="140" cy="122" r="9" fill="url(#nook2Eye)"></circle>
+<circle cx="103" cy="118.5" r="3.2" fill="#FFFFFF"></circle><circle cx="143" cy="118.5" r="3.2" fill="#FFFFFF"></circle>
+<path d="M111 134 l9 12 l9 -12z" fill="url(#nook2Beak)" stroke="#E5A532" stroke-width="3" stroke-linejoin="round"></path>
+</g></svg>

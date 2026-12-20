@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pide tu cotización gratis | Knook Hub</title>
+<meta name="description" content="Cuéntanos qué necesitas en casa y te conectamos con un maestro de confianza cerca de ti. Cotización gratis.">
+
+<link rel="canonical" href="https://hommelyhub.com/request">
+<link rel="alternate" hreflang="es" href="https://hommelyhub.com/request">
+<link rel="alternate" hreflang="en" href="https://hommelyhub.com/en/request">
+<link rel="alternate" hreflang="x-default" href="https://hommelyhub.com/request">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Knook Hub">
+<meta property="og:title" content="Pide tu cotización gratis | Knook Hub">
+<meta property="og:description" content="Cuéntanos qué necesitas en casa y te conectamos con un maestro de confianza cerca de ti. Cotización gratis.">
+<meta property="og:url" content="https://hommelyhub.com/request">
+<meta property="og:image" content="https://hommelyhub.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1C6B62">
+<meta name="apple-mobile-web-app-title" content="Knook Hub">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="/knook.css">
+<script>document.documentElement.classList.add('js')</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Knook Hub", "url": "https://hommelyhub.com/", "logo": "https://hommelyhub.com/icon-512.png", "parentOrganization": {"@type": "Organization", "name": "Hommely", "url": "https://hommely.co/"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top"><div class="wrap">
+<a class="logo" href="/"><img src="/img/nook.svg" alt="" width="46" height="46"><b>Knook Hub</b></a>
+<nav class="nav" aria-label="Principal"><a href="/#servicios">Servicios</a><a href="/#como">Cómo funciona</a><a href="/pros">Soy maestro</a><a class="lang" href="/en/request" hreflang="en" lang="en">English</a></nav>
+</div></header>
+
+<main id="main" class="page"><div class="wrap">
+<div class="head"><span class="eyebrow">Knook Hub</span><h1>Pide tu cotización gratis</h1><p class="note" style="font-size:1.1rem">Tres pasos cortos. Un maestro de confianza te responde con el precio antes de empezar.</p></div>
+<div class="formgrid">
+<div class="card">
+<ol class="stepper" aria-hidden="true"><li data-s="0" class="on">1. Servicio</li><li data-s="1">2. Detalles</li><li data-s="2">3. Contacto</li></ol>
+<form name="service-request" method="POST" action="/gracias" data-netlify="true" netlify-honeypot="bot-field" id="reqform">
+<input type="hidden" name="form-name" value="service-request">
+<input type="hidden" name="language" value="es">
+<p class="hp"><label>Leave empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+<fieldset class="step on" data-step="0">
+<legend>Servicio</legend>
+<div class="field"><label for="service">Servicio</label><select id="service" name="service" required><option value="">Elige un servicio</option><option value="plumbing">Plomería</option><option value="electrical">Electricidad</option><option value="painting">Pintura</option><option value="handyman">Arreglos y montaje</option><option value="cleaning">Limpieza</option><option value="installation">Instalaciones</option><option value="other">Otro trabajo en casa</option></select></div>
+<div class="field"><label for="what">¿Qué hay que hacer?</label><input type="text" id="what" name="what" required placeholder="Ej.: el lavamanos del baño está tapado"></div>
+<div class="row"><span></span><button type="button" class="btn am" data-next>Siguiente</button></div>
+</fieldset>
+<fieldset class="step" data-step="1">
+<legend>Detalles</legend>
+<div class="field"><label for="details">Cuéntanos más (opcional)</label><textarea id="details" name="details" placeholder="Tamaño, materiales, fotos que puedas enviar después, acceso, etc."></textarea></div>
+<div class="two"><div class="field"><label for="city">Ciudad o municipio</label><input type="text" id="city" name="city" required autocomplete="address-level2"></div>
+<div class="field"><label for="area">Barrio o zona</label><input type="text" id="area" name="postal_or_area"></div></div>
+<div class="field"><label for="date">¿Para qué fecha? (opcional)</label><input type="date" id="date" name="date"></div>
+<div class="field"><span class="q" id="tq">Horario preferido</span><div role="radiogroup" aria-labelledby="tq"><div class="opts"><label><input type="radio" name="time" value="morning"> Mañana</label><label><input type="radio" name="time" value="afternoon"> Tarde</label><label><input type="radio" name="time" value="evening"> Noche</label><label><input type="radio" name="time" value="any"> Cualquier hora</label></div></div></div>
+<div class="field"><span class="q" id="fq">¿Es una sola vez?</span><div role="radiogroup" aria-labelledby="fq"><div class="opts"><label><input type="radio" name="frequency" value="once"> Una sola vez</label><label><input type="radio" name="frequency" value="recurring"> Lo necesito seguido</label></div></div></div>
+<div class="row"><button type="button" class="btn ghost" data-back>Atrás</button><button type="button" class="btn am" data-next>Siguiente</button></div>
+</fieldset>
+<fieldset class="step" data-step="2">
+<legend>Contacto</legend>
+<div class="field"><label for="name">Tu nombre</label><input type="text" id="name" name="name" required autocomplete="name"></div>
+<div class="two"><div class="field"><label for="phone">Celular o WhatsApp</label><input type="tel" id="phone" name="phone" required autocomplete="tel"></div>
+<div class="field"><label for="email">Correo electrónico</label><input type="email" id="email" name="email" autocomplete="email"></div></div>
+<div class="field"><span class="q" id="cq">¿Cómo prefieres que te contactemos?</span><div role="radiogroup" aria-labelledby="cq"><div class="opts"><label><input type="radio" name="contact_by" value="whatsapp"> WhatsApp</label><label><input type="radio" name="contact_by" value="call"> Llamada</label><label><input type="radio" name="contact_by" value="email"> Correo</label></div></div></div>
+<label class="consent"><input type="checkbox" name="consent" value="yes" required> <span>Acepto que Knook Hub comparta mi pedido solo con el maestro que tome el trabajo, según los <a href="/terminos">términos</a>.</span></label>
+<div class="row"><button type="button" class="btn ghost" data-back>Atrás</button><button type="submit" class="btn need">Enviar mi pedido</button></div>
+</fieldset>
+</form>
+</div>
+<aside class="aside"><img src="/img/pip-hello.svg" alt="" width="200" height="200"><h2 style="font-size:1.4rem">Lo que pasa después</h2><ol><li>Revisamos tu pedido.</li><li>Un maestro de confianza te contacta con el precio.</li><li>Tú decides si lo aceptas.</li></ol></aside>
+</div>
+</div></main>
+<script src="/knook.js" defer></script>
+<footer><div class="wrap">
+<p>© 2026 Knook Hub · Knook Hub es parte de Hommely.</p>
+<nav aria-label="Pie de página"><a href="/terminos">Términos y privacidad</a><a href="https://wa.me/19059369958">WhatsApp</a><a href="https://hommely.co/">Productos para el hogar en hommely.co</a></nav>
+</div></footer>
+</body>
+</html>
