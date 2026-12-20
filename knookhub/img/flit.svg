@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<defs>
+<linearGradient id="flit2Back" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6E53A6"></stop><stop offset="1" stop-color="#3B2A66"></stop></linearGradient>
+<linearGradient id="flit2Body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9478C8"></stop><stop offset="1" stop-color="#4E3884"></stop></linearGradient>
+<linearGradient id="flit2Front" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D6C8F0"></stop><stop offset="1" stop-color="#8C73BF"></stop></linearGradient>
+<radialGradient id="flit2Head" cx="0.35" cy="0.3" r="0.85"><stop offset="0" stop-color="#B9A2E3"></stop><stop offset="0.5" stop-color="#7B5EA7"></stop><stop offset="1" stop-color="#40306E"></stop></radialGradient>
+<linearGradient id="flit2Beak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD271"></stop><stop offset="1" stop-color="#C98516"></stop></linearGradient>
+<filter id="flit2Blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"></feGaussianBlur></filter>
+</defs>
+<rect x="14" y="150" rx="2" fill="#E8664F" transform="rotate(20 18 154)"></rect><circle cx="30" cy="176" r="5" fill="#F2B544"></circle><rect x="8" y="190" width="10" height="10" rx="2" fill="#2A9D8F" transform="rotate(-25 12 194)"></rect><circle cx="44" cy="200" r="4" fill="#E8664F"></circle><circle cx="200" cy="40" r="5" fill="#2A9D8F"></circle>
+<ellipse cx="130" cy="214" rx="56" ry="7" fill="#2A1E4A" opacity="0.22" filter="url(#flit2Blur)"></ellipse>
+<polygon points="56,142 22,118 30,156" fill="url(#flit2Back)"></polygon>
+<polygon points="74,124 150,58 134,132" fill="url(#flit2Back)"></polygon>
+<polygon points="52,144 194,110 140,176" fill="url(#flit2Body)"></polygon>
+<polygon points="52,144 140,176 120,150" fill="#3B2A66" opacity="0.45"></polygon>
+<polygon points="96,138 172,66 152,152" fill="url(#flit2Front)"></polygon>
+<polygon points="96,138 172,66 128,128" fill="#FFFFFF" opacity="0.25"></polygon>
+<circle cx="182" cy="112" r="24" fill="url(#flit2Head)"></circle>
+<ellipse cx="174" cy="100" rx="8" ry="5" fill="#FFFFFF" opacity="0.4" transform="rotate(-30 174 100)"></ellipse>
+<polygon points="203,107 223,115 203,123" fill="url(#flit2Beak)" stroke="#E5A532" stroke-width="3" stroke-linejoin="round"></polygon>
+<circle cx="189" cy="106" r="6.5" fill="#1A1820"></circle><circle cx="191" cy="103.5" r="2.4" fill="#FFFFFF"></circle>
+<circle cx="180" cy="123" r="6" fill="#F28F7C" opacity="0.6"></circle>
+</svg>

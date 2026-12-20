@@ -1,0 +1,28 @@
+{
+  "name": "Knook Hub",
+  "short_name": "Knook Hub",
+  "lang": "es",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FBF6EE",
+  "theme_color": "#1C6B62",
+  "description": "Knook Hub te conecta con plomeros, electricistas, pintores, maestros de obra, limpieza e instaladores de confianza cerca de ti. Pide tu cotización gratis.",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
