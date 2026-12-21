@@ -130,4 +130,4 @@ const pick=()=>{const vs=synth.getVoices().filter(v=>/^en/i.test(v.lang));return
 btns.forEach(b=>b.addEventListener('click',()=>{const t=b.closest('.teller');const was=cur===t;synth.cancel();reset();if(was)return;
 const text=[...t.querySelectorAll('.say,.catch')].map(p=>p.textContent.replace(/[“”]/g,'')).join(' ');const u=new SpeechSynthesisUtterance(text);const c=V[t.dataset.voice]||{};u.pitch=c.pitch??1;u.rate=c.rate??1;u.volume=c.volume??1;u.lang='en-CA';const v=pick();if(v)u.voice=v;
 u.onend=u.onerror=()=>{if(cur===t)reset()};cur=t;t.classList.add('speaking');b.setAttribute('aria-pressed','true');b.querySelector('span').textContent='Stop';synth.speak(u)}));
-window.addEventListener('pagehide',()=>synth.cancel())})();</script></body></html>
+window.addEventListener('pagehide',()=>synth.cancel())})();</script><script src="/spark.js" defer></script></body></html>
