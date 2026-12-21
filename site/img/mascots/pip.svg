@@ -8,10 +8,21 @@
 <filter id="pipHBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter>
 <filter id="pipHSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"></feGaussianBlur></filter>
 </defs>
+<style>
+.pip-wl{transform-origin:56px 130px;animation:pipFlapL 2.6s ease-in-out infinite}
+.pip-wr{transform-origin:184px 130px;animation:pipFlapR 2.6s ease-in-out infinite}
+@keyframes pipFlapL{0%,46%,100%{transform:rotate(0)}54%{transform:rotate(42deg)}62%{transform:rotate(4deg)}70%{transform:rotate(38deg)}80%{transform:rotate(0)}}
+@keyframes pipFlapR{0%,46%,100%{transform:rotate(0)}54%{transform:rotate(-42deg)}62%{transform:rotate(-4deg)}70%{transform:rotate(-38deg)}80%{transform:rotate(0)}}
+@media (prefers-reduced-motion:reduce){.pip-wl,.pip-wr{animation:none}}
+.pip-bk{transform-origin:120px 131px;animation:pipTalk 2.6s ease-in-out infinite}
+@keyframes pipTalk{0%,8%,30%,100%{transform:scaleY(1)}11%{transform:scaleY(1.35)}14%{transform:scaleY(.85)}17%{transform:scaleY(1.3)}20%{transform:scaleY(.9)}23%{transform:scaleY(1.25)}26%{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){.pip-bk{animation:none}}
+</style>
+
 <circle cx="40" cy="50" r="6" fill="#E8664F"></circle><rect x="190" y="40" rx="2" fill="#2A9D8F" transform="rotate(20 195 45)"></rect><circle cx="205" cy="186" r="5" fill="#7B5EA7"></circle><rect x="28" y="176" width="10" height="10" rx="2" fill="#E8664F" transform="rotate(-15 33 181)"></rect><ellipse cx="120" cy="214" rx="62" ry="9" fill="#7A5410" opacity="0.28" filter="url(#pipHBlur)"></ellipse>
 <path d="M112 74 q4 -22 18 -24 q-4 14 2 24" fill="url(#pipHWing)"></path><path d="M104 196 v14 M96 212 h16 M136 196 v14 M128 212 h16" stroke="#C4472F" stroke-width="6" stroke-linecap="round"></path><ellipse cx="120" cy="135" rx="72" ry="68" fill="url(#pipHBody)"></ellipse>
-<ellipse cx="120" cy="160" rx="44" ry="36" fill="url(#pipHBelly)"></ellipse><path d="M54 126 q-28 10 -18 40 q24 -4 30 -26z" fill="url(#pipHWing)"></path><path d="M186 126 q28 10 18 40 q-24 -4 -30 -26z" fill="url(#pipHWing)"></path><ellipse cx="94" cy="92" rx="24" ry="13" fill="#FFFFFF" opacity="0.55" transform="rotate(-25 94 92)" filter="url(#pipHSoft)"></ellipse><circle cx="98" cy="120" r="9" fill="url(#pipHEye)"></circle><circle cx="142" cy="120" r="9" fill="url(#pipHEye)"></circle>
-<circle cx="101" cy="116.5" r="3.2" fill="#FFFFFF"></circle><circle cx="145" cy="116.5" r="3.2" fill="#FFFFFF"></circle><circle cx="84" cy="139" r="9" fill="#F28F7C" opacity="0.6" filter="url(#pipHSoft)"></circle><circle cx="156" cy="139" r="9" fill="#F28F7C" opacity="0.6" filter="url(#pipHSoft)"></circle><path d="M110 131 l10 15 l10 -15z" fill="url(#pipHBeak)" stroke="#E0624A" stroke-width="3" stroke-linejoin="round"></path>
+<ellipse cx="120" cy="160" rx="44" ry="36" fill="url(#pipHBelly)"></ellipse><path class="pip-wl" d="M54 126 q-28 10 -18 40 q24 -4 30 -26z" fill="url(#pipHWing)"></path><path class="pip-wr" d="M186 126 q28 10 18 40 q-24 -4 -30 -26z" fill="url(#pipHWing)"></path><ellipse cx="94" cy="92" rx="24" ry="13" fill="#FFFFFF" opacity="0.55" transform="rotate(-25 94 92)" filter="url(#pipHSoft)"></ellipse><circle cx="98" cy="120" r="9" fill="url(#pipHEye)"></circle><circle cx="142" cy="120" r="9" fill="url(#pipHEye)"></circle>
+<circle cx="101" cy="116.5" r="3.2" fill="#FFFFFF"></circle><circle cx="145" cy="116.5" r="3.2" fill="#FFFFFF"></circle><circle cx="84" cy="139" r="9" fill="#F28F7C" opacity="0.6" filter="url(#pipHSoft)"></circle><circle cx="156" cy="139" r="9" fill="#F28F7C" opacity="0.6" filter="url(#pipHSoft)"></circle><path class="pip-bk" d="M110 131 l10 15 l10 -15z" fill="url(#pipHBeak)" stroke="#E0624A" stroke-width="3" stroke-linejoin="round"></path>
 <ellipse cx="116" cy="134" rx="3" ry="1.6" fill="#FFFFFF" opacity="0.6"></ellipse>
 
 </svg>
