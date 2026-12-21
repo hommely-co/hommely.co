@@ -128,7 +128,7 @@
   const spots = () => {
     const w = innerWidth, h = innerHeight, s = btn.offsetWidth;
     if (w < 640) return [[0, 0], [0, -h * 0.25]];
-    return [[0, 0], [0, -h * 0.35], [-(w - s - 36), 0], [-(w - s - 36), -h * 0.3], [-w * 0.4, -12]];
+    return [[0, 0], [0, -h * 0.3], [0, -h * 0.55], [-w * 0.12, -h * 0.42]];
   };
   let k = 0, timer = null;
   const wander = () => {
