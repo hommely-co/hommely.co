@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<defs>
+<radialGradient id="sp_bg" cx="0.5" cy="0.42" r="0.75"><stop offset="0" stop-color="#FFF8F4"/><stop offset="1" stop-color="#F7CFC3"/></radialGradient>
+<radialGradient id="sp_glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFE2B0" stop-opacity="0.85"/><stop offset="1" stop-color="#FFE2B0" stop-opacity="0"/></radialGradient>
+<radialGradient id="sp_body" cx="0.34" cy="0.26" r="0.9"><stop offset="0" stop-color="#FFC6B5"/><stop offset="0.38" stop-color="#F58466"/><stop offset="0.75" stop-color="#D9573D"/><stop offset="1" stop-color="#9E3520"/></radialGradient>
+<linearGradient id="sp_side" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B8432B"/><stop offset="1" stop-color="#6E2416"/></linearGradient>
+<radialGradient id="sp_eye" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#55535F"/><stop offset="1" stop-color="#141318"/></radialGradient>
+<linearGradient id="sp_streak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8664F" stop-opacity="0.5"/><stop offset="1" stop-color="#E8664F" stop-opacity="0"/></linearGradient>
+<radialGradient id="sp_shadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#6E2416" stop-opacity="0.35"/><stop offset="1" stop-color="#6E2416" stop-opacity="0"/></radialGradient>
+<radialGradient id="sp_hl" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.75"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+<radialGradient id="sp_blush" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFB3A3" stop-opacity="0.95"/><stop offset="1" stop-color="#FFB3A3" stop-opacity="0"/></radialGradient>
+<filter id="sp_blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+<filter id="sp_soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter>
+<filter id="sp_ds" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#6E2416" flood-opacity="0.3"/></filter>
+<filter id="sp_cs" x="-80%" y="-80%" width="260%" height="260%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.2" flood-color="#6E2416" flood-opacity="0.3"/></filter>
+</defs>
+
+<circle cx="120" cy="112" r="96" fill="url(#sp_glow)"/>
+<!-- ground shadow, small because Spark is jumping -->
+<ellipse cx="120" cy="212" rx="46" ry="8" fill="url(#sp_shadow)"/>
+<!-- confetti burst -->
+<g filter="url(#sp_cs)">
+<path d="M36 48 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4z" fill="#F2B544"/>
+<path d="M206 168 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3z" fill="#2A9D8F"/>
+<path d="M200 30 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2z" fill="#E8664F"/>
+<circle cx="208" cy="64" r="4.5" fill="#7B5EA7"/>
+<circle cx="26" cy="178" r="4.5" fill="#2A9D8F"/>
+<rect x="20" y="110" width="8" height="8" rx="2" fill="#E8664F" transform="rotate(30 24 114)"/>
+<rect x="212" y="114" width="8" height="5" rx="1.5" fill="#F2B544" transform="rotate(-25 216 116)"/>
+<circle cx="56" cy="24" r="3.2" fill="#2A9D8F"/>
+<rect x="48" y="196" width="7" height="7" rx="1.5" fill="#F2B544" transform="rotate(45 51 199)"/>
+<circle cx="190" cy="206" r="3.4" fill="#E8664F"/>
+<path d="M120 10 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2z" fill="#F2B544"/>
+</g>
+<!-- twinkle rays around the star -->
+<g stroke="#F2B544" stroke-width="3" stroke-linecap="round" opacity="0.8">
+<path d="M66 62 l-9 -8"/><path d="M174 62 l9 -8"/><path d="M58 116 l-11 0"/><path d="M182 116 l11 0"/>
+</g>
+<!-- Spark: same rounded star shape, tilted, extruded for depth -->
+<g transform="translate(120 112) scale(0.76) rotate(-10) translate(-120 -120)" filter="url(#sp_ds)">
+<polygon points="120,44 143.5,95.6 199.9,102 158,140.4 169.4,196 120,168 70.6,196 82,140.4 40.1,102 96.5,95.6" fill="url(#sp_side)" stroke="url(#sp_side)" stroke-width="20" stroke-linejoin="round" transform="translate(3 9)"/>
+<polygon points="120,44 143.5,95.6 199.9,102 158,140.4 169.4,196 120,168 70.6,196 82,140.4 40.1,102 96.5,95.6" fill="url(#sp_body)" stroke="url(#sp_body)" stroke-width="20" stroke-linejoin="round"/>
+<!-- rim light -->
+
+<ellipse cx="102" cy="80" rx="15" ry="27" fill="url(#sp_hl)" transform="rotate(25 102 80)"/>
+<ellipse cx="96" cy="66" rx="3.5" ry="6" fill="#FFFFFF" opacity="0.8" transform="rotate(25 96 66)"/>
+<circle cx="106" cy="124" r="8.5" fill="url(#sp_eye)"/><circle cx="134" cy="124" r="8.5" fill="url(#sp_eye)"/>
+<circle cx="108.8" cy="120.4" r="3" fill="#FFFFFF"/><circle cx="136.8" cy="120.4" r="3" fill="#FFFFFF"/>
+<circle cx="104" cy="127.5" r="1.1" fill="#FFFFFF" opacity="0.7"/><circle cx="132" cy="127.5" r="1.1" fill="#FFFFFF" opacity="0.7"/>
+<circle cx="92" cy="141" r="11" fill="url(#sp_blush)"/><circle cx="148" cy="141" r="11" fill="url(#sp_blush)"/>
+<path d="M108 139 Q120 156 132 139 Z" fill="#5A1E14" stroke="#2B2A33" stroke-width="3.2" stroke-linejoin="round"/>
+<path d="M114 147 Q120 151 126 147" stroke="#F28F7C" stroke-width="3" stroke-linecap="round" fill="none"/>
+</g>
+</svg>

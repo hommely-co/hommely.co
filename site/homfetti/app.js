@@ -1,0 +1,1012 @@
+/* Homfetti by Hommely: gift draws, wish lists and invitations for every celebration.
+   No accounts: each person gets a private link. Links and keys stay on this device (localStorage). */
+(function () {
+  "use strict";
+  var API = "/api/homfetti";
+  var STORE = "homfetti:groups";
+  var AMAZON_TAG = "hommely-20";
+  var app = document.getElementById("app");
+
+  // ---------- Event types ----------
+  var T = {
+    "secret-santa": { label: "Secret Santa", color: "var(--spark)", draw: true, blurb: "Draw names, share lists, keep it secret.", name: "Our Secret Santa", say: "Everyone gets one name and nobody knows who has theirs. I'll keep every secret, promise." },
+    "secret-friend": { label: "Secret Friend", color: "var(--teal)", draw: true, blurb: "Amigo secreto for friends, office or class.", name: "Secret Friend exchange", say: "A Secret Friend swap is my favourite game. Draw a name, find the perfect gift, then guess who had you!" },
+    "valentines": { label: "Valentine's & friendship", color: "#d9467a", draw: true, blurb: "Love and friendship swaps, all February long.", name: "Love & friendship swap", say: "Little notes, sweet gifts and a secret friend to spoil. Let's make it a happy one." },
+    "white-elephant": { label: "White Elephant swap", color: "var(--flit)", order: true, blurb: "Yankee swap with a fair random turn order.", name: "White Elephant swap", say: "Everyone brings one wrapped gift, I pick a fair turn order, and the stealing begins. Shh, I'm rooting for the funny ones." },
+    "christmas-family": { label: "Family Christmas lists", color: "var(--teal)", blurb: "Everyone shares a list. No draw needed.", name: "Family Christmas", say: "Everybody makes a list, everybody can peek at the others, and nobody gets two of the same thing." },
+    "nino-dios": { label: "Letters to Niño Dios", color: "var(--pip)", kids: true, blurb: "The little ones write their wishes.", name: "Letters to Niño Dios", say: "The little ones tell me their wishes, and the grown-ups quietly mark what's already taken." },
+    "santa-letter": { label: "Letters to Santa", color: "var(--spark)", kids: true, blurb: "Kids' wish lists, grown-ups keep the magic.", name: "Letters to Santa", say: "Kids write their letters here. Grown-ups see what's taken, and the kids never do." },
+    "birthday": { label: "Birthday", color: "var(--flit)", honoree: true, blurb: "Invitations, RSVPs and a gift list.", name: "Birthday party", say: "Who's turning a year more fabulous? Let's send the invitations and make a gift list." },
+    "baby-shower": { label: "Baby shower", color: "var(--teal)", honoree: true, blurb: "A registry guests can split and share.", name: "Baby shower", say: "Tiny socks, big love. Guests pick from the registry, and nobody brings the same stroller twice." },
+    "wedding": { label: "Wedding", color: "var(--pip)", honoree: true, blurb: "Registry, RSVPs and invitations.", name: "Our wedding", say: "A registry for the big day: from teaspoons to big-ticket items guests can share." },
+    "new-home": { label: "New home", color: "var(--teal)", honoree: true, blurb: "Housewarming list and invitations.", name: "Housewarming", say: "New keys, new nest! Let's make a housewarming list so friends know what you really need." },
+    "new-years-eve": { label: "New Year's Eve party", color: "var(--pip)", blurb: "Invitations, RSVPs and who brings what.", name: "New Year's Eve party", say: "Three, two, one, confetti! Let's invite everyone and make a list of what the party needs, so friends can say \"I'll bring that\"." },
+    "family": { label: "Family wish lists all year", color: "var(--flit)", blurb: "A private family group for every occasion.", name: "Our family", say: "One private place for the whole family's wish lists, all year long. Birthdays, holidays, just because." },
+    "other": { label: "Any celebration", color: "var(--pip)", blurb: "Graduations, anniversaries, Mother's Day...", name: "Our celebration", say: "Any reason is a good reason to celebrate. Tell me about it!" }
+  };
+  var ORDER = ["secret-santa", "secret-friend", "white-elephant", "christmas-family", "nino-dios", "santa-letter", "valentines", "birthday", "baby-shower", "wedding", "new-home", "new-years-eve", "family", "other"];
+  var KINDS = { gift: "Gift", favor: "Favour", chore: "Chore", experience: "Experience" };
+
+  // Spark's ideas (Amazon.ca searches; prices are rough guides).
+  var IDEAS = {
+    _all: [["Cozy heated throw blanket", 60], ["Candle warmer lamp", 40], ["Insulated travel mug", 30], ["Personalized photo book", 45], ["Board game for family nights", 35], ["Plush slippers", 30], ["Cookbook with a great story", 30], ["Mini waffle maker", 30], ["LED string lights", 20], ["Scented candle set", 25]],
+    "secret-santa": [["Fuzzy socks + hot cocoa kit", 20], ["Desk plant in a cute pot", 20], ["Portable phone charger", 30], ["Funny mug", 15], ["Card game for parties", 20], ["Hand cream gift set", 20]],
+    "secret-friend": [["Gourmet chocolate box", 20], ["Notebook and nice pen set", 20], ["Mini bluetooth speaker", 30], ["Desk organizer", 25], ["Reusable water bottle", 25]],
+    "white-elephant": [["Giant gummy bear", 20], ["Funny novelty mug", 15], ["Mini desk vacuum", 20], ["Lottery tickets bouquet", 20], ["Ugly sweater for pets", 20], ["Hot sauce sampler", 25]],
+    "valentines": [["Heart-shaped chocolate box", 20], ["Instant camera film", 25], ["Couples' question card game", 20], ["Bath bomb set", 20], ["Fresh-flower subscription", 50]],
+    "nino-dios": [["LEGO building set", 40], ["Art supplies kit", 25], ["Kids' bike helmet", 35], ["Picture books set", 25], ["Remote control car", 40]],
+    "santa-letter": [["LEGO building set", 40], ["Plush toy", 20], ["Science experiment kit", 30], ["Kids' headphones", 30], ["Puzzle 100 pieces", 15]],
+    "christmas-family": [["Matching family pajamas", 40], ["Christmas cookie cutter set", 15], ["Smart speaker", 60], ["Robot vacuum", 250]],
+    "birthday": [["Birthday experience gift card", 50], ["Perfume discovery set", 40], ["Wireless earbuds", 60], ["Personalized jewellery", 45]],
+    "baby-shower": [["Baby monitor", 80], ["Swaddle blanket set", 30], ["Diaper bag backpack", 50], ["Baby carrier", 70], ["Stroller", 300], ["Bottle warmer", 40]],
+    "wedding": [["Stand mixer", 400], ["Dutch oven", 120], ["Bedding set", 150], ["Knife block set", 120], ["Espresso machine", 300], ["Towel set", 60]],
+    "new-home": [["Cordless stick vacuum", 200], ["Tool kit", 50], ["Kitchen knife set", 80], ["Doormat", 30], ["Air fryer", 120], ["Houseplant set", 40]],
+    "new-years-eve": [["Party decorations kit", 30], ["Confetti poppers", 25], ["Champagne flutes", 40], ["Snacks and dips", 25]],
+    "family": [["Family photo frame", 30], ["Weekend getaway voucher", 150], ["Streaming subscription", 20]],
+    "other": [["Experience gift card", 50], ["Fresh flowers", 40], ["Spa set", 35]]
+  };
+  var FAQ = [
+    ["How does the Secret Santa generator work?", "Start a group, invite everyone with a link, and when everybody has joined, tap Draw names. Each person sees only their own match on their phone. Not even the organizer can see who has whom."],
+    ["Can I set exclusions so couples don't draw each other?", "Yes. Before the draw, the organizer adds rules like \"Ana and Luis can't draw each other\". Rules work both ways, and Pip finds a fair match that respects all of them."],
+    ["Do people need an email or an account?", "No. Everyone joins from the invitation link and gets their own private link. You can email the link to yourself to open it on another device."],
+    ["How do wish lists stay a surprise?", "When someone marks a gift as bought, it disappears for the person who asked for it, while everyone else sees it's taken. No doubles, no spoilers."],
+    ["Is it only for Christmas?", "Not at all. Use it for Secret Friend (amigo secreto), White Elephant, Valentine's, birthdays, baby showers, weddings, housewarmings, Niño Dios letters or a family wish list all year."],
+    ["Can kids join?", "Yes. Parents add their kids, manage their wish lists, and can give them their own link. Kids never see what's been bought for them."],
+    ["Is Homfetti free?", "Yes, Homfetti is free to use."]
+  ];
+
+  // Spark's shopping lists: real, well-known products. Links open an Amazon.ca search for that exact product.
+  var SETS = [
+    { id: "baby-shower", title: "Baby shower gift ideas", say: "Tiny humans need a surprising amount of stuff! These are the baby shower gifts parents actually use, from little extras to big registry items.", items: [
+      ["Hatch Rest sound machine & night light", 90, "Hatch Rest 2nd gen sound machine night light", "Night light, white noise and an okay-to-wake clock in one."],
+      ["Frida Baby Baby Basics kit", 35, "Frida Baby basics kit NoseFrida", "The famous NoseFrida plus nail and gum care in one box."],
+      ["HALO SleepSack swaddle", 35, "HALO SleepSack swaddle", "A wearable blanket that makes night swaddles easy."],
+      ["Boppy nursing pillow", 55, "Boppy original nursing pillow", "Comfy support for feeding and tummy time."],
+      ["Skip Hop diaper bag backpack", 90, "Skip Hop Forma diaper bag backpack", "Hands-free, with pockets for everything."],
+      ["Ergobaby Omni 360 carrier", 230, "Ergobaby Omni 360 baby carrier", "A carrier that grows from newborn to toddler. Great to split as a group gift."],
+      ["Baby Brezza Formula Pro", 280, "Baby Brezza Formula Pro Advanced", "Makes a warm bottle at the push of a button. A big-ticket registry star."],
+      ["Munchkin bottle drying rack", 25, "Munchkin bottle drying rack", "A small gift parents use every single day."],
+      ["Infant Optics video baby monitor", 230, "Infant Optics DXR-8 Pro baby monitor", "A private monitor with no Wi-Fi or app needed."],
+      ["Aden + Anais muslin swaddle set", 60, "aden + anais muslin swaddle blankets 4 pack", "Soft, breathable and good for a hundred uses."]
+    ]},
+    { id: "boxing-day", title: "Boxing Day deals worth watching", say: "Boxing Day on December 26 is the big one! These are the brands that usually see the deepest Boxing Day markdowns. Add them to your list now and check the price on the day.", items: [
+      ["Dyson V15 Detect cordless vacuum", 900, "Dyson V15 Detect cordless vacuum", "The laser shows the dust you'd never see. Often one of the biggest Boxing Day drops."],
+      ["Smeg 50's style electric kettle", 230, "Smeg electric kettle 50s style", "Retro colour that makes the counter smile."],
+      ["Ninja Air Fryer Pro XL 6-in-1", 160, "Ninja Air Fryer Pro XL AF181C", "6.5 qt, six modes, crispy everything."],
+      ["Ninja CREAMi ice cream maker", 250, "Ninja CREAMi ice cream maker", "Ice cream, sorbet and protein treats at home."],
+      ["Apple AirPods Pro 2", 330, "Apple AirPods Pro 2", "Noise cancelling that's hard to beat."],
+      ["Kindle Paperwhite", 200, "Kindle Paperwhite", "A glare-free reader for all those holiday books."],
+      ["Nespresso Vertuo Pop", 130, "Nespresso Vertuo Pop", "One-touch coffee in fun colours."],
+      ["iRobot Roomba robot vacuum", 400, "iRobot Roomba robot vacuum", "Let the robot handle the after-holiday crumbs."],
+      ["Instant Pot Duo 7-in-1", 120, "Instant Pot Duo 7-in-1 6 quart", "Pressure cooker, slow cooker, rice cooker and more."],
+      ["Bose QuietComfort headphones", 400, "Bose QuietComfort headphones", "Comfy over-ear noise cancelling."],
+      ["Fire TV Stick 4K", 70, "Fire TV Stick 4K", "Makes any TV smart in two minutes."],
+      ["Shark FlexStyle air styler", 350, "Shark FlexStyle air styling drying system", "Dry, curl and smooth with one tool."]
+    ]},
+    { id: "new-years-eve", title: "New Year's Eve party shopping", say: "Three, two, one... confetti! (My favourite word.) Here's everything for a sparkly New Year's Eve at home.", items: [
+      ["Happy New Year party decorations kit", 30, "happy new year party decorations kit 2027", "Banner, balloons and fringe in one box."],
+      ["Confetti poppers", 25, "confetti cannon poppers new year", "The midnight moment, with less clean-up than glitter."],
+      ["Champagne flutes set", 40, "champagne flutes set of 6", "For the toast at midnight."],
+      ["Photo booth props", 15, "new years eve photo booth props 2027", "Silly glasses and signs for the best photos."],
+      ["Sparkling cider", 20, "sparkling cider non alcoholic", "A bubbly toast everyone can enjoy, kids too."],
+      ["LED fairy curtain lights", 30, "LED curtain fairy lights", "Turns any wall into a party backdrop."],
+      ["Countdown party games", 25, "new years eve party games", "Games to keep everyone laughing until midnight."],
+      ["Cocktail shaker set", 35, "cocktail shaker set bartender kit", "For mocktails and cocktails."]
+    ]},
+    { id: "new-year-goals", title: "New year, fresh start", say: "New year, new goals! These help with the most popular resolutions: getting active, getting organized and feeling good at home.", items: [
+      ["2027 weekly planner", 25, "2027 weekly planner", "A fresh page for every week."],
+      ["Fitbit fitness tracker", 130, "Fitbit Inspire 3 fitness tracker", "Steps, sleep and heart rate on your wrist."],
+      ["Resistance bands set", 30, "resistance bands set with handles", "A full workout that fits in a drawer."],
+      ["Extra-thick yoga mat", 40, "extra thick yoga mat", "Comfy for stretching, yoga and floor workouts."],
+      ["Smart bathroom scale", 40, "smart scale body fat bluetooth", "Tracks progress on your phone."],
+      ["Motivational water bottle", 25, "motivational water bottle time marker", "Time markers that keep you sipping."],
+      ["Brother label maker", 50, "Brother P-touch label maker", "Organizing goals, done one label at a time."],
+      ["Clear stackable storage bins", 45, "clear stackable storage bins pantry", "A tidy pantry and closet for the new year."],
+      ["Ninja Professional blender", 120, "Ninja Professional blender", "Smoothies for those healthy mornings."],
+      ["Meal prep containers", 30, "glass meal prep containers", "Lunches sorted for the week."]
+    ]}
+  ];
+  var GUIDES = [["Christmas gift guide", "/christmas-gifts"], ["Secret Santa gifts under $30", "/secret-santa-gifts-under-30"], ["Gifts under $50", "/gifts-under-50-canada"], ["For her", "/for-her"], ["For him", "/for-him"], ["For the home", "/for-home"]];
+
+  // ---------- Tiny helpers ----------
+  function h(tag, attrs) {
+    var el = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      var v = attrs[k];
+      if (v === null || v === undefined || v === false) continue;
+      if (k === "class") el.className = v;
+      else if (k === "text") el.textContent = v;
+      else if (k.slice(0, 2) === "on") el.addEventListener(k.slice(2), v);
+      else if (k === "style") el.setAttribute("style", v);
+      else if (v === true) el.setAttribute(k, "");
+      else el.setAttribute(k, v);
+    }
+    for (var i = 2; i < arguments.length; i++) add(el, arguments[i]);
+    return el;
+  }
+  function add(el, c) {
+    if (c === null || c === undefined || c === false) return;
+    if (Array.isArray(c)) { c.forEach(function (x) { add(el, x); }); return; }
+    el.appendChild(typeof c === "object" ? c : document.createTextNode(String(c)));
+  }
+  function img(name, cls) { return h("img", { src: "img/" + name + ".svg", alt: "", class: cls || null, width: 240, height: 240 }); }
+  function say(who, text, size) {
+    var names = { pip: "Pip", flit: "Flit", spark: "Spark" };
+    return h("div", { class: "say " + who, style: size ? "--sz:" + size + "px" : null }, img(who), h("div", { class: "bubble" }, h("b", { class: "who", text: names[who] }), text));
+  }
+  function toast(msg) {
+    var t = document.getElementById("toast");
+    t.textContent = msg; t.classList.add("on");
+    clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove("on"); }, 2600);
+  }
+  function money(n, cur) { if (n === null || n === undefined || n === "") return ""; return (cur || "$") + (Math.round(n * 100) / 100).toLocaleString("en", { maximumFractionDigits: 2 }); }
+  function niceDate(d) {
+    if (!d) return "";
+    var x = new Date(d + "T12:00:00");
+    return x.toLocaleDateString("en", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+  }
+  function daysTo(d) {
+    if (!d) return null;
+    var now = new Date(); now.setHours(12, 0, 0, 0);
+    return Math.round((new Date(d + "T12:00:00") - now) / 864e5);
+  }
+  function countdown(d) {
+    var n = daysTo(d);
+    if (n === null) return "";
+    if (n > 1) return n + " days to go";
+    if (n === 1) return "Tomorrow!";
+    if (n === 0) return "Today!";
+    return "Already celebrated";
+  }
+  function copy(text, msg) {
+    var done = function () { toast(msg || "Copied!"); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+    function fallback() {
+      var ta = h("textarea", { style: "position:fixed;opacity:0" }); ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) { toast("Press and hold to copy the link"); }
+      ta.remove();
+    }
+  }
+  function base() { return location.origin + location.pathname; }
+  function inviteUrl(gid) { return base() + "#/g/" + gid; }
+  function personalUrl(gid, mid, key) { return base() + "#/g/" + gid + "/k/" + mid + "." + key; }
+  function amazon(q) { return "https://www.amazon.ca/s?k=" + encodeURIComponent(q) + "&tag=" + AMAZON_TAG; }
+  function compare(q) { return "https://www.google.com/search?tbm=shop&q=" + encodeURIComponent(q); }
+
+  // ---------- Saved groups on this device ----------
+  function saved() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } }
+  function save(gid, data) { var s = saved(); s[gid] = Object.assign({}, s[gid] || {}, data, { seen: Date.now() }); try { localStorage.setItem(STORE, JSON.stringify(s)); } catch (e) {} }
+  function forget(gid) { var s = saved(); delete s[gid]; try { localStorage.setItem(STORE, JSON.stringify(s)); } catch (e) {} }
+
+  // ---------- API ----------
+  function api(body) {
+    return fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (!r.ok) { var e = new Error(j.error || "Something went wrong. Please try again."); e.status = r.status; throw e; }
+          return j;
+        });
+      }, function () { throw new Error("You seem to be offline. Check your connection and try again."); });
+  }
+
+  // ---------- Router ----------
+  var current = { gid: null, tab: "home", view: null };
+  var poll = null;
+  function route() {
+    clearInterval(poll); poll = null;
+    var p = (location.hash || "#/").slice(1).split("/").filter(Boolean);
+    window.scrollTo(0, 0);
+    if (!p.length) return home();
+    if (p[0] === "new") return newGroup(p[1]);
+    if (p[0] === "mine") return mine();
+    if (p[0] === "privacy") return privacy();
+    if (p[0] === "g" && p[1]) {
+      var gid = p[1].toLowerCase();
+      if (p[2] === "k" && p[3]) {
+        var parts = p[3].split(".");
+        save(gid, { memberId: parts[0], key: parts[1] });
+        history.replaceState(null, "", "#/g/" + gid);
+        return group(gid, "home");
+      }
+      if (p[2] === "print") return printInvite(gid, p[3] === "4" ? 4 : 1);
+      return group(gid, p[2] || "home");
+    }
+    home();
+  }
+  window.addEventListener("hashchange", route);
+  window.addEventListener("unhandledrejection", function (e) { if (e.reason && e.reason.handled) e.preventDefault(); });
+  function go(hash) { if (location.hash === hash) route(); else location.hash = hash; }
+  function render(node) { app.replaceChildren(node); }
+  function loading() { render(h("div", { class: "spin" }, img("pip"), h("p", { text: "Pip is fetching your confetti..." }))); }
+  function title(t) { document.title = t ? t + " | Homfetti" : "Homfetti by Hommely | Gift draws, wish lists and invitations for every celebration"; }
+
+  // ---------- Landing ----------
+  function home() {
+    title("");
+    var tiles = ORDER.map(function (k) {
+      return h("a", { class: "tile", href: "#/new/" + k, style: "--t:" + T[k].color }, h("i"), h("b", { text: T[k].label }), h("span", { text: T[k].blurb }));
+    });
+    var mineList = Object.keys(saved());
+    render(h("div", null,
+      h("section", { class: "wrap hero" },
+        h("div", null,
+          h("p", { class: "kick", text: "Less gift stress. More confetti moments." }),
+          h("h1", null, "Free Secret Santa generator, wish lists ", h("em", { text: "& gift exchanges" })),
+          h("p", { class: "lead", text: "Draw names online with exclusions, share wish lists from any store, keep gifts a surprise and send invitations, for Christmas and every celebration of the year. No email, no sign-up, works on any phone or computer." }),
+          h("div", { class: "row" },
+            h("a", { class: "btn spark", href: "#/new" }, "Start a group"),
+            mineList.length ? h("a", { class: "btn ghost", href: "#/mine" }, "My groups (" + mineList.length + ")") : h("a", { class: "btn ghost", href: "#how" , onclick: function (e) { e.preventDefault(); document.getElementById("how").scrollIntoView({ behavior: "smooth" }); } }, "How it works")
+          ),
+          h("div", { style: "margin-top:26px" }, say("pip", "Hi, I'm Pip! I'm in charge around here. I keep the lists tidy, the draws fair and every surprise a surprise. Pick a celebration and I'll get the confetti ready."))
+        ),
+        h("div", { class: "crew", "aria-hidden": "true" }, img("flit", "c-flit"), img("spark", "c-spark"), img("pip", "c-pip"))
+      ),
+      h("section", { class: "wrap section" },
+        h("h2", { text: "What are we celebrating?" }),
+        h("p", { class: "muted", text: "Christmas and beyond: Homfetti works for every gift-giving moment of the year." }),
+        h("div", { class: "tiles" }, tiles)
+      ),
+      h("section", { class: "wrap section", id: "ideas" },
+        h("h2", { text: "Spark's shopping lists" }),
+        h("p", { class: "muted", text: "Gift ideas and deals for what's coming up: Boxing Day, New Year's Eve, fresh-start goals and baby showers." }),
+        shopSets(seasonOrder(), false)
+      ),
+      h("section", { class: "wrap section" },
+        h("h2", { text: "Meet the crew" }),
+        h("p", { class: "muted", text: "Three little storytellers, one big job: making gifting feel magical again." }),
+        h("div", { class: "trio" },
+          h("div", { class: "card" }, img("pip"), h("h3", { text: "Pip runs the party" }), h("p", { text: "\"I draw the names, keep the lists and hide what's been bought. Nobody peeks on my watch, not even the organizer.\"" })),
+          h("div", { class: "card" }, img("flit"), h("h3", { text: "Flit brings the invitations" }), h("p", { text: "\"I fly your invitations anywhere: WhatsApp, email, text, or a pretty printed card with a code to scan.\"" })),
+          h("div", { class: "card" }, img("spark"), h("h3", { text: "Spark has the ideas" }), h("p", { text: "\"Stuck on what to give? I sparkle up gift ideas for every budget and every occasion.\"" }))
+        )
+      ),
+      h("section", { class: "wrap section", id: "how" },
+        h("h2", { text: "How it works" }),
+        h("p", { class: "muted", text: "Ready in two minutes. Friends join from their own phones." }),
+        h("ol", { class: "steps" },
+          h("li", null, h("b", { text: "Start a group." }), " Pick the celebration, the date and the budget."),
+          h("li", null, h("b", { text: "Invite everyone." }), " Flit sends the link by WhatsApp, email or text, or prints an invitation."),
+          h("li", null, h("b", { text: "Make wish lists." }), " Add gifts from any store, or favours and chores. Kids can have lists too."),
+          h("li", null, h("b", { text: "Draw and give." }), " Pip draws names in secret, and bought gifts disappear from the owner's view.")
+        )
+      ),
+      h("section", { class: "wrap section" },
+        h("h2", { text: "Everything a gift group needs" }),
+        h("div", { class: "features" },
+          [["Secret Santa with exclusions", "Draw names fairly with rules, so couples or siblings never draw each other."],
+           ["No email, no sign-up", "Everyone joins from a link on their own phone. Nothing to download."],
+           ["White Elephant turn order", "Running a Yankee swap? Pip picks a fair random order for everyone."],
+           ["Secret Santa questionnaire", "Favourite colours, sizes, likes and no-thank-yous, right next to each wish list."],
+           ["Wish lists from any store", "Paste a link from any shop, add a price, mark the must-haves."],
+           ["Surprises stay surprises", "When someone marks a gift as bought, it disappears for the person who asked for it."],
+           ["Kids' lists", "Parents manage their kids' lists, or give them their own link."],
+           ["Not just things", "Ask for favours, chores, experiences or time together."],
+           ["Registries", "Baby showers, weddings and new homes, with items guests can share."],
+           ["Anonymous questions", "Ask your secret match about sizes or colours without giving yourself away."],
+           ["Invitations online and on paper", "Share a link or print invitations with a scan code, one or four per page."],
+           ["Compare prices", "One tap to compare a wished-for gift across stores before you buy."],
+           ["Phone and computer", "Works in any browser. Add it to your home screen like an app."]
+          ].map(function (f) { return h("div", null, h("b", { text: f[0] }), h("span", { text: f[1] })); })
+        )
+      ),
+      h("section", { class: "wrap section" },
+        h("h2", { text: "Questions people ask" }),
+        h("div", { class: "faq" }, FAQ.map(function (q) { return h("details", null, h("summary", { text: q[0] }), h("p", { text: q[1] })); }))
+      )
+    ));
+  }
+
+  function seasonOrder(type) {
+    var m = new Date().getMonth(), d = new Date().getDate();
+    var o = (m === 11 && d <= 26) ? ["boxing-day", "new-years-eve", "new-year-goals", "baby-shower"]
+      : (m === 11 || (m === 0 && d <= 1)) ? ["new-years-eve", "boxing-day", "new-year-goals", "baby-shower"]
+      : (m === 0) ? ["new-year-goals", "baby-shower", "new-years-eve", "boxing-day"]
+      : ["baby-shower", "new-year-goals", "boxing-day", "new-years-eve"];
+    if (type && o.indexOf(type) > 0) { o.splice(o.indexOf(type), 1); o.unshift(type); }
+    return o;
+  }
+
+  // ---------- Create ----------
+  function newGroup(type) {
+    title("Start a group");
+    var sel = T[type] ? type : "secret-santa";
+    var err = h("p", { class: "err", role: "alert" });
+    var f = {};
+    var chips = h("div", { class: "typepick", role: "group", "aria-label": "Celebration" });
+    var pipSay = h("div");
+    var honoreeRow = h("label", { class: "check" }, f.honoree = h("input", { type: "checkbox" }), h("span", { text: "This celebration is for me (it's my registry or party)" }));
+    function paint() {
+      chips.replaceChildren.apply(chips, ORDER.map(function (k) {
+        return h("button", { type: "button", class: "chip", "aria-pressed": String(k === sel), onclick: function () {
+          var wasDefault = !f.name.value || Object.keys(T).some(function (x) { return T[x].name === f.name.value; });
+          sel = k; if (wasDefault) f.name.value = T[k].name; paint();
+        } }, T[k].label);
+      }));
+      pipSay.replaceChildren(say(T[sel].draw ? "pip" : (T[sel].honoree ? "flit" : "pip"), T[sel].say));
+      honoreeRow.hidden = !T[sel].honoree;
+      f.budgetLbl.firstChild.textContent = T[sel].draw ? "Gift budget per person " : "Suggested budget ";
+    }
+    var form = h("form", { class: "card stack", onsubmit: function (e) {
+      e.preventDefault(); err.textContent = "";
+      var btn = form.querySelector("button[type=submit]"); btn.disabled = true; btn.textContent = "Getting the confetti ready...";
+      api({ op: "create", type: sel, name: f.name.value, organizer: f.me.value, date: f.date.value, budget: f.budget.value, place: f.place.value, note: f.note.value, honoree: f.honoree.checked ? "me" : "" })
+        .then(function (r) {
+          save(r.groupId, { memberId: r.memberId, key: r.key, name: r.view.group.name, type: r.view.group.type, date: r.view.group.date, me: r.view.me.name, admin: true });
+          current.fresh = r.groupId;
+          go("#/g/" + r.groupId);
+        })
+        .catch(function (x) { err.textContent = x.message; btn.disabled = false; btn.textContent = "Create my group"; });
+    } },
+      h("label", null, "What are we celebrating?", chips),
+      pipSay,
+      h("label", null, "Group name", f.name = h("input", { required: true, maxlength: 70, value: T[sel].name, autocomplete: "off" })),
+      h("label", null, "Your name", f.me = h("input", { required: true, maxlength: 40, autocomplete: "given-name", placeholder: "e.g. Pilar" })),
+      honoreeRow,
+      h("div", { class: "grid2" },
+        h("label", null, "Date ", h("small", { text: "(optional)" }), f.date = h("input", { type: "date" })),
+        f.budgetLbl = h("label", null, "Gift budget per person ", h("small", { text: "(optional)" }), f.budget = h("input", { type: "number", min: 0, step: "1", inputmode: "decimal", placeholder: "30" }))
+      ),
+      h("label", null, "Where ", h("small", { text: "(optional)" }), f.place = h("input", { maxlength: 120, placeholder: "Grandma's house, or online" })),
+      h("label", null, "A note for everyone ", h("small", { text: "(optional)" }), f.note = h("textarea", { maxlength: 600, placeholder: "Bring your ugliest sweater!" })),
+      err,
+      h("button", { class: "btn spark", type: "submit" }, "Create my group"),
+      h("p", { class: "small muted", text: "No account or password needed. You'll get a private link to come back to your group from any device." })
+    );
+    paint();
+    render(h("div", { class: "wrap pad narrow stack" }, h("h1", { text: "Start a group" }), form));
+    f.me.focus();
+  }
+
+  // ---------- My groups ----------
+  function mine() {
+    title("My groups");
+    var s = saved();
+    var ids = Object.keys(s).sort(function (a, b) { return (s[b].seen || 0) - (s[a].seen || 0); });
+    render(h("div", { class: "wrap pad narrow stack" },
+      h("h1", { text: "My groups" }),
+      ids.length ? h("ul", { class: "people" }, ids.map(function (gid) {
+        var g = s[gid];
+        return h("li", { class: "person" },
+          h("div", null, h("a", { class: "nm", href: "#/g/" + gid, text: g.name || "Group" }), h("div", { class: "small muted", text: [T[g.type] ? T[g.type].label : "", g.date ? niceDate(g.date) : "", g.me ? "you're " + g.me : ""].filter(Boolean).join(" · ") })),
+          h("a", { class: "btn sm", href: "#/g/" + gid }, "Open")
+        );
+      })) : say("pip", "No groups on this device yet. Start one, or open the invitation link a friend sent you."),
+      h("p", { class: "small muted", text: "Groups are remembered on this device. On a new phone or computer, open your personal link (it's on your group's Home tab) and Pip will remember you there too." }),
+      h("div", { class: "row" }, h("a", { class: "btn spark", href: "#/new" }, "Start a group"))
+    ));
+  }
+
+  function privacy() {
+    title("Your privacy");
+    render(h("div", { class: "wrap pad narrow stack" },
+      h("h1", { text: "Your privacy" }),
+      say("pip", "Short version: I keep only what your group needs, and I never sell it."),
+      h("div", { class: "card stack" },
+        h("p", { text: "Homfetti stores each group's name, date, budget and note, the first names people choose, their wish-list items, who marked what as bought, the secret draw and anonymous questions. That's it: no email address, phone number or password is required." }),
+        h("p", { text: "Each person gets a private link. Anyone who has your personal link can act as you in that group, so share only the group invitation link, never your personal one." }),
+        h("p", { text: "Your personal links are remembered in this browser so you don't have to sign in. Clearing your browser data forgets them, so keep a copy of your personal link." }),
+        h("p", { text: "When you tap a store or idea link, you leave Homfetti; some links are affiliate links that may earn Hommely a small commission at no cost to you." }),
+        h("p", null, "Want your group deleted? The organizer can remove people anytime, or ", h("a", { href: "https://hommely.co/contact", text: "contact us" }), " and we'll delete the whole group.")
+      )
+    ));
+  }
+
+  // ---------- Group ----------
+  function group(gid, tab) {
+    current.gid = gid; current.tab = tab || "home";
+    var cred = saved()[gid];
+    if (!cred || !cred.key) return joinScreen(gid);
+    if (!current.view || current.view.group.id !== gid) loading();
+    api({ op: "view", groupId: gid, memberId: cred.memberId, key: cred.key })
+      .then(function (r) { setView(r.view); startPoll(); })
+      .catch(function (e) {
+        if (e.status === 403) { forget(gid); toast("That personal link no longer works. Join again or ask the organizer for a new link."); return joinScreen(gid); }
+        failed(e);
+      });
+  }
+  function failed(e) {
+    render(h("div", { class: "wrap pad narrow stack" }, say("pip", e.message || "Something went wrong."), h("div", { class: "row" }, h("a", { class: "btn", href: "#/" }, "Go home"), h("button", { class: "btn ghost", onclick: route }, "Try again"))));
+  }
+  function startPoll() {
+    clearInterval(poll);
+    poll = setInterval(function () {
+      if (document.hidden) return;
+      var a = document.activeElement;
+      if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
+      if (document.querySelector("details.add[open]")) return;
+      var cred = saved()[current.gid]; if (!cred) return;
+      api({ op: "view", groupId: current.gid, memberId: cred.memberId, key: cred.key }).then(function (r) {
+        if (JSON.stringify(r.view) !== JSON.stringify(current.view)) setView(r.view, true);
+      }).catch(function () {});
+    }, 30000);
+  }
+  function refresh() {
+    var cred = saved()[current.gid]; if (!cred) return;
+    api({ op: "view", groupId: current.gid, memberId: cred.memberId, key: cred.key }).then(function (r) {
+      if (JSON.stringify(r.view) !== JSON.stringify(current.view)) setView(r.view, true);
+    }).catch(function () {});
+  }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && poll) refresh(); });
+  function setView(v, quiet) {
+    current.view = v;
+    var g = v.group;
+    save(g.id, { name: g.name, type: g.type, date: g.date, me: v.me.name, admin: v.me.admin });
+    title(g.name);
+    var y = quiet ? window.scrollY : 0;
+    render(groupPage(v));
+    if (quiet) window.scrollTo(0, y);
+  }
+  // Run an action and redraw
+  function act(body, msg) {
+    var cred = saved()[current.gid];
+    body.op = "act"; body.groupId = current.gid; body.memberId = cred.memberId; body.key = cred.key;
+    return api(body).then(function (r) { setView(r.view, true); if (msg) toast(msg); return r; }, function (e) { toast(e.message); e.handled = true; throw e; });
+  }
+
+  function joinScreen(gid) {
+    loading();
+    api({ op: "peek", groupId: gid }).then(function (r) {
+      var g = r.group, t = T[g.type] || T.other;
+      title(g.name);
+      var err = h("p", { class: "err", role: "alert" });
+      var name;
+      var form = h("form", { class: "card stack", onsubmit: function (e) {
+        e.preventDefault(); err.textContent = "";
+        var b = form.querySelector("button"); b.disabled = true;
+        api({ op: "join", groupId: gid, name: name.value }).then(function (j) {
+          save(gid, { memberId: j.memberId, key: j.key, name: g.name, type: g.type, date: g.date, me: j.view.me.name });
+          current.fresh = gid; current.view = null;
+          go("#/g/" + gid);
+        }).catch(function (x) { err.textContent = x.message; b.disabled = false; });
+      } },
+        h("label", null, "Your name", name = h("input", { required: true, maxlength: 40, autocomplete: "given-name", placeholder: "First name (add an initial if it's common)" })),
+        err,
+        h("button", { class: "btn spark", type: "submit" }, "Join " + (r.organizer ? r.organizer + "'s group" : "the group")),
+        g.drawn ? h("p", { class: "small muted", text: "Names were already drawn, so you'll join for the wish lists. The organizer can redo the draw to include you." }) : null,
+        h("p", { class: "small muted", text: "Already joined on another device? Open the personal link you saved instead." })
+      );
+      render(h("div", { class: "wrap pad narrow stack" },
+        inviteCard(g, r.organizer, inviteUrl(gid), false),
+        say("flit", "Special delivery! " + (r.organizer ? r.organizer + " invited you. " : "") + r.count + (r.count === 1 ? " person has" : " people have") + " joined so far. Tell me your name and you're in."),
+        form
+      ));
+      name.focus();
+    }).catch(failed);
+  }
+
+  function inviteCard(g, organizer, url, withQr) {
+    var t = T[g.type] || T.other;
+    var qr = null;
+    if (withQr && window.qrcode) {
+      try { var q = qrcode(0, "M"); q.addData(url); q.make(); qr = h("div", { class: "qr" }); qr.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) { qr = null; }
+    }
+    return h("div", { class: "invite" },
+      img(g.type === "secret-santa" || g.type === "secret-friend" || g.type === "valentines" ? "pip" : "flit", "m"),
+      h("div", { class: "who", text: organizer ? organizer + " invites you to" : "You're invited to" }),
+      h("h2", { text: g.name }),
+      h("div", { class: "small", text: t.label }),
+      g.date ? h("div", { class: "when", text: niceDate(g.date) }) : null,
+      g.place ? h("div", { text: g.place }) : null,
+      g.budget ? h("div", { class: "small", text: "Gift budget: " + money(g.budget, g.currency) }) : null,
+      g.note ? h("p", { class: "note small", text: g.note }) : null,
+      qr,
+      withQr ? h("div", { class: "small", text: "Scan to join, add your wish list and RSVP" }) : null,
+      withQr ? h("div", { class: "url", text: url.replace(/^https?:\/\//, "") }) : null
+    );
+  }
+
+  function groupPage(v) {
+    var g = v.group, t = T[g.type] || T.other, me = v.me;
+    var tabs = [["home", "Home"], ["lists", t.honoree ? "Registry & lists" : "Wish lists"], ["people", "People (" + v.members.length + ")"], ["ideas", "Ideas"]];
+    var unanswered = v.questions.filter(function (q) { return !q.mineAsked && !q.a; }).length;
+    var tabbar = h("div", { class: "tabs", role: "tablist" }, tabs.map(function (x) {
+      return h("button", { class: "tab", role: "tab", "aria-selected": String(current.tab === x[0]), onclick: function () { current.tab = x[0]; history.replaceState(null, "", "#/g/" + g.id + (x[0] === "home" ? "" : "/" + x[0])); render(groupPage(current.view)); refresh(); } },
+        x[1], x[0] === "home" && unanswered ? h("span", { class: "dot", text: unanswered }) : null);
+    }));
+    var panel = { home: homePanel, lists: listsPanel, people: peoplePanel, ideas: ideasPanel }[current.tab] || homePanel;
+    return h("div", { class: "wrap" },
+      h("div", { class: "ghead" },
+        h("div", null,
+          h("div", { class: "eyebrow", text: t.label }),
+          h("h1", { text: g.name }),
+          h("div", { class: "meta" },
+            g.date ? h("span", { text: niceDate(g.date) + " · " + countdown(g.date) }) : null,
+            g.budget ? h("span", { text: "Budget " + money(g.budget, g.currency) }) : null,
+            g.place ? h("span", { text: g.place }) : null,
+            h("span", { text: "You're " + me.name + (me.admin ? " (organizer)" : "") })
+          )
+        ),
+        h("div", { class: "row noprint" }, h("a", { class: "btn flit sm", href: "#/g/" + g.id + "/print" }, "Print invitations"))
+      ),
+      tabbar,
+      h("div", { class: "panel", role: "tabpanel" }, panel(v))
+    );
+  }
+
+  function nameOf(v, id) { var m = v.members.find(function (x) { return x.id === id; }); return m ? m.name : "Someone"; }
+  function memberOf(v, id) { return v.members.find(function (x) { return x.id === id; }); }
+
+  // ----- Home tab -----
+  function homePanel(v) {
+    var g = v.group, t = T[g.type] || T.other, me = v.me, out = [];
+    var cred = saved()[g.id];
+    if (current.fresh === g.id) {
+      out.push(say("pip", me.admin ? "Your group is ready, " + me.name + "! First, let Flit send the invitation below. Then add your wish list." : "Welcome in, " + me.name + "! Add your wish list so everyone knows what makes you smile, and save your personal link below."));
+      current.fresh = null;
+    }
+    // Secret draw
+    if (t.draw) {
+      var mine = Object.keys(v.giftees);
+      if (g.draw) {
+        if (!mine.length) out.push(h("div", { class: "card" }, say("pip", "Names were drawn before you joined, so you're not in this draw. You can still share your list, and the organizer can redo the draw to include you.")));
+        mine.forEach(function (giverId) {
+          var to = v.giftees[giverId];
+          var who = giverId === me.id ? "You are" : nameOf(v, giverId) + " is";
+          var shown = sessionStorage.getItem("hf:rev:" + g.id + ":" + giverId) === "1";
+          var box = h("div", { class: "card giftee" }, img("pip"),
+            h("div", { class: "stack", style: "gap:8px" },
+              h("div", { class: "small", text: who + " the Secret " + (g.type === "secret-santa" ? "Santa" : "Friend") + " for" }),
+              shown ? h("div", { class: "name", text: nameOf(v, to) }) :
+                h("button", { class: "reveal", onclick: function () { sessionStorage.setItem("hf:rev:" + g.id + ":" + giverId, "1"); render(groupPage(current.view)); } }, "Tap to reveal (make sure nobody's peeking!)"),
+              shown ? h("div", { class: "row" },
+                h("button", { class: "btn sm", onclick: function () { current.tab = "lists"; current.focus = to; render(groupPage(current.view)); } }, "See " + nameOf(v, to) + "'s list"),
+                h("button", { class: "btn ghost sm", onclick: function () { sessionStorage.removeItem("hf:rev:" + g.id + ":" + giverId); render(groupPage(current.view)); } }, "Hide")
+              ) : null
+            )
+          );
+          out.push(box);
+          if (shown) out.push(askBox(v, giverId, to));
+        });
+      } else {
+        var inDraw = v.members.filter(function (m) { return m.inDraw && m.rsvp !== "no"; }).length;
+        out.push(h("div", { class: "card stack" },
+          say("pip", "I haven't drawn names yet. " + inDraw + (inDraw === 1 ? " person is" : " people are") + " in so far. " + (me.admin ? "When everyone has joined, head to People to set any rules (like couples) and draw." : "When everyone's in, the organizer will ask me to draw. I'll keep your match secret, even from them.")),
+          me.admin ? h("div", { class: "row" }, h("button", { class: "btn pip", onclick: function () { current.tab = "people"; render(groupPage(current.view)); } }, "Set rules and draw names")) : null
+        ));
+      }
+    }
+    if (t.order) {
+      var ord = v.order;
+      out.push(h("div", { class: "card stack" },
+        h("h3", { text: "White Elephant turn order" }),
+        ord ? h("ol", { class: "order" }, ord.ids.map(function (id) { return h("li", { class: id === me.id || me.kids.indexOf(id) >= 0 ? "me" : null, text: nameOf(v, id) }); }))
+            : say("pip", "When everyone's in, " + (me.admin ? "tap the button and I'll" : "the organizer will ask me to") + " pick a fair random turn order. Number 1 opens first, and the last one gets the final steal!"),
+        me.admin ? h("div", { class: "row" }, h("button", { class: "btn pip", onclick: function () { act({ action: "drawOrder" }, "Turn order picked!"); } }, ord ? "Shuffle again" : "Pick the turn order")) : null,
+        h("details", null, h("summary", { class: "small", text: "How a White Elephant swap works" }),
+          h("p", { class: "small muted", text: "Everyone brings one wrapped gift within the budget. Player 1 opens a gift. Each next player either opens a new gift or steals one already opened; whoever is stolen from picks again. A gift can usually be stolen only 3 times. Player 1 gets one last chance to swap at the end." }))
+      ));
+    }
+    // Questions people asked me (anonymously)
+    var asked = v.questions.filter(function (q) { return !q.mineAsked; });
+    if (asked.length) out.push(h("div", { class: "card stack" },
+      h("h3", { text: "Questions from your secret giver" }),
+      h("div", { class: "qa" }, asked.map(function (q) {
+        var input;
+        return h("div", { class: "q" }, h("div", null, h("b", { text: (v.me.kids.indexOf(q.to) >= 0 ? "For " + nameOf(v, q.to) + ": " : "") }), q.q),
+          q.a ? h("div", { class: "a", text: q.a }) :
+            h("form", { class: "row", style: "margin-top:8px", onsubmit: function (e) { e.preventDefault(); act({ action: "answer", questionId: q.id, a: input.value }, "Answer sent, anonymously delivered!"); } },
+              input = h("input", { required: true, maxlength: 300, placeholder: "Your answer", style: "flex:1;min-width:180px" }), h("button", { class: "btn sm" }, "Answer")));
+      }))
+    ));
+    // RSVP
+    if (!t.draw || !g.draw) out.push(rsvpBox(v));
+    // Invite
+    out.push(h("div", { class: "card stack" },
+      say("flit", me.admin ? "I'll fly your invitation anywhere! Send this link to everyone. They join from their own phone, no app or account needed." : "Know someone who should join? Send them the group invitation link."),
+      shareButtons(g, inviteUrl(g.id))
+    ));
+    // Personal link
+    if (cred) {
+      var pl = personalUrl(g.id, cred.memberId, cred.key);
+      out.push(h("div", { class: "card stack" },
+        say("pip", "This is your personal link, just for you. Save it to open your group on another phone or computer. Don't share it: anyone with it can act as you."),
+        h("div", { class: "linkbox" }, h("input", { readonly: true, value: pl, "aria-label": "Your personal link", onfocus: function (e) { e.target.select(); } }), h("button", { class: "btn sm", onclick: function () { copy(pl, "Personal link copied. Keep it somewhere safe!"); } }, "Copy")),
+        h("div", { class: "row" }, h("a", { class: "btn ghost sm", href: "mailto:?subject=" + encodeURIComponent("My Homfetti link for " + g.name) + "&body=" + encodeURIComponent("My personal Homfetti link (don't share it):\n" + pl) }, "Email it to myself"))
+      ));
+    }
+    // Details
+    if (g.note || g.place) out.push(h("div", { class: "card stack" }, h("h3", { text: "Details" }), g.place ? h("p", null, h("b", { text: "Where: " }), g.place) : null, g.note ? h("p", { text: g.note, style: "white-space:pre-line" }) : null));
+    return out;
+  }
+
+  function askBox(v, giverId, to) {
+    var mine = v.questions.filter(function (q) { return q.mineAsked && q.asker === giverId; });
+    var input;
+    return h("div", { class: "card stack" },
+      h("h3", { text: "Ask " + nameOf(v, to) + " anonymously" }),
+      h("p", { class: "small muted", text: "Need a size, a colour or a hint? " + nameOf(v, to) + " sees the question but never who asked." }),
+      mine.length ? h("div", { class: "qa" }, mine.map(function (q) { return h("div", { class: "q" }, q.q, q.a ? h("div", { class: "a", text: q.a }) : h("div", { class: "small muted", text: "Waiting for an answer..." })); })) : null,
+      h("form", { class: "row", onsubmit: function (e) { e.preventDefault(); act({ action: "ask", asId: giverId, q: input.value }, "Question sent! Your secret is safe."); } },
+        input = h("input", { required: true, maxlength: 300, placeholder: "What's your shoe size?", style: "flex:1;min-width:200px" }),
+        h("button", { class: "btn sm" }, "Ask"))
+    );
+  }
+
+  function rsvpBox(v) {
+    var meM = memberOf(v, v.me.id);
+    var opts = [["yes", "I'm in!"], ["maybe", "Maybe"], ["no", "Can't make it"]];
+    var going = v.members.filter(function (m) { return m.rsvp === "yes"; }).length;
+    return h("div", { class: "card stack" },
+      h("h3", { text: "Are you coming?" }),
+      h("div", { class: "typepick" }, opts.map(function (o) {
+        return h("button", { class: "chip", "aria-pressed": String(meM.rsvp === o[0]), onclick: function () { act({ action: "rsvp", rsvp: o[0] }, o[0] === "yes" ? "Yay! See you there." : "Got it, thanks for letting us know."); } }, o[1]);
+      })),
+      h("p", { class: "small muted", text: going + " going so far." })
+    );
+  }
+
+  function shareButtons(g, url) {
+    var t = T[g.type] || T.other;
+    var msg = "You're invited to " + g.name + (g.date ? " on " + niceDate(g.date) : "") + "! Join our " + t.label + " group on Homfetti to add your wish list" + (t.draw ? " and be in the name draw" : "") + ":";
+    var btns = [];
+    if (navigator.share) btns.push(h("button", { class: "btn flit sm", onclick: function () { navigator.share({ title: g.name, text: msg, url: url }).catch(function () {}); } }, "Share"));
+    btns.push(h("a", { class: "btn teal sm", target: "_blank", rel: "noopener", href: "https://wa.me/?text=" + encodeURIComponent(msg + " " + url) }, "WhatsApp"));
+    btns.push(h("a", { class: "btn sm", href: "mailto:?subject=" + encodeURIComponent("You're invited: " + g.name) + "&body=" + encodeURIComponent(msg + "\n\n" + url + "\n\nNo app or account needed. See you there!") }, "Email"));
+    btns.push(h("a", { class: "btn ghost sm", href: "sms:?&body=" + encodeURIComponent(msg + " " + url) }, "Text"));
+    btns.push(h("button", { class: "btn ghost sm", onclick: function () { copy(url, "Invitation link copied!"); } }, "Copy link"));
+    btns.push(h("a", { class: "btn ghost sm", href: "#/g/" + g.id + "/print" }, "Print"));
+    return h("div", { class: "stack" }, h("div", { class: "linkbox" }, h("input", { readonly: true, value: url, "aria-label": "Invitation link", onfocus: function (e) { e.target.select(); } })), h("div", { class: "share" }, btns));
+  }
+
+  // ----- Lists tab -----
+  function listsPanel(v) {
+    var g = v.group, t = T[g.type] || T.other, me = v.me, out = [];
+    var mineIds = [me.id].concat(me.kids);
+    var giftees = Object.keys(v.giftees).map(function (k) { return v.giftees[k]; });
+    var others = v.members.filter(function (m) { return mineIds.indexOf(m.id) < 0; });
+    others.sort(function (a, b) {
+      var s = function (m) { return (giftees.indexOf(m.id) >= 0 ? 0 : 2) + (m.honoree ? 0 : 1); };
+      return s(a) - s(b) || a.name.localeCompare(b.name);
+    });
+    if (t.honoree && !v.members.some(function (m) { return m.honoree; }))
+      out.push(say("flit", v.me.admin ? "Tip: on the People tab, mark who the celebration is for. Their registry will show first for everyone." : "The organizer hasn't marked who this celebration is for yet, so here are everyone's lists."));
+    out.push(h("h2", { text: "Your list" + (me.kids.length ? "s" : "") }));
+    mineIds.forEach(function (id) { out.push(myList(v, memberOf(v, id))); });
+    if (others.length) {
+      out.push(h("h2", { text: t.honoree ? "Registry and lists" : "Everyone else", style: "margin-top:14px" }));
+      out.push(h("p", { class: "small muted", text: "Mark a gift as bought and it disappears for the person who wished for it. Everyone else sees it's taken, so nobody doubles up." }));
+      others.forEach(function (m) { out.push(otherList(v, m, giftees.indexOf(m.id) >= 0)); });
+    }
+    if (current.focus) { var f = current.focus; current.focus = null; setTimeout(function () { var el = document.getElementById("list-" + f); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 50); }
+    return out;
+  }
+
+  function myList(v, m) {
+    var items = v.items.filter(function (i) { return i.ownerId === m.id; });
+    var isMe = m.id === v.me.id;
+    return h("div", { class: "card", id: "list-" + m.id },
+      h("div", { class: "listhead" }, h("h3", null, (isMe ? "My " : m.name + "'s ") + (m.honoree && (T[v.group.type] || {}).honoree ? "registry" : isMe ? "wish list" : "list"), m.kid ? h("span", { class: "tag kid", text: "kid" }) : null), h("span", { class: "small muted", text: items.length + (items.length === 1 ? " wish" : " wishes") })),
+      items.length ? h("ul", { class: "items" }, items.map(function (it) { return itemRow(v, it, true); })) : h("div", { class: "empty", text: isMe ? "Your list is empty. What would make you smile?" : "No wishes yet." }),
+      h("div", { style: "margin-top:12px" }, itemForm(v, m.id, isMe ? "Add a wish" : "Add a wish for " + m.name)),
+      h("div", { style: "margin-top:8px" }, aboutForm(v, m)),
+      h("p", { class: "small muted", style: "margin-top:8px", text: "You won't see what's been bought from " + (isMe ? "your" : "this") + " list. That's the magic." })
+    );
+  }
+
+  function otherList(v, m, isGiftee) {
+    var items = v.items.filter(function (i) { return i.ownerId === m.id; });
+    var own = items.filter(function (i) { return !i.secret; });
+    var secret = items.filter(function (i) { return i.secret; });
+    return h("div", { class: "card", id: "list-" + m.id, style: isGiftee ? "border:2px solid var(--pip)" : null },
+      h("div", { class: "listhead" },
+        h("h3", null, m.name, m.honoree ? h("span", { class: "tag hon", text: "celebrating" }) : null, m.kid ? h("span", { class: "tag kid", text: "kid" }) : null, isGiftee ? h("span", { class: "tag", text: "your match" }) : null),
+        h("span", { class: "small muted", text: own.length + (own.length === 1 ? " wish" : " wishes") })
+      ),
+      aboutView(m),
+      own.length ? h("ul", { class: "items" }, own.map(function (it) { return itemRow(v, it, false); })) : h("div", { class: "empty", text: m.name + " hasn't added wishes yet. Ask Spark for ideas, or nudge them!" }),
+      secret.length ? h("div", { style: "margin-top:12px" }, h("div", { class: "small muted", style: "margin-bottom:6px", text: "Secret ideas from the group (" + m.name + " can't see these)" }), h("ul", { class: "items" }, secret.map(function (it) { return itemRow(v, it, false); }))) : null,
+      h("div", { style: "margin-top:12px" }, itemForm(v, m.id, "Suggest a secret gift idea for " + m.name))
+    );
+  }
+
+  var ABOUT = [["likes", "Loves", "coffee, gardening, cozy socks"], ["dislikes", "No thank you", "candles, clutter"], ["colours", "Favourite colours", "sage green, gold"], ["sizes", "Sizes", "shirt M, shoes 8, ring 6"], ["hobbies", "Hobbies", "baking, hiking"], ["treats", "Favourite treats", "dark chocolate, chai"], ["stores", "Favourite stores", "Hommely, Indigo"]];
+  function aboutView(m) {
+    var a = m.about || {}, rows = ABOUT.filter(function (x) { return a[x[0]]; });
+    if (!rows.length) return null;
+    return h("dl", { class: "about" }, rows.map(function (x) { return [h("dt", { text: x[1] }), h("dd", { text: a[x[0]] })]; }));
+  }
+  function aboutForm(v, m) {
+    var a = m.about || {}, f = {};
+    var filled = ABOUT.some(function (x) { return a[x[0]]; });
+    var d = h("details", { class: "add" }, h("summary", { text: (filled ? "Edit " : "+ Fill in ") + (m.id === v.me.id ? "my" : m.name + "'s") + ((T[v.group.type] || {}).draw || v.group.type === "white-elephant" ? " Secret Santa questionnaire" : " sizes & favourites") }),
+      h("form", { class: "stack", onsubmit: function (e) {
+        e.preventDefault(); var about = {}; ABOUT.forEach(function (x) { about[x[0]] = f[x[0]].value; });
+        act({ action: "about", memberId: m.id, about: about }, "Saved! Your gift-giver says thanks.");
+      } },
+        h("p", { class: "small muted", text: "Help your gift-giver out. Everyone in the group can see this." }),
+        h("div", { class: "grid2" }, ABOUT.map(function (x) { var i = h("input", { maxlength: 200, placeholder: x[2] }); i.value = a[x[0]] || ""; f[x[0]] = i; return h("label", null, x[1], i); })),
+        h("div", { class: "row" }, h("button", { class: "btn flit sm" }, "Save"))
+      ));
+    return [aboutView(m), d];
+  }
+
+  function itemRow(v, it, own) {
+    var g = v.group;
+    var left = own ? null : it.qty - (it.taken || 0);
+    var taken = !own && left <= 0;
+    var acts = [];
+    if (!own) {
+      if (it.myClaim) acts.push(h("button", { class: "btn ghost xs", onclick: function () { act({ action: "unclaim", itemId: it.id }, "Unmarked. It's back on the list."); } }, "Undo, I'm not getting it"));
+      if (left > 0) acts.push(h("button", { class: "btn pip xs", onclick: function () { act({ action: "claim", itemId: it.id, qty: 1 }, "Marked as bought. Shh, it's a secret!"); } }, it.qty > 1 ? "I'll get one" : "I'll get this"));
+    }
+    if (own || it.secret) {
+      acts.push(h("button", { class: "btn ghost xs", onclick: function (e) {
+        var b = e.currentTarget;
+        if (b.dataset.sure) act({ action: "deleteItem", itemId: it.id }, "Removed.");
+        else { b.dataset.sure = "1"; b.textContent = "Tap again to remove"; setTimeout(function () { if (b.isConnected) { delete b.dataset.sure; b.textContent = "Remove"; } }, 4000); }
+      } }, "Remove"));
+    }
+    var sub = [];
+    sub.push(h("span", { class: "kind " + it.kind, text: KINDS[it.kind] || "Gift" }));
+    if (it.price !== null && it.price !== undefined) sub.push(h("span", { text: money(it.price, g.currency) }));
+    if (it.qty > 1) sub.push(h("span", { text: own ? "Wants " + it.qty : (it.taken || 0) + " of " + it.qty + " taken" }));
+    if (it.mustHave) sub.push(h("span", { class: "must", text: "Must-have" }));
+    if (it.myClaim) sub.push(h("span", { text: "You're getting " + (it.qty > 1 ? it.myClaim : "this") }));
+    else if (taken) sub.push(h("span", { text: "Someone's got this" }));
+    if (it.addedBy) sub.push(h("span", { text: "Idea from " + it.addedBy }));
+    if (it.note) sub.push(h("span", { text: it.note }));
+    if (it.kind === "gift") sub.push(h("a", { href: compare(it.title), target: "_blank", rel: "noopener", text: "Compare prices" }));
+    return h("li", { class: "item" + (taken && !it.myClaim ? " taken" : "") },
+      h("div", { class: "t" }, it.url ? h("a", { href: it.url, target: "_blank", rel: "noopener nofollow", text: it.title }) : it.title),
+      h("div", { class: "acts" }, acts),
+      h("div", { class: "sub" }, sub)
+    );
+  }
+
+  function itemForm(v, ownerId, label) {
+    var f = {}, err = h("p", { class: "err" });
+    var d = h("details", { class: "add" }, h("summary", { text: "+ " + label }),
+      h("form", { class: "stack", onsubmit: function (e) {
+        e.preventDefault(); err.textContent = "";
+        act({ action: "addItem", ownerId: ownerId, title: f.title.value, url: f.url.value, price: f.price.value, qty: f.qty.value, kind: f.kind.value, note: f.note.value, mustHave: f.must.checked }, "Added!")
+          .catch(function (x) { err.textContent = x.message; });
+      } },
+        h("label", null, "What is it?", f.title = h("input", { required: true, maxlength: 120, placeholder: "Smeg kettle in pastel blue" })),
+        h("div", { class: "grid2" },
+          h("label", null, "Type", f.kind = h("select", null, Object.keys(KINDS).map(function (k) { return h("option", { value: k, text: KINDS[k] + (k === "favor" ? " (help, time)" : k === "chore" ? " (do a chore for me)" : k === "experience" ? " (a day out, a class)" : "") }); }))),
+          h("label", null, "Price ", h("small", { text: "(optional)" }), f.price = h("input", { type: "number", min: 0, step: "0.01", inputmode: "decimal" }))
+        ),
+        h("label", null, "Link ", h("small", { text: "(any store, optional)" }), f.url = h("input", { type: "url", inputmode: "url", maxlength: 1000, placeholder: "https://" })),
+        h("div", { class: "grid2" },
+          h("label", null, "How many ", h("small", { text: "(registries)" }), f.qty = h("input", { type: "number", min: 1, max: 99, value: 1, inputmode: "numeric" })),
+          h("label", { class: "check", style: "align-self:end;padding-bottom:12px" }, f.must = h("input", { type: "checkbox" }), h("span", { text: "Must-have" }))
+        ),
+        h("label", null, "Note ", h("small", { text: "(size, colour...)" }), f.note = h("input", { maxlength: 400 })),
+        err,
+        h("div", { class: "row" }, h("button", { class: "btn flit sm", type: "submit" }, "Add to list"))
+      )
+    );
+    return d;
+  }
+
+  // ----- People tab -----
+  function peoplePanel(v) {
+    var g = v.group, t = T[g.type] || T.other, me = v.me, out = [];
+    var rsvpTxt = { yes: "", maybe: "maybe", no: "not coming" };
+    out.push(h("div", { class: "card stack" },
+      h("h3", { text: "Who's in" }),
+      h("ul", { class: "people" }, v.members.map(function (m) {
+        var tools = [];
+        if (me.admin) {
+          if (t.draw && !g.draw && !m.kid) tools.push(h("label", { class: "check small" }, h("input", { type: "checkbox", checked: m.inDraw, onchange: function (e) { act({ action: "setMember", memberId: m.id, inDraw: e.target.checked }); } }), "In the draw"));
+          if (t.draw && !g.draw && m.kid) tools.push(h("label", { class: "check small" }, h("input", { type: "checkbox", checked: m.inDraw, onchange: function (e) { act({ action: "setMember", memberId: m.id, inDraw: e.target.checked }); } }), "In the draw"));
+          if (t.honoree) tools.push(h("label", { class: "check small" }, h("input", { type: "checkbox", checked: m.honoree, onchange: function (e) { act({ action: "setMember", memberId: m.id, honoree: e.target.checked }); } }), "Celebrating"));
+          if (m.id !== me.id) tools.push(h("button", { class: "btn ghost xs", onclick: function () {
+            act({ action: "newLink", memberId: m.id }).then(function (r) { showLink(m.name, personalUrl(g.id, r.memberId, r.key), "Here's a fresh personal link for " + m.name + ". Their old link stops working. Send it only to them."); });
+          } }, "New link"));
+          if (!m.admin) tools.push(h("button", { class: "btn danger xs", onclick: function (e) {
+            var b = e.currentTarget;
+            if (b.dataset.sure) act({ action: "removeMember", memberId: m.id }, m.name + " was removed.");
+            else { b.dataset.sure = "1"; b.textContent = "Tap again to remove " + m.name; }
+          } }, "Remove"));
+        } else if (m.kid && m.parentId === me.id) {
+          tools.push(h("button", { class: "btn ghost xs", onclick: function () {
+            act({ action: "kidLink", memberId: m.id }).then(function (r) { showLink(m.name, personalUrl(g.id, r.memberId, r.key), "Here's " + m.name + "'s own link for their phone or tablet. They'll only see their list and the group, never what's bought for them."); });
+          } }, "Link for " + m.name));
+        }
+        return h("li", { class: "person" },
+          h("div", null,
+            h("span", { class: "nm", text: m.name + (m.id === me.id ? " (you)" : "") }),
+            m.admin ? h("span", { class: "tag org", text: "organizer" }) : null,
+            m.kid ? h("span", { class: "tag kid", text: "kid of " + nameOf(v, m.parentId) }) : null,
+            m.honoree ? h("span", { class: "tag hon", text: "celebrating" }) : null,
+            rsvpTxt[m.rsvp] ? h("span", { class: "tag", text: rsvpTxt[m.rsvp] }) : null,
+            t.draw && !m.inDraw ? h("span", { class: "tag", text: "not in draw" }) : null
+          ),
+          tools.length ? h("div", { class: "row" }, tools) : null
+        );
+      }))
+    ));
+    out.push(h("div", { id: "linkout" }));
+    // Kids
+    var kidName, kidDraw;
+    out.push(h("div", { class: "card stack" },
+      h("h3", { text: "Add a kid" }),
+      h("p", { class: "small muted", text: "Kids get their own wish list that you manage. You can also make them their own link later." }),
+      h("form", { class: "row", onsubmit: function (e) {
+        e.preventDefault();
+        act({ action: "addKid", name: kidName.value, inDraw: kidDraw ? kidDraw.checked : false }, kidName.value + " was added!").then(function () { kidName.value = ""; });
+      } },
+        kidName = h("input", { required: true, maxlength: 40, placeholder: "Kid's name", style: "flex:1;min-width:160px" }),
+        t.draw && !g.draw ? h("label", { class: "check small" }, kidDraw = h("input", { type: "checkbox" }), "In the draw") : null,
+        h("button", { class: "btn teal sm" }, "Add kid"))
+    ));
+    if (me.admin && t.draw) out.push(drawBox(v));
+    if (me.admin) out.push(editBox(v));
+    // rename self
+    var nm;
+    out.push(h("details", { class: "add" }, h("summary", { text: "Change my name" }),
+      h("form", { class: "row", onsubmit: function (e) { e.preventDefault(); act({ action: "rename", name: nm.value }, "Name updated."); } },
+        nm = h("input", { required: true, maxlength: 40, value: me.name, style: "flex:1;min-width:160px" }), h("button", { class: "btn sm" }, "Save"))));
+    out.push(h("div", { class: "row" }, h("button", { class: "btn ghost sm", onclick: function () { forget(g.id); current.view = null; toast("Forgotten on this device. Your personal link still works."); go("#/mine"); } }, "Forget this group on this device")));
+    return out;
+  }
+
+  function showLink(name, url, text) {
+    var box = document.getElementById("linkout");
+    if (!box) return;
+    box.replaceChildren(h("div", { class: "card stack", style: "border:2px solid var(--flit)" }, say("flit", text),
+      h("div", { class: "linkbox" }, h("input", { readonly: true, value: url, onfocus: function (e) { e.target.select(); } }), h("button", { class: "btn sm", onclick: function () { copy(url, "Link for " + name + " copied!"); } }, "Copy"))));
+    box.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  function drawBox(v) {
+    var g = v.group, out;
+    var people = v.members.filter(function (m) { return m.inDraw && m.rsvp !== "no"; });
+    if (g.draw) {
+      return h("div", { class: "card stack" },
+        say("pip", "Done! I drew " + g.draw.count + " names on " + new Date(g.draw.at).toLocaleDateString("en", { month: "long", day: "numeric" }) + ". Everyone sees their match on their Home tab. Even you can't see who has whom."),
+        h("div", { class: "row" }, h("button", { class: "btn danger sm", onclick: function (e) {
+          var b = e.currentTarget;
+          if (b.dataset.sure) act({ action: "undoDraw" }, "Draw undone. You can draw again.");
+          else { b.dataset.sure = "1"; b.textContent = "Tap again: everyone loses their match"; }
+        } }, "Undo the draw")),
+        h("p", { class: "small muted", text: "Undo only if someone new joined or a rule was wrong. Everyone will get a new match, and anonymous questions are cleared." })
+      );
+    }
+    var ex = (g.exclusions || []).slice();
+    var a = h("select", null, people.map(function (m) { return h("option", { value: m.id, text: m.name }); }));
+    var b = h("select", null, people.map(function (m, i) { return h("option", { value: m.id, text: m.name, selected: i === 1 }); }));
+    var list = h("ul", { class: "people" });
+    function paint() {
+      list.replaceChildren.apply(list, ex.length ? ex.map(function (p, i) {
+        return h("li", { class: "person" }, h("span", { text: nameOf(v, p[0]) + " and " + nameOf(v, p[1]) + " won't draw each other" }),
+          h("button", { class: "btn ghost xs", onclick: function () { ex.splice(i, 1); act({ action: "setExclusions", exclusions: ex }); } }, "Remove"));
+      }) : [h("li", { class: "small muted", text: "No rules yet. Anyone can draw anyone (except themselves)." })]);
+    }
+    paint();
+    out = h("div", { class: "card stack" },
+      h("h3", { text: "Draw names" }),
+      say("pip", people.length + " people are in the draw. Add rules first if some people shouldn't draw each other, like couples or siblings who live together."),
+      list,
+      people.length >= 2 ? h("form", { class: "row", onsubmit: function (e) {
+        e.preventDefault();
+        if (a.value === b.value) return toast("Pick two different people.");
+        ex.push([a.value, b.value]); act({ action: "setExclusions", exclusions: ex }, "Rule added.");
+      } }, a, h("span", { text: "and" }), b, h("button", { class: "btn ghost sm" }, "Can't draw each other")) : null,
+      h("div", { class: "row" }, h("button", { class: "btn pip", disabled: people.length < 3, onclick: function () { act({ action: "draw" }, "Names drawn! Everyone can see their match now."); } }, "Draw names now")),
+      people.length < 3 ? h("p", { class: "small muted", text: "You need at least 3 people to draw." }) : h("p", { class: "small muted", text: "Make sure everyone has joined first. People who join later won't be in the draw unless you undo it and draw again." })
+    );
+    return out;
+  }
+
+  function editBox(v) {
+    var g = v.group, f = {};
+    var d = h("details", { class: "add" }, h("summary", { text: "Edit group details" }),
+      h("form", { class: "stack", onsubmit: function (e) {
+        e.preventDefault();
+        act({ action: "editGroup", name: f.name.value, date: f.date.value, budget: f.budget.value, place: f.place.value, note: f.note.value }, "Saved.");
+      } },
+        h("label", null, "Group name", f.name = h("input", { required: true, maxlength: 70, value: g.name })),
+        h("div", { class: "grid2" },
+          h("label", null, "Date", f.date = h("input", { type: "date", value: g.date || "" })),
+          h("label", null, "Budget", f.budget = h("input", { type: "number", min: 0, value: g.budget === null ? "" : g.budget }))
+        ),
+        h("label", null, "Where", f.place = h("input", { maxlength: 120, value: g.place || "" })),
+        h("label", null, "Note", f.note = h("textarea", { maxlength: 600 })),
+        h("div", { class: "row" }, h("button", { class: "btn sm" }, "Save changes"))
+      )
+    );
+    f.note.value = g.note || "";
+    return d;
+  }
+
+  // ----- Ideas tab -----
+  function ideasPanel(v) {
+    var g = v.group, t = T[g.type] || T.other;
+    var list = (IDEAS[g.type] || []).concat(IDEAS._all);
+    var cap = g.budget || null;
+    var shown = cap ? list.filter(function (x) { return x[1] <= cap * 1.2; }) : list;
+    if (!shown.length) shown = list;
+    return [
+      say("spark", cap ? "Ooh, I love a challenge! Here are ideas around your " + money(cap, g.currency) + " budget. Tap one to add it to your list or to shop for it." : "Sparkle time! Here are gift ideas for this celebration. Tap one to add it to your list or to shop for it."),
+      h("div", { class: "ideas" }, shown.map(function (x) {
+        return h("div", { class: "idea" },
+          h("div", null, h("b", { text: x[0] }), h("div", { class: "small muted", text: "around " + money(x[1], g.currency) })),
+          h("div", { class: "row" },
+            h("button", { class: "btn flit xs", onclick: function () { act({ action: "addItem", title: x[0], price: x[1], url: amazon(x[0]) }, "Added to your list!"); } }, "Add to my list"),
+            h("a", { class: "btn ghost xs", href: amazon(x[0]), target: "_blank", rel: "noopener sponsored" }, "Shop")
+          ));
+      })),
+      h("div", { class: "card stack" }, h("h3", { text: "Spark's shopping lists" }), shopSets(seasonOrder(g.type), true)),
+      h("div", { class: "card stack" },
+        h("h3", { text: "More ideas from the Hommely magazine" }),
+        h("div", { class: "row" }, GUIDES.map(function (x) { return h("a", { class: "btn ghost sm", href: x[1], target: "_blank", rel: "noopener" }, x[0]); }))
+      ),
+    ];
+  }
+
+  function shopSets(order, inGroup) {
+    var pick = h("div", { class: "typepick", role: "tablist" });
+    var body = h("div");
+    var cur = order[0];
+    function paint() {
+      pick.replaceChildren.apply(pick, order.map(function (id) {
+        var st = SETS.filter(function (x) { return x.id === id; })[0];
+        return h("button", { class: "chip", role: "tab", "aria-pressed": String(id === cur), onclick: function () { cur = id; paint(); } }, st.title);
+      }));
+      var st = SETS.filter(function (x) { return x.id === cur; })[0];
+      body.replaceChildren(
+        say("spark", st.say),
+        h("div", { class: "ideas", style: "margin-top:14px" }, st.items.map(function (x) {
+          return h("div", { class: "idea" },
+            h("div", null, h("b", { text: x[0] }), h("div", { class: "small muted", text: x[3] }), h("div", { class: "small", style: "margin-top:4px;font-weight:600", text: "around $" + x[1] })),
+            h("div", { class: "row" },
+              h("a", { class: "btn spark xs", href: amazon(x[2]), target: "_blank", rel: "noopener sponsored" }, "See on Amazon"),
+              inGroup ? h("button", { class: "btn ghost xs", onclick: function () { act({ action: "addItem", title: x[0], price: x[1], url: amazon(x[2]) }, "Added to your list!"); } }, "Add to my list") : null
+            ));
+        })),
+        h("p", { class: "small muted", style: "margin-top:10px", text: "Prices are rough guides and change often, especially on Boxing Day. Check the current price on Amazon." })
+      );
+    }
+    paint();
+    return h("div", { class: "stack" }, pick, body);
+  }
+
+  // ---------- Printable invitations ----------
+  function printInvite(gid, n) {
+    loading();
+    api({ op: "peek", groupId: gid }).then(function (r) {
+      title("Print invitations: " + r.group.name);
+      var url = inviteUrl(gid), cards = [];
+      for (var i = 0; i < n; i++) cards.push(inviteCard(r.group, r.organizer, url, true));
+      render(h("div", { class: "wrap pad" },
+        h("div", { class: "printbar" },
+          h("a", { class: "btn ghost sm", href: "#/g/" + gid }, "Back to group"),
+          h("a", { class: "btn sm" + (n === 1 ? "" : " ghost"), href: "#/g/" + gid + "/print" }, "1 per page"),
+          h("a", { class: "btn sm" + (n === 4 ? "" : " ghost"), href: "#/g/" + gid + "/print/4" }, "4 per page"),
+          h("button", { class: "btn flit sm", onclick: function () { window.print(); } }, "Print")
+        ),
+        h("div", { class: "printbar noprint" }, say("flit", "Paper invitations are my favourite! Guests scan the code with their phone camera to join.", 60)),
+        h("div", { class: "sheet " + (n === 4 ? "four" : "one") }, cards)
+      ));
+    }).catch(failed);
+  }
+
+  // ---------- Install as an app ----------
+  var deferred = null, installBtn = document.getElementById("install");
+  var standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferred = e; if (!standalone) installBtn.hidden = false; });
+  window.addEventListener("appinstalled", function () { installBtn.hidden = true; toast("Homfetti is on your home screen!"); });
+  if (ios && !standalone) installBtn.hidden = false;
+  installBtn.addEventListener("click", function () {
+    if (deferred) { deferred.prompt(); deferred.userChoice.then(function () { deferred = null; }); return; }
+    render(h("div", { class: "wrap pad narrow stack" },
+      h("h1", { text: "Get the Homfetti app" }),
+      say("pip", "Put me on your home screen and I'll open like any other app, full screen, with my little face as the icon."),
+      h("div", { class: "card stack" },
+        h("h3", { text: "On iPhone or iPad" }),
+        h("ol", { class: "steps-plain" }, h("li", { text: "Open hommely.co/homfetti in Safari." }), h("li", { text: "Tap the Share button (the square with an arrow)." }), h("li", { text: "Tap \"Add to Home Screen\", then \"Add\"." })),
+        h("h3", { text: "On Android" }),
+        h("ol", { class: "steps-plain" }, h("li", { text: "Open hommely.co/homfetti in Chrome." }), h("li", { text: "Tap the menu (three dots)." }), h("li", { text: "Tap \"Install app\" or \"Add to Home screen\"." })),
+        h("h3", { text: "On a computer" }),
+        h("p", { text: "In Chrome or Edge, click the install icon at the right end of the address bar." })
+      ),
+      h("div", { class: "row" }, h("a", { class: "btn spark", href: "#/" }, "Back to Homfetti"))
+    ));
+  });
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(function () {});
+
+  route();
+})();
