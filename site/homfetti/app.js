@@ -20,10 +20,11 @@
     "baby-shower": { label: "Baby shower", color: "var(--teal)", honoree: true, blurb: "A registry guests can split and share.", name: "Baby shower", say: "Tiny socks, big love. Guests pick from the registry, and nobody brings the same stroller twice." },
     "wedding": { label: "Wedding", color: "var(--pip)", honoree: true, blurb: "Registry, RSVPs and invitations.", name: "Our wedding", say: "A registry for the big day: from teaspoons to big-ticket items guests can share." },
     "new-home": { label: "New home", color: "var(--teal)", honoree: true, blurb: "Housewarming list and invitations.", name: "Housewarming", say: "New keys, new nest! Let's make a housewarming list so friends know what you really need." },
+    "new-years-eve": { label: "New Year's Eve party", color: "var(--pip)", blurb: "Invitations, RSVPs and who brings what.", name: "New Year's Eve party", say: "Three, two, one, confetti! Let's invite everyone and make a list of what the party needs, so friends can say \"I'll bring that\"." },
     "family": { label: "Family wish lists all year", color: "var(--flit)", blurb: "A private family group for every occasion.", name: "Our family", say: "One private place for the whole family's wish lists, all year long. Birthdays, holidays, just because." },
     "other": { label: "Any celebration", color: "var(--pip)", blurb: "Graduations, anniversaries, Mother's Day...", name: "Our celebration", say: "Any reason is a good reason to celebrate. Tell me about it!" }
   };
-  var ORDER = ["secret-santa", "secret-friend", "white-elephant", "christmas-family", "nino-dios", "santa-letter", "valentines", "birthday", "baby-shower", "wedding", "new-home", "family", "other"];
+  var ORDER = ["secret-santa", "secret-friend", "white-elephant", "christmas-family", "nino-dios", "santa-letter", "valentines", "birthday", "baby-shower", "wedding", "new-home", "new-years-eve", "family", "other"];
   var KINDS = { gift: "Gift", favor: "Favour", chore: "Chore", experience: "Experience" };
 
   // Spark's ideas (Amazon.ca searches; prices are rough guides).
@@ -40,6 +41,7 @@
     "baby-shower": [["Baby monitor", 80], ["Swaddle blanket set", 30], ["Diaper bag backpack", 50], ["Baby carrier", 70], ["Stroller", 300], ["Bottle warmer", 40]],
     "wedding": [["Stand mixer", 400], ["Dutch oven", 120], ["Bedding set", 150], ["Knife block set", 120], ["Espresso machine", 300], ["Towel set", 60]],
     "new-home": [["Cordless stick vacuum", 200], ["Tool kit", 50], ["Kitchen knife set", 80], ["Doormat", 30], ["Air fryer", 120], ["Houseplant set", 40]],
+    "new-years-eve": [["Party decorations kit", 30], ["Confetti poppers", 25], ["Champagne flutes", 40], ["Snacks and dips", 25]],
     "family": [["Family photo frame", 30], ["Weekend getaway voucher", 150], ["Streaming subscription", 20]],
     "other": [["Experience gift card", 50], ["Fresh flowers", 40], ["Spa set", 35]]
   };
@@ -51,6 +53,58 @@
     ["Is it only for Christmas?", "Not at all. Use it for Secret Friend (amigo secreto), White Elephant, Valentine's, birthdays, baby showers, weddings, housewarmings, Niño Dios letters or a family wish list all year."],
     ["Can kids join?", "Yes. Parents add their kids, manage their wish lists, and can give them their own link. Kids never see what's been bought for them."],
     ["Is Homfetti free?", "Yes, Homfetti is free to use."]
+  ];
+
+  // Spark's shopping lists: real, well-known products. Links open an Amazon.ca search for that exact product.
+  var SETS = [
+    { id: "baby-shower", title: "Baby shower gift ideas", say: "Tiny humans need a surprising amount of stuff! These are the baby shower gifts parents actually use, from little extras to big registry items.", items: [
+      ["Hatch Rest sound machine & night light", 90, "Hatch Rest 2nd gen sound machine night light", "Night light, white noise and an okay-to-wake clock in one."],
+      ["Frida Baby Baby Basics kit", 35, "Frida Baby basics kit NoseFrida", "The famous NoseFrida plus nail and gum care in one box."],
+      ["HALO SleepSack swaddle", 35, "HALO SleepSack swaddle", "A wearable blanket that makes night swaddles easy."],
+      ["Boppy nursing pillow", 55, "Boppy original nursing pillow", "Comfy support for feeding and tummy time."],
+      ["Skip Hop diaper bag backpack", 90, "Skip Hop Forma diaper bag backpack", "Hands-free, with pockets for everything."],
+      ["Ergobaby Omni 360 carrier", 230, "Ergobaby Omni 360 baby carrier", "A carrier that grows from newborn to toddler. Great to split as a group gift."],
+      ["Baby Brezza Formula Pro", 280, "Baby Brezza Formula Pro Advanced", "Makes a warm bottle at the push of a button. A big-ticket registry star."],
+      ["Munchkin bottle drying rack", 25, "Munchkin bottle drying rack", "A small gift parents use every single day."],
+      ["Infant Optics video baby monitor", 230, "Infant Optics DXR-8 Pro baby monitor", "A private monitor with no Wi-Fi or app needed."],
+      ["Aden + Anais muslin swaddle set", 60, "aden + anais muslin swaddle blankets 4 pack", "Soft, breathable and good for a hundred uses."]
+    ]},
+    { id: "boxing-day", title: "Boxing Day deals worth watching", say: "Boxing Day on December 26 is the big one! These are the brands that usually see the deepest Boxing Day markdowns. Add them to your list now and check the price on the day.", items: [
+      ["Dyson V15 Detect cordless vacuum", 900, "Dyson V15 Detect cordless vacuum", "The laser shows the dust you'd never see. Often one of the biggest Boxing Day drops."],
+      ["Smeg 50's style electric kettle", 230, "Smeg electric kettle 50s style", "Retro colour that makes the counter smile."],
+      ["Ninja Air Fryer Pro XL 6-in-1", 160, "Ninja Air Fryer Pro XL AF181C", "6.5 qt, six modes, crispy everything."],
+      ["Ninja CREAMi ice cream maker", 250, "Ninja CREAMi ice cream maker", "Ice cream, sorbet and protein treats at home."],
+      ["Apple AirPods Pro 2", 330, "Apple AirPods Pro 2", "Noise cancelling that's hard to beat."],
+      ["Kindle Paperwhite", 200, "Kindle Paperwhite", "A glare-free reader for all those holiday books."],
+      ["Nespresso Vertuo Pop", 130, "Nespresso Vertuo Pop", "One-touch coffee in fun colours."],
+      ["iRobot Roomba robot vacuum", 400, "iRobot Roomba robot vacuum", "Let the robot handle the after-holiday crumbs."],
+      ["Instant Pot Duo 7-in-1", 120, "Instant Pot Duo 7-in-1 6 quart", "Pressure cooker, slow cooker, rice cooker and more."],
+      ["Bose QuietComfort headphones", 400, "Bose QuietComfort headphones", "Comfy over-ear noise cancelling."],
+      ["Fire TV Stick 4K", 70, "Fire TV Stick 4K", "Makes any TV smart in two minutes."],
+      ["Shark FlexStyle air styler", 350, "Shark FlexStyle air styling drying system", "Dry, curl and smooth with one tool."]
+    ]},
+    { id: "new-years-eve", title: "New Year's Eve party shopping", say: "Three, two, one... confetti! (My favourite word.) Here's everything for a sparkly New Year's Eve at home.", items: [
+      ["Happy New Year party decorations kit", 30, "happy new year party decorations kit 2027", "Banner, balloons and fringe in one box."],
+      ["Confetti poppers", 25, "confetti cannon poppers new year", "The midnight moment, with less clean-up than glitter."],
+      ["Champagne flutes set", 40, "champagne flutes set of 6", "For the toast at midnight."],
+      ["Photo booth props", 15, "new years eve photo booth props 2027", "Silly glasses and signs for the best photos."],
+      ["Sparkling cider", 20, "sparkling cider non alcoholic", "A bubbly toast everyone can enjoy, kids too."],
+      ["LED fairy curtain lights", 30, "LED curtain fairy lights", "Turns any wall into a party backdrop."],
+      ["Countdown party games", 25, "new years eve party games", "Games to keep everyone laughing until midnight."],
+      ["Cocktail shaker set", 35, "cocktail shaker set bartender kit", "For mocktails and cocktails."]
+    ]},
+    { id: "new-year-goals", title: "New year, fresh start", say: "New year, new goals! These help with the most popular resolutions: getting active, getting organized and feeling good at home.", items: [
+      ["2027 weekly planner", 25, "2027 weekly planner", "A fresh page for every week."],
+      ["Fitbit fitness tracker", 130, "Fitbit Inspire 3 fitness tracker", "Steps, sleep and heart rate on your wrist."],
+      ["Resistance bands set", 30, "resistance bands set with handles", "A full workout that fits in a drawer."],
+      ["Extra-thick yoga mat", 40, "extra thick yoga mat", "Comfy for stretching, yoga and floor workouts."],
+      ["Smart bathroom scale", 40, "smart scale body fat bluetooth", "Tracks progress on your phone."],
+      ["Motivational water bottle", 25, "motivational water bottle time marker", "Time markers that keep you sipping."],
+      ["Brother label maker", 50, "Brother P-touch label maker", "Organizing goals, done one label at a time."],
+      ["Clear stackable storage bins", 45, "clear stackable storage bins pantry", "A tidy pantry and closet for the new year."],
+      ["Ninja Professional blender", 120, "Ninja Professional blender", "Smoothies for those healthy mornings."],
+      ["Meal prep containers", 30, "glass meal prep containers", "Lunches sorted for the week."]
+    ]}
   ];
   var GUIDES = [["Christmas gift guide", "/christmas-gifts"], ["Secret Santa gifts under $30", "/secret-santa-gifts-under-30"], ["Gifts under $50", "/gifts-under-50-canada"], ["For her", "/for-her"], ["For him", "/for-him"], ["For the home", "/for-home"]];
 
@@ -192,6 +246,11 @@
         h("p", { class: "muted", text: "Christmas and beyond: Homfetti works for every gift-giving moment of the year." }),
         h("div", { class: "tiles" }, tiles)
       ),
+      h("section", { class: "wrap section", id: "ideas" },
+        h("h2", { text: "Spark's shopping lists" }),
+        h("p", { class: "muted", text: "Gift ideas and deals for what's coming up: Boxing Day, New Year's Eve, fresh-start goals and baby showers." }),
+        shopSets(seasonOrder(), false)
+      ),
       h("section", { class: "wrap section" },
         h("h2", { text: "Meet the crew" }),
         h("p", { class: "muted", text: "Three little storytellers, one big job: making gifting feel magical again." }),
@@ -235,6 +294,16 @@
         h("div", { class: "faq" }, FAQ.map(function (q) { return h("details", null, h("summary", { text: q[0] }), h("p", { text: q[1] })); }))
       )
     ));
+  }
+
+  function seasonOrder(type) {
+    var m = new Date().getMonth(), d = new Date().getDate();
+    var o = (m === 11 && d <= 26) ? ["boxing-day", "new-years-eve", "new-year-goals", "baby-shower"]
+      : (m === 11 || (m === 0 && d <= 1)) ? ["new-years-eve", "boxing-day", "new-year-goals", "baby-shower"]
+      : (m === 0) ? ["new-year-goals", "baby-shower", "new-years-eve", "boxing-day"]
+      : ["baby-shower", "new-year-goals", "boxing-day", "new-years-eve"];
+    if (type && o.indexOf(type) > 0) { o.splice(o.indexOf(type), 1); o.unshift(type); }
+    return o;
   }
 
   // ---------- Create ----------
@@ -855,16 +924,43 @@
         return h("div", { class: "idea" },
           h("div", null, h("b", { text: x[0] }), h("div", { class: "small muted", text: "around " + money(x[1], g.currency) })),
           h("div", { class: "row" },
-            h("button", { class: "btn flit xs", onclick: function () { act({ action: "addItem", title: x[0], price: x[1] }, "Added to your list!"); } }, "Add to my list"),
+            h("button", { class: "btn flit xs", onclick: function () { act({ action: "addItem", title: x[0], price: x[1], url: amazon(x[0]) }, "Added to your list!"); } }, "Add to my list"),
             h("a", { class: "btn ghost xs", href: amazon(x[0]), target: "_blank", rel: "noopener sponsored" }, "Shop")
           ));
       })),
+      h("div", { class: "card stack" }, h("h3", { text: "Spark's shopping lists" }), shopSets(seasonOrder(g.type), true)),
       h("div", { class: "card stack" },
         h("h3", { text: "More ideas from the Hommely magazine" }),
         h("div", { class: "row" }, GUIDES.map(function (x) { return h("a", { class: "btn ghost sm", href: x[1], target: "_blank", rel: "noopener" }, x[0]); }))
       ),
-      h("p", { class: "small muted", text: "Prices are rough guides. Some shop links are affiliate links that support Hommely at no cost to you." })
     ];
+  }
+
+  function shopSets(order, inGroup) {
+    var pick = h("div", { class: "typepick", role: "tablist" });
+    var body = h("div");
+    var cur = order[0];
+    function paint() {
+      pick.replaceChildren.apply(pick, order.map(function (id) {
+        var st = SETS.filter(function (x) { return x.id === id; })[0];
+        return h("button", { class: "chip", role: "tab", "aria-pressed": String(id === cur), onclick: function () { cur = id; paint(); } }, st.title);
+      }));
+      var st = SETS.filter(function (x) { return x.id === cur; })[0];
+      body.replaceChildren(
+        say("spark", st.say),
+        h("div", { class: "ideas", style: "margin-top:14px" }, st.items.map(function (x) {
+          return h("div", { class: "idea" },
+            h("div", null, h("b", { text: x[0] }), h("div", { class: "small muted", text: x[3] }), h("div", { class: "small", style: "margin-top:4px;font-weight:600", text: "around $" + x[1] })),
+            h("div", { class: "row" },
+              h("a", { class: "btn spark xs", href: amazon(x[2]), target: "_blank", rel: "noopener sponsored" }, "See on Amazon"),
+              inGroup ? h("button", { class: "btn ghost xs", onclick: function () { act({ action: "addItem", title: x[0], price: x[1], url: amazon(x[2]) }, "Added to your list!"); } }, "Add to my list") : null
+            ));
+        })),
+        h("p", { class: "small muted", style: "margin-top:10px", text: "Prices are rough guides and change often, especially on Boxing Day. Check the current price on Amazon." })
+      );
+    }
+    paint();
+    return h("div", { class: "stack" }, pick, body);
   }
 
   // ---------- Printable invitations ----------
@@ -886,6 +982,31 @@
       ));
     }).catch(failed);
   }
+
+  // ---------- Install as an app ----------
+  var deferred = null, installBtn = document.getElementById("install");
+  var standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferred = e; if (!standalone) installBtn.hidden = false; });
+  window.addEventListener("appinstalled", function () { installBtn.hidden = true; toast("Homfetti is on your home screen!"); });
+  if (ios && !standalone) installBtn.hidden = false;
+  installBtn.addEventListener("click", function () {
+    if (deferred) { deferred.prompt(); deferred.userChoice.then(function () { deferred = null; }); return; }
+    render(h("div", { class: "wrap pad narrow stack" },
+      h("h1", { text: "Get the Homfetti app" }),
+      say("pip", "Put me on your home screen and I'll open like any other app, full screen, with my little face as the icon."),
+      h("div", { class: "card stack" },
+        h("h3", { text: "On iPhone or iPad" }),
+        h("ol", { class: "steps-plain" }, h("li", { text: "Open hommely.co/homfetti in Safari." }), h("li", { text: "Tap the Share button (the square with an arrow)." }), h("li", { text: "Tap \"Add to Home Screen\", then \"Add\"." })),
+        h("h3", { text: "On Android" }),
+        h("ol", { class: "steps-plain" }, h("li", { text: "Open hommely.co/homfetti in Chrome." }), h("li", { text: "Tap the menu (three dots)." }), h("li", { text: "Tap \"Install app\" or \"Add to Home screen\"." })),
+        h("h3", { text: "On a computer" }),
+        h("p", { text: "In Chrome or Edge, click the install icon at the right end of the address bar." })
+      ),
+      h("div", { class: "row" }, h("a", { class: "btn spark", href: "#/" }, "Back to Homfetti"))
+    ));
+  });
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(function () {});
 
   route();
 })();

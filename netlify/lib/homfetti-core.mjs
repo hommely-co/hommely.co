@@ -16,6 +16,7 @@ export const EVENT_TYPES = {
   "baby-shower": { draw: false, honoree: true },
   "wedding": { draw: false, honoree: true },
   "new-home": { draw: false, honoree: true },
+  "new-years-eve": { draw: false },
   "other": { draw: false },
 };
 const KINDS = ["gift", "favor", "chore", "experience"];

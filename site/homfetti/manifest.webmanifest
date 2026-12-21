@@ -1,14 +1,23 @@
 {
-  "name": "Homfetti by Hommely",
+  "id": "/homfetti/",
+  "name": "Homfetti: Secret Santa & Wish Lists",
   "short_name": "Homfetti",
-  "start_url": "/homfetti/",
+  "description": "Secret Santa draws, wish lists, gift exchanges and invitations for every celebration.",
+  "start_url": "/homfetti/?app=1",
   "scope": "/homfetti/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#fff8ea",
   "theme_color": "#fff8ea",
+  "categories": ["lifestyle", "shopping", "social"],
   "icons": [
-    { "src": "img/pip.svg", "sizes": "any", "type": "image/svg+xml" },
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "img/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "Start a group", "url": "/homfetti/#/new" },
+    { "name": "My groups", "url": "/homfetti/#/mine" }
   ]
 }
