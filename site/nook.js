@@ -14,11 +14,11 @@
     hide: 'Hide Nook', open: 'Nook, ask for help', close: 'Close', catch: "There's a place for that."
   };
   const HELP = es ? [
-    ['Organiza tu amigo secreto (Knook Hub)', 'https://hommelyhub.com/'],
+    ['Un maestro de confianza para tu casa (Knook Hub)', 'https://hommelyhub.com/request'],
     ['Ideas para ordenar la casa', '/es/for-home'],
     ['Escríbenos', '/contact']
   ] : [
-    ['Start a Secret Santa (Knook Hub)', 'https://hommelyhub.com/en/'],
+    ['Hire a trusted local pro (Knook Hub)', 'https://hommelyhub.com/en/request'],
     ['Get everything organized', '/organize-everything'],
     ['Ask the Hommely team', '/contact']
   ];
