@@ -342,7 +342,7 @@
       tplRow.hidden = !(T[sel] && T[sel].tpl);
       if (tplRow.hidden) { tpl = null; return; }
       var list = TEMPLATES.filter(function (x) { return sel === "work-event" ? (x.work || x.id === "blank") : sel === "get-together" ? !x.work : true; });
-      tplRow.replaceChildren(h("b", { text: "Start from a template" }),
+      tplRow.replaceChildren(); add(tplRow, [h("b", { text: "Start from a template" }),
         h("div", { class: "typepick" }, list.map(function (x) {
           return h("button", { type: "button", class: "chip", "aria-pressed": String(tpl === x), onclick: function () {
             tpl = x;
@@ -352,7 +352,7 @@
             if (x.id === "blank") f.name.focus();
           } }, x.label);
         })),
-        tpl && (tpl.updates.length || tpl.bring.length) ? h("p", { class: "small muted", text: "After you create the group, " + [tpl.updates.length ? "the first update (" + tpl.updates.map(function (u) { return UPD[u[0]].toLowerCase(); }).join(", ") + ")" : "", tpl.bring.length ? "a list of what to bring (" + tpl.bring.map(function (b) { return b[0]; }).join(", ") + ")" : ""].filter(Boolean).join(" and ") + " will be ready. You can change or delete anything." }) : null);
+        tpl && (tpl.updates.length || tpl.bring.length) ? h("p", { class: "small muted", text: "After you create the group, " + [tpl.updates.length ? "the first update (" + tpl.updates.map(function (u) { return UPD[u[0]].toLowerCase(); }).join(", ") + ")" : "", tpl.bring.length ? "a list of what to bring (" + tpl.bring.map(function (b) { return b[0]; }).join(", ") + ")" : ""].filter(Boolean).join(" and ") + " will be ready. You can change or delete anything." }) : null]);
     }
     function paint() {
       chips.replaceChildren.apply(chips, ORDER.map(function (k) {
@@ -568,7 +568,7 @@
     return h("div", { class: "wrap" },
       h("div", { class: "ghead" },
         h("div", null,
-          h("div", { class: "eyebrow", text: t.label }),
+          h("div", { class: "eyebrow", text: g.type === "other" ? "Celebration" : t.label }),
           h("h1", { text: g.name }),
           h("div", { class: "meta" },
             g.date ? h("span", { text: niceDate(g.date) + " · " + countdown(g.date) }) : null,
