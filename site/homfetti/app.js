@@ -31,7 +31,6 @@
   // once the group exists, post the first updates and the "who brings what" list.
   var TEMPLATES = [
     { id: "potluck", label: "Potluck dinner", name: "Potluck dinner", note: "Everyone brings a dish to share!", updates: [["food", "Please bring a dish to share. Check the list so we don't all bring dessert!"]], bring: [["Main dish", 2], ["Salad", 1], ["Side dish", 2], ["Dessert", 2], ["Drinks", 2]] },
-    { id: "posada", label: "Posada", name: "Our Posada", note: "Piñata, ponche and villancicos!", updates: [["dress", "Dress warm and festive."], ["food", "Bring something to share for the table."]], bring: [["Tamales", 1], ["Ponche", 1], ["Buñuelos", 1], ["Piñata candy", 1], ["Drinks", 2]] },
     { id: "holiday-dinner", label: "Holiday dinner", name: "Holiday dinner", note: "Let's celebrate together around the table.", updates: [["dress", "Dress up a little!"]], bring: [["Side dish", 3], ["Dessert", 2], ["Wine or drinks", 2], ["Bread", 1]] },
     { id: "kids-party", label: "Kids' party", name: "Kids' party", note: "Games, cake and lots of fun!", updates: [["dress", "Comfy clothes for playing."]], bring: [["Juice boxes", 1], ["Snacks", 2], ["Paper plates and cups", 1], ["Party favours", 1]] },
     { id: "graduation", label: "Graduation", name: "Graduation party", note: "Let's celebrate our graduate!", updates: [["dress", "Smart casual."]], bring: [["Cake", 1], ["Snacks", 2], ["Drinks", 2]] },
@@ -779,7 +778,7 @@
           me.admin ? h("button", { class: "btn danger xs", onclick: function () { act({ action: "deleteBring", bringId: b.id }, "Removed."); } }, "×") : null));
     });
     return h("div", { class: "card stack", id: "bring" },
-      h("h3", { text: "Who brings what" }),
+      h("h3", { text: "What to bring" }),
       rows.length ? h("ul", { class: "items" }, rows) : say("pip", me.admin ? "Add what the party needs: dishes, drinks, plates... Guests tap \"I'll bring it\" and everyone sees who's bringing what." : "Nothing on the list yet."),
       h("form", { class: "row", onsubmit: function (e) {
         e.preventDefault();
