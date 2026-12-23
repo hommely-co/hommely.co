@@ -29,9 +29,12 @@ SERVICES = [
     ("cleaning", "Limpieza", "Limpieza general, profunda o después de una obra.",
      "House cleaning", "Regular, deep or after-renovation cleaning.",
      '<path d="M12 3v4"/><path d="M12 17v4"/><path d="M3 12h4"/><path d="M17 12h4"/><path d="M6 6l2.5 2.5"/><path d="M15.5 15.5 18 18"/><path d="M6 18l2.5-2.5"/><path d="M15.5 8.5 18 6"/>'),
-    ("organizing", "Organización del hogar", "Clósets, cocina, garaje, mudanzas y guardar la decoración después de Navidad.",
-     "Home organizing", "Closets, kitchen, garage, moving, and putting away decorations after Christmas.",
+    ("organizing", "Organización del hogar", "Clósets, cocina, garaje y mudanzas: todo en su lugar.",
+     "Home organizing", "Closets, kitchen, garage and moving: everything in its place.",
      '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 12h18"/><path d="M10 8h4"/><path d="M10 16h4"/>'),
+    ("seasonal", "Ayuda de temporada", "Guardar la Navidad, limpieza de primavera, ventanas, patio y preparar la casa para cada estación.",
+     "Seasonal help", "Put away Christmas, spring cleaning, windows, yard and getting the house ready for each season.",
+     '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.9 4.9l1.4 1.4"/><path d="M17.7 17.7l1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M4.9 19.1l1.4-1.4"/><path d="M17.7 6.3l1.4-1.4"/>'),
     ("pets", "Cuidado de mascotas", "Paseos, cuidado en casa y guardería para tu perro o gato.",
      "Pet care and dog sitting", "Dog walking, sitting at home and pet boarding.",
      '<circle cx="5" cy="10" r="2"/><circle cx="9" cy="5.5" r="2"/><circle cx="15" cy="5.5" r="2"/><circle cx="19" cy="10" r="2"/><path d="M12 11c-3 0-6 4-6 7 0 2 2 3 3.5 2.5S11 19 12 19s1 1 2.5 1.5S18 20 18 18c0-3-3-7-6-7z"/>'),
@@ -653,7 +656,7 @@ JS = r"""
 (function(){
 var f=document.getElementById('reqform');
 var q=new URLSearchParams(location.search);
-var map={seasonal:'other',dogs:'pets',beauty:'other',moving:'other'};
+var map={dogs:'pets',beauty:'other',moving:'other'};
 var s=q.get('service');
 if(f&&s){s=map[s]||s;var sel=f.querySelector('#service');if(sel&&sel.querySelector('option[value="'+s+'"]'))sel.value=s;}
 if(!f)return;
