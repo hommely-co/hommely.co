@@ -1,4 +1,20 @@
 (function(){
+// Send each request to the matcher too (the Netlify form still records it as before).
+var rf=document.getElementById('reqform');
+if(rf){rf.addEventListener('submit',function(){try{var d={op:'request'};new FormData(rf).forEach(function(v,k){if(typeof v==='string')d[k]=v;});
+ navigator.sendBeacon('/api/knook',new Blob([JSON.stringify(d)],{type:'application/json'}));}catch(e){}});}
+// A provider arriving from an invite link sees the job they were invited to.
+var q=new URLSearchParams(location.search),job=q.get('job'),hid=document.getElementById('job_id');
+if(job&&hid&&/^[a-z0-9]{10}$/.test(job)){hid.value=job;
+ fetch('/api/knook',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({op:'job',jobId:job})}).then(function(r){return r.json()}).then(function(r){
+  if(!r.job)return;var es=document.documentElement.lang==='es',j=r.job;
+  var b=document.createElement('div');b.className='jobban';
+  var t=document.createElement('b');t.textContent=es?'Un cliente cerca de ti necesita '+j.label:'A customer near you needs '+j.label;
+  var p=document.createElement('p');p.textContent=[j.what,j.city,j.date].filter(Boolean).join(' · ')+(es?'. Regístrate abajo para recibir este trabajo.':'. Sign up below to get this job.');
+  b.appendChild(t);b.appendChild(p);var main=document.getElementById('main')||document.body;main.insertBefore(b,main.firstChild);}).catch(function(){});}
+})();
+
+(function(){
 var f=document.getElementById('reqform');
 var q=new URLSearchParams(location.search);
 var map={dogs:'pets',beauty:'other',moving:'organizing'};

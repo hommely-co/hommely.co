@@ -251,6 +251,8 @@ T = {
 e = html.escape
 
 CSS = """
+.jobban{background:#fff4d6;border:2px solid #f2b632;border-radius:16px;padding:14px 18px;margin:16px auto;max-width:1100px}.jobban b{font-size:1.1rem}.jobban p{margin:4px 0 0}
+
 :root{--cream:#FBF6EE;--card:#FFFFFF;--ink:#2B2A33;--muted:#55535F;--line:#E9E1D3;--teal:#2A9D8F;--teal-d:#1C6B62;--teal-soft:#DDF2EE;--coral:#B8432B;--coral-d:#93331F;--sun:#F6C453;--sun-soft:#FFF3CF;--plum:#6E53A6;--plum-soft:#EEE8F7;--display:'Fredoka',ui-rounded,system-ui,sans-serif;--body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
 img{max-width:100%;display:block}a{color:var(--teal-d)}a:hover{color:var(--ink)}
@@ -606,6 +608,7 @@ def pros(L):
 <form name="pro-application" method="POST" action="{thanks}" data-netlify="true" netlify-honeypot="bot-field">
 <input type="hidden" name="form-name" value="pro-application">
 <input type="hidden" name="language" value="{lang}">
+<input type="hidden" name="job_id" id="job_id" value="">
 <p class="hp"><label>Leave empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
 <fieldset>
 <div class="field"><label for="pname">{e(L['p_name'])}</label><input type="text" id="pname" name="name" required autocomplete="name"></div>
@@ -660,6 +663,22 @@ def terms_page(L):
 
 JS = r"""
 (function(){
+// Send each request to the matcher too (the Netlify form still records it as before).
+var rf=document.getElementById('reqform');
+if(rf){rf.addEventListener('submit',function(){try{var d={op:'request'};new FormData(rf).forEach(function(v,k){if(typeof v==='string')d[k]=v;});
+ navigator.sendBeacon('/api/knook',new Blob([JSON.stringify(d)],{type:'application/json'}));}catch(e){}});}
+// A provider arriving from an invite link sees the job they were invited to.
+var q=new URLSearchParams(location.search),job=q.get('job'),hid=document.getElementById('job_id');
+if(job&&hid&&/^[a-z0-9]{10}$/.test(job)){hid.value=job;
+ fetch('/api/knook',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({op:'job',jobId:job})}).then(function(r){return r.json()}).then(function(r){
+  if(!r.job)return;var es=document.documentElement.lang==='es',j=r.job;
+  var b=document.createElement('div');b.className='jobban';
+  var t=document.createElement('b');t.textContent=es?'Un cliente cerca de ti necesita '+j.label:'A customer near you needs '+j.label;
+  var p=document.createElement('p');p.textContent=[j.what,j.city,j.date].filter(Boolean).join(' · ')+(es?'. Regístrate abajo para recibir este trabajo.':'. Sign up below to get this job.');
+  b.appendChild(t);b.appendChild(p);var main=document.getElementById('main')||document.body;main.insertBefore(b,main.firstChild);}).catch(function(){});}
+})();
+
+(function(){
 var f=document.getElementById('reqform');
 var q=new URLSearchParams(location.search);
 var map={dogs:'pets',beauty:'other',moving:'organizing'};
@@ -713,7 +732,7 @@ def main():
                   {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"},
                   {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]},
         ensure_ascii=False, indent=2) + "\n")
-    w("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
+    w("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: {SITE}/sitemap.xml\n")
     urls = ["/", "/request", "/pros", "/terms", "/es/", "/es/request", "/es/pros", "/es/terminos"]
     w("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
       "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>2026-12-20</lastmod></url>\n" for u in urls) + "</urlset>\n")
