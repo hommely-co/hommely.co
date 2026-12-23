@@ -20,11 +20,29 @@
     "baby-shower": { label: "Baby shower", color: "var(--teal)", honoree: true, blurb: "A registry guests can split and share.", name: "Baby shower", say: "Tiny socks, big love. Guests pick from the registry, and nobody brings the same stroller twice." },
     "wedding": { label: "Wedding", color: "var(--pip)", honoree: true, blurb: "Registry, RSVPs and invitations.", name: "Our wedding", say: "A registry for the big day: from teaspoons to big-ticket items guests can share." },
     "new-home": { label: "New home", color: "var(--teal)", honoree: true, blurb: "Housewarming list and invitations.", name: "Housewarming", say: "New keys, new nest! Let's make a housewarming list so friends know what you really need." },
-    "new-years-eve": { label: "New Year's Eve party", color: "var(--pip)", blurb: "Invitations, RSVPs and who brings what.", name: "New Year's Eve party", say: "Three, two, one, confetti! Let's invite everyone and make a list of what the party needs, so friends can say \"I'll bring that\"." },
+    "new-years-eve": { noBudget: true, label: "New Year's Eve party", color: "var(--pip)", blurb: "Invitations, RSVPs and who brings what.", name: "New Year's Eve party", say: "Three, two, one, confetti! Let's invite everyone and make a list of what the party needs, so friends can say \"I'll bring that\"." },
     "family": { label: "Family wish lists all year", color: "var(--flit)", blurb: "A private family group for every occasion.", name: "Our family", say: "One private place for the whole family's wish lists, all year long. Birthdays, holidays, just because." },
-    "other": { label: "Any celebration", color: "var(--pip)", blurb: "Graduations, anniversaries, Mother's Day...", name: "Our celebration", say: "Any reason is a good reason to celebrate. Tell me about it!" }
+    "get-together": { noBudget: true, label: "Party & get-together", color: "var(--spark)", tpl: true, blurb: "Invitations, updates and who brings what.", name: "Our get-together", say: "Pick a template and I'll fill in the invitation, what to wear and the food list. You can change anything." },
+    "work-event": { noBudget: true, label: "Work event", color: "var(--teal)", tpl: true, blurb: "Office parties, team lunches and potlucks.", name: "Office party", say: "Office party, team lunch or potluck: I'll send the invitation, the dress code and who brings what to the whole team." },
+    "other": { label: "Create your own", color: "var(--pip)", tpl: true, blurb: "Start from a template or from scratch.", name: "Our celebration", say: "Any reason is a good reason to celebrate! Start from a template below, or from scratch, and make it yours." }
   };
-  var ORDER = ["secret-santa", "secret-friend", "white-elephant", "christmas-family", "nino-dios", "santa-letter", "valentines", "birthday", "baby-shower", "wedding", "new-home", "new-years-eve", "family", "other"];
+  var ORDER = ["secret-santa", "secret-friend", "white-elephant", "christmas-family", "nino-dios", "santa-letter", "valentines", "birthday", "baby-shower", "wedding", "new-home", "new-years-eve", "get-together", "work-event", "family", "other"];
+  // Templates for "Create your own", parties and work events: they fill in the invitation and,
+  // once the group exists, post the first updates and the "who brings what" list.
+  var TEMPLATES = [
+    { id: "potluck", label: "Potluck dinner", name: "Potluck dinner", note: "Everyone brings a dish to share!", updates: [["food", "Please bring a dish to share. Check the list so we don't all bring dessert!"]], bring: [["Main dish", 2], ["Salad", 1], ["Side dish", 2], ["Dessert", 2], ["Drinks", 2]] },
+    { id: "posada", label: "Posada", name: "Our Posada", note: "Piñata, ponche and villancicos!", updates: [["dress", "Dress warm and festive."], ["food", "Bring something to share for the table."]], bring: [["Tamales", 1], ["Ponche", 1], ["Buñuelos", 1], ["Piñata candy", 1], ["Drinks", 2]] },
+    { id: "holiday-dinner", label: "Holiday dinner", name: "Holiday dinner", note: "Let's celebrate together around the table.", updates: [["dress", "Dress up a little!"]], bring: [["Side dish", 3], ["Dessert", 2], ["Wine or drinks", 2], ["Bread", 1]] },
+    { id: "kids-party", label: "Kids' party", name: "Kids' party", note: "Games, cake and lots of fun!", updates: [["dress", "Comfy clothes for playing."]], bring: [["Juice boxes", 1], ["Snacks", 2], ["Paper plates and cups", 1], ["Party favours", 1]] },
+    { id: "graduation", label: "Graduation", name: "Graduation party", note: "Let's celebrate our graduate!", updates: [["dress", "Smart casual."]], bring: [["Cake", 1], ["Snacks", 2], ["Drinks", 2]] },
+    { id: "game-night", label: "Game night", name: "Game night", note: "Bring your competitive side!", updates: [], bring: [["Board or card game", 3], ["Snacks", 2], ["Drinks", 2]] },
+    { id: "bbq", label: "BBQ", name: "Backyard BBQ", note: "Sun, grill and good company.", updates: [["dress", "Casual. Bring a sweater for the evening."]], bring: [["Burgers or sausages", 2], ["Salad", 2], ["Chips and dips", 2], ["Drinks", 3], ["Dessert", 1]] },
+    { id: "office-party", label: "Office party", name: "Office holiday party", note: "Time to celebrate the team!", updates: [["dress", "Festive or ugly sweater welcome!"]], bring: [["Snacks", 3], ["Drinks", 2], ["Desserts", 2], ["Decorations", 1]], work: true },
+    { id: "team-lunch", label: "Team lunch", name: "Team lunch", note: "A potluck lunch for the team.", updates: [["food", "Each person brings one dish. Please note any allergies."]], bring: [["Main dish", 3], ["Salad", 2], ["Dessert", 2], ["Drinks", 2], ["Plates and cutlery", 1]], work: true },
+    { id: "blank", label: "Start from scratch", name: "", note: "", updates: [], bring: [] }
+  ];
+  var UPD = { news: "News", dress: "What to wear", food: "Food to bring", time: "Time change", place: "Place change" };
+  var UPD_ICON = { news: "📣", dress: "👗", food: "🍲", time: "⏰", place: "📍" };
   var KINDS = { gift: "Gift", favor: "Favour", chore: "Chore", experience: "Experience" };
 
   // Spark's ideas (Amazon.ca searches; prices are rough guides).
@@ -43,6 +61,8 @@
     "new-home": [["Cordless stick vacuum", 200], ["Tool kit", 50], ["Kitchen knife set", 80], ["Doormat", 30], ["Air fryer", 120], ["Houseplant set", 40]],
     "new-years-eve": [["Party decorations kit", 30], ["Confetti poppers", 25], ["Champagne flutes", 40], ["Snacks and dips", 25]],
     "family": [["Family photo frame", 30], ["Weekend getaway voucher", 150], ["Streaming subscription", 20]],
+    "get-together": [["Hostess gift basket", 30], ["Bottle of wine", 25], ["Fresh flowers", 30], ["Board game", 35]],
+    "work-event": [["Coffee gift card", 15], ["Desk plant", 20], ["Insulated travel mug", 30], ["Gourmet chocolate box", 20]],
     "other": [["Experience gift card", 50], ["Fresh flowers", 40], ["Spa set", 35]]
   };
   var FAQ = [
@@ -309,39 +329,78 @@
   // ---------- Create ----------
   function newGroup(type) {
     title("Start a group");
-    var sel = T[type] ? type : "secret-santa";
+    var sel = T[type] ? type : null; // nothing picked until they choose: not every celebration is Secret Santa
     var err = h("p", { class: "err", role: "alert" });
     var f = {};
     var chips = h("div", { class: "typepick", role: "group", "aria-label": "Celebration" });
     var pipSay = h("div");
     var honoreeRow = h("label", { class: "check" }, f.honoree = h("input", { type: "checkbox" }), h("span", { text: "This celebration is for me (it's my registry or party)" }));
+    var tpl = null, lastSel;
+    var giftsRow = h("label", { class: "check" }, f.gifts = h("input", { type: "checkbox", checked: true, onchange: function () { paint(); } }), h("span", { text: "This event includes gifts (wish lists and a budget). Leave it off if it's just information." }));
+    var tplRow = h("div", { class: "stack" });
+    function paintTpl() {
+      tplRow.hidden = !(T[sel] && T[sel].tpl);
+      if (tplRow.hidden) { tpl = null; return; }
+      var list = TEMPLATES.filter(function (x) { return sel === "work-event" ? (x.work || x.id === "blank") : sel === "get-together" ? !x.work : true; });
+      tplRow.replaceChildren(h("b", { text: "Start from a template" }),
+        h("div", { class: "typepick" }, list.map(function (x) {
+          return h("button", { type: "button", class: "chip", "aria-pressed": String(tpl === x), onclick: function () {
+            tpl = x;
+            if (x.name) f.name.value = x.name; else if (x.id === "blank") f.name.value = "";
+            f.note.value = x.note;
+            paintTpl();
+            if (x.id === "blank") f.name.focus();
+          } }, x.label);
+        })),
+        tpl && (tpl.updates.length || tpl.bring.length) ? h("p", { class: "small muted", text: "After you create the group, " + [tpl.updates.length ? "the first update (" + tpl.updates.map(function (u) { return UPD[u[0]].toLowerCase(); }).join(", ") + ")" : "", tpl.bring.length ? "a list of what to bring (" + tpl.bring.map(function (b) { return b[0]; }).join(", ") + ")" : ""].filter(Boolean).join(" and ") + " will be ready. You can change or delete anything." }) : null);
+    }
     function paint() {
       chips.replaceChildren.apply(chips, ORDER.map(function (k) {
         return h("button", { type: "button", class: "chip", "aria-pressed": String(k === sel), onclick: function () {
           var wasDefault = !f.name.value || Object.keys(T).some(function (x) { return T[x].name === f.name.value; });
+          if (k !== sel) tpl = null;
           sel = k; if (wasDefault) f.name.value = T[k].name; paint();
         } }, T[k].label);
       }));
-      pipSay.replaceChildren(say(T[sel].draw ? "pip" : (T[sel].honoree ? "flit" : "pip"), T[sel].say));
-      honoreeRow.hidden = !T[sel].honoree;
-      f.budgetLbl.firstChild.textContent = T[sel].draw ? "Gift budget per person " : "Suggested budget ";
+      var tt = T[sel] || {};
+      pipSay.replaceChildren(say(tt.draw ? "pip" : (tt.honoree ? "flit" : "pip"), tt.say || "Pick your celebration above, or \"Create your own\" to start from a template."));
+      honoreeRow.hidden = !tt.honoree;
+      paintTpl();
+      // Gifts are optional: some events are just information (invitation, updates, who brings what).
+      giftsRow.hidden = !sel || !!tt.draw || !!tt.honoree || !!tt.kids || !!tt.order;
+      if (sel !== lastSel) { f.gifts.checked = !tt.noBudget; lastSel = sel; }
+      var gifts = !giftsRow.hidden ? f.gifts.checked : true;
+      f.budgetLbl.hidden = !gifts;
+      if (!gifts) f.budget.value = "";
+      f.budgetLbl.firstChild.textContent = tt.draw ? "Gift budget per person " : "Gift budget ";
     }
     var form = h("form", { class: "card stack", onsubmit: function (e) {
       e.preventDefault(); err.textContent = "";
+      if (!sel) { err.textContent = "Pick what you're celebrating first."; chips.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
       var btn = form.querySelector("button[type=submit]"); btn.disabled = true; btn.textContent = "Getting the confetti ready...";
-      api({ op: "create", type: sel, name: f.name.value, organizer: f.me.value, date: f.date.value, budget: f.budget.value, place: f.place.value, note: f.note.value, honoree: f.honoree.checked ? "me" : "" })
+      api({ op: "create", type: sel, name: f.name.value, organizer: f.me.value, date: f.date.value, budget: f.budget.value, place: f.place.value, note: f.note.value, honoree: f.honoree.checked ? "me" : "", gifts: giftsRow.hidden ? true : f.gifts.checked })
         .then(function (r) {
           save(r.groupId, { memberId: r.memberId, key: r.key, name: r.view.group.name, type: r.view.group.type, date: r.view.group.date, me: r.view.me.name, admin: true });
           current.fresh = r.groupId;
-          go("#/g/" + r.groupId);
+          // Template extras: first updates and the bring list, one at a time.
+          var steps = [];
+          if (tpl) {
+            tpl.updates.forEach(function (u) { steps.push({ action: "postUpdate", kind: u[0], text: u[1] }); });
+            tpl.bring.forEach(function (b) { steps.push({ action: "addBring", title: b[0], qty: b[1] }); });
+          }
+          return steps.reduce(function (pr, st) {
+            return pr.then(function () { st.op = "act"; st.groupId = r.groupId; st.memberId = r.memberId; st.key = r.key; return api(st).catch(function () {}); });
+          }, Promise.resolve()).then(function () { go("#/g/" + r.groupId); });
         })
         .catch(function (x) { err.textContent = x.message; btn.disabled = false; btn.textContent = "Create my group"; });
     } },
-      h("label", null, "What are we celebrating?", chips),
+      h("label", null, "Pick your celebration", chips),
       pipSay,
-      h("label", null, "Group name", f.name = h("input", { required: true, maxlength: 70, value: T[sel].name, autocomplete: "off" })),
+      tplRow,
+      h("label", null, "Group name", f.name = h("input", { required: true, maxlength: 70, value: sel ? T[sel].name : "", autocomplete: "off" })),
       h("label", null, "Your name", f.me = h("input", { required: true, maxlength: 40, autocomplete: "given-name", placeholder: "e.g. Pilar" })),
       honoreeRow,
+      giftsRow,
       h("div", { class: "grid2" },
         h("label", null, "Date ", h("small", { text: "(optional)" }), f.date = h("input", { type: "date" })),
         f.budgetLbl = h("label", null, "Gift budget per person ", h("small", { text: "(optional)" }), f.budget = h("input", { type: "number", min: 0, step: "1", inputmode: "decimal", placeholder: "30" }))
@@ -353,7 +412,7 @@
       h("p", { class: "small muted", text: "No account or password needed. You'll get a private link to come back to your group from any device." })
     );
     paint();
-    render(h("div", { class: "wrap pad narrow stack" }, h("h1", { text: "Start a group" }), form));
+    render(h("div", { class: "wrap pad narrow stack" }, h("h1", { text: "Let's celebrate!" }), form));
     f.me.focus();
   }
 
@@ -497,7 +556,9 @@
 
   function groupPage(v) {
     var g = v.group, t = T[g.type] || T.other, me = v.me;
-    var tabs = [["home", "Home"], ["lists", t.honoree ? "Registry & lists" : "Wish lists"], ["people", "People (" + v.members.length + ")"], ["ideas", "Ideas"]];
+    var tabs = g.gifts === false ? [["home", "Home"], ["people", "People (" + v.members.length + ")"]]
+      : [["home", "Home"], ["lists", t.honoree ? "Registry & lists" : "Wish lists"], ["people", "People (" + v.members.length + ")"], ["ideas", "Ideas"]];
+    if (g.gifts === false && (current.tab === "lists" || current.tab === "ideas")) current.tab = "home";
     var unanswered = v.questions.filter(function (q) { return !q.mineAsked && !q.a; }).length;
     var tabbar = h("div", { class: "tabs", role: "tablist" }, tabs.map(function (x) {
       return h("button", { class: "tab", role: "tab", "aria-selected": String(current.tab === x[0]), onclick: function () { current.tab = x[0]; history.replaceState(null, "", "#/g/" + g.id + (x[0] === "home" ? "" : "/" + x[0])); render(groupPage(current.view)); refresh(); } },
@@ -516,7 +577,12 @@
             h("span", { text: "You're " + me.name + (me.admin ? " (organizer)" : "") })
           )
         ),
-        h("div", { class: "row noprint" }, h("a", { class: "btn flit sm", href: "#/g/" + g.id + "/print" }, "Print invitations"))
+        h("div", { class: "row noprint" },
+          h("button", { class: "btn spark sm", onclick: function () {
+            if (current.tab !== "home") { current.tab = "home"; history.replaceState(null, "", "#/g/" + g.id); render(groupPage(current.view)); }
+            var el = document.getElementById("invite"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+          } }, "Send invitations"),
+          h("a", { class: "btn flit sm", href: "#/g/" + g.id + "/print" }, "Print invitations"))
       ),
       tabbar,
       h("div", { class: "panel", role: "tabpanel" }, panel(v))
@@ -534,6 +600,7 @@
       out.push(say("pip", me.admin ? "Your group is ready, " + me.name + "! First, let Flit send the invitation below. Then add your wish list." : "Welcome in, " + me.name + "! Add your wish list so everyone knows what makes you smile, and save your personal link below."));
       current.fresh = null;
     }
+    var topAt = out.length;
     // Secret draw
     if (t.draw) {
       var mine = Object.keys(v.giftees);
@@ -590,11 +657,16 @@
     ));
     // RSVP
     if (!t.draw || !g.draw) out.push(rsvpBox(v));
-    // Invite
-    out.push(h("div", { class: "card stack" },
-      say("flit", me.admin ? "I'll fly your invitation anywhere! Send this link to everyone. They join from their own phone, no app or account needed." : "Know someone who should join? Send them the group invitation link."),
+    // Invite (organizers see it first, right at the top)
+    var inviteBlock = h("div", { class: "card stack", id: "invite" },
+      h("h3", { text: "Send invitations" }),
+      say("flit", me.admin ? "I'll fly your invitation anywhere! Send this link to everyone: WhatsApp, email, text, or print it. They join from their own phone, no app or account needed." : "Know someone who should join? Send them the group invitation link."),
       shareButtons(g, inviteUrl(g.id))
-    ));
+    );
+    if (me.admin) out.splice(topAt, 0, inviteBlock); else out.push(inviteBlock);
+    // Event updates (near the top so nobody misses them) and who brings what
+    if (me.admin || v.updates.length) out.splice(topAt + (me.admin ? 1 : 0), 0, updatesBox(v));
+    if (me.admin || v.bring.length) out.push(bringBox(v));
     // Personal link
     if (cred) {
       var pl = personalUrl(g.id, cred.memberId, cred.key);
@@ -632,6 +704,90 @@
         return h("button", { class: "chip", "aria-pressed": String(meM.rsvp === o[0]), onclick: function () { act({ action: "rsvp", rsvp: o[0] }, o[0] === "yes" ? "Yay! See you there." : "Got it, thanks for letting us know."); } }, o[1]);
       })),
       h("p", { class: "small muted", text: going + " going so far." })
+    );
+  }
+
+  // Send any message to the group: WhatsApp, Gmail, Outlook, text, or copy.
+  function sendButtons(subject, text) {
+    function e(x) { return encodeURIComponent(x); }
+    function open(link) { window.open(link, "_blank", "noopener"); }
+    return h("div", { class: "share" },
+      h("a", { class: "btn teal sm", target: "_blank", rel: "noopener", href: "https://wa.me/?text=" + e(text) }, "WhatsApp"),
+      h("button", { type: "button", class: "btn spark sm", onclick: function () { open("https://mail.google.com/mail/?view=cm&fs=1&su=" + e(subject) + "&body=" + e(text)); } }, "Gmail"),
+      h("button", { type: "button", class: "btn sm", onclick: function () { open("https://outlook.live.com/mail/0/deeplink/compose?subject=" + e(subject) + "&body=" + e(text)); } }, "Outlook"),
+      h("a", { class: "btn ghost sm", href: "sms:?&body=" + e(text) }, "Text"),
+      h("button", { type: "button", class: "btn ghost sm", onclick: function () { copy(text, "Copied! Paste it anywhere."); } }, "Copy")
+    );
+  }
+
+  function updateMsg(g, u) {
+    return "Update for " + g.name + (g.date ? " (" + niceDate(g.date) + ")" : "") + "\n" + UPD_ICON[u.kind] + " " + UPD[u.kind] + ": " + u.text + "\n\nAll the details: " + inviteUrl(g.id);
+  }
+
+  function updatesBox(v) {
+    var g = v.group, me = v.me, f = {};
+    var kinds = ["dress", "food", "time", "place", "news"];
+    var sendOut = h("div");
+    var items = v.updates.map(function (u) {
+      var tools = me.admin ? h("div", { class: "row" },
+        h("button", { class: "btn ghost xs", onclick: function () { sendOut.replaceChildren(h("div", { class: "card stack sendbox" }, h("b", { text: "Send this update to everyone" }), sendButtons("Update: " + g.name, updateMsg(g, u)))); sendOut.scrollIntoView({ behavior: "smooth", block: "center" }); } }, "Send to everyone"),
+        h("button", { class: "btn danger xs", onclick: function (ev) { var b = ev.currentTarget; if (b.dataset.sure) act({ action: "deleteUpdate", updateId: u.id }, "Update removed."); else { b.dataset.sure = "1"; b.textContent = "Tap again to delete"; } } }, "Delete")) : null;
+      return h("li", { class: "upd" }, h("span", { class: "ic", text: UPD_ICON[u.kind] }),
+        h("div", null, h("b", { text: UPD[u.kind] }), h("span", { class: "small muted", text: " · " + new Date(u.at).toLocaleDateString(undefined, { month: "short", day: "numeric" }) }), h("p", { text: u.text, style: "white-space:pre-line;margin:2px 0 0" }), tools));
+    });
+    var form = me.admin ? h("form", { class: "stack", onsubmit: function (e) {
+      e.preventDefault();
+      var kind = f.kind, text = f.text.value;
+      act({ action: "postUpdate", kind: kind, text: text }, "Update posted! Now send it to everyone.").then(function () {
+        f.text.value = "";
+        var u = { kind: kind, text: text };
+        var box = document.getElementById("updsend");
+        if (box) { box.replaceChildren(h("div", { class: "card stack sendbox" }, h("b", { text: "Send this update to everyone" }), sendButtons("Update: " + g.name, updateMsg(g, u)))); box.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      });
+    } },
+      h("b", { text: "Post an update" }),
+      f.pick = h("div", { class: "typepick" }),
+      f.text = h("textarea", { required: true, maxlength: 600, rows: 2, placeholder: "Wear something red! / Please bring a salad. / We start at 7 pm now." }),
+      h("button", { class: "btn flit sm" }, "Post update")) : null;
+    if (form) {
+      f.kind = "dress";
+      var paintK = function () { f.pick.replaceChildren.apply(f.pick, kinds.map(function (k) { return h("button", { type: "button", class: "chip", "aria-pressed": String(f.kind === k), onclick: function () { f.kind = k; paintK(); } }, UPD_ICON[k] + " " + UPD[k]); })); };
+      paintK();
+    }
+    return h("div", { class: "card stack", id: "updates" },
+      h("h3", { text: "Event updates" }),
+      me.admin && !v.updates.length ? say("flit", "Tell everyone what to wear, what food to bring or any change of time or place. Post it here, then I'll fly it to everyone by WhatsApp, email or text.") : null,
+      v.updates.length ? h("ul", { class: "upds" }, items) : null,
+      sendOut,
+      form,
+      h("div", { id: "updsend" })
+    );
+  }
+
+  function bringBox(v) {
+    var g = v.group, me = v.me, f = {};
+    var rows = v.bring.map(function (b) {
+      var taken = b.takers.reduce(function (a, c) { return a + c.qty; }, 0), left = b.qty - taken;
+      var mineQ = b.takers.filter(function (c) { return c.id === me.id; }).length;
+      var who = b.takers.map(function (c) { return c.name + (c.qty > 1 ? " ×" + c.qty : ""); }).join(", ");
+      return h("li", { class: "item" + (left <= 0 ? " taken" : "") },
+        h("div", null, h("span", { class: "t", text: b.title + (b.qty > 1 ? " (" + b.qty + ")" : "") }),
+          h("div", { class: "small muted", text: who ? "Bringing: " + who + (left > 0 ? " · " + left + " still needed" : "") : (b.qty > 1 ? b.qty + " needed" : "Nobody yet") })),
+        h("div", { class: "acts" },
+          left > 0 ? h("button", { class: "btn teal xs", onclick: function () { act({ action: "takeBring", bringId: b.id }, "Thank you! You're bringing " + b.title + "."); } }, "I'll bring it") : null,
+          mineQ ? h("button", { class: "btn ghost xs", onclick: function () { act({ action: "untakeBring", bringId: b.id }, "Okay, you're off " + b.title + "."); } }, "Not me") : null,
+          me.admin ? h("button", { class: "btn danger xs", onclick: function () { act({ action: "deleteBring", bringId: b.id }, "Removed."); } }, "×") : null));
+    });
+    return h("div", { class: "card stack", id: "bring" },
+      h("h3", { text: "Who brings what" }),
+      rows.length ? h("ul", { class: "items" }, rows) : say("pip", me.admin ? "Add what the party needs: dishes, drinks, plates... Guests tap \"I'll bring it\" and everyone sees who's bringing what." : "Nothing on the list yet."),
+      h("form", { class: "row", onsubmit: function (e) {
+        e.preventDefault();
+        act({ action: "addBring", title: f.t.value, qty: me.admin ? f.q.value : 1 }, me.admin ? "Added to the list." : "Thanks! Everyone can see you're bringing it.").then(function () { f.t.value = ""; if (f.q) f.q.value = "1"; });
+      } },
+        f.t = h("input", { required: true, maxlength: 120, placeholder: me.admin ? "Salad, drinks, plates..." : "Bringing something else? Add it", style: "flex:1;min-width:180px" }),
+        me.admin ? (f.q = h("input", { type: "number", min: 1, max: 99, value: 1, "aria-label": "How many", style: "width:80px;flex:0 0 80px" })) : null,
+        h("button", { class: "btn sm" }, me.admin ? "Add" : "I'll bring it"))
     );
   }
 
@@ -838,19 +994,40 @@
       }))
     ));
     out.push(h("div", { id: "linkout" }));
-    // Kids
-    var kidName, kidDraw;
+    // Add someone: adults (organizer only) or kids
+    var kidName, kidDraw, isKid = !me.admin;
+    var pick = h("div", { class: "typepick" });
+    var hint = h("p", { class: "small muted" });
+    var addBtn = h("button", { class: "btn teal sm" });
+    function paintAdd() {
+      pick.replaceChildren(
+        h("button", { type: "button", class: "chip", "aria-pressed": String(!isKid), onclick: function () { isKid = false; paintAdd(); } }, "Adult"),
+        h("button", { type: "button", class: "chip", "aria-pressed": String(isKid), onclick: function () { isKid = true; paintAdd(); } }, "Kid"));
+      hint.textContent = isKid ? "Kids get their own wish list that you manage. You can also make them their own link later."
+        : "Add Mom, Grandpa or a coworker yourself. You'll get their own personal link to send them, or the easiest way: send everyone the group invitation and they add themselves.";
+      kidName.placeholder = isKid ? "Kid's name" : "Their name, e.g. Mom";
+      addBtn.textContent = isKid ? "Add kid" : "Add person";
+    }
     out.push(h("div", { class: "card stack" },
-      h("h3", { text: "Add a kid" }),
-      h("p", { class: "small muted", text: "Kids get their own wish list that you manage. You can also make them their own link later." }),
+      h("h3", { text: me.admin ? "Add someone" : "Add a kid" }),
+      me.admin ? pick : null,
+      hint,
       h("form", { class: "row", onsubmit: function (e) {
         e.preventDefault();
-        act({ action: "addKid", name: kidName.value, inDraw: kidDraw ? kidDraw.checked : false }, kidName.value + " was added!").then(function () { kidName.value = ""; });
+        var n = kidName.value;
+        if (isKid) act({ action: "addKid", name: n, inDraw: kidDraw ? kidDraw.checked : false }, n + " was added!").then(function () { kidName.value = ""; });
+        else act({ action: "addPerson", name: n, inDraw: kidDraw ? kidDraw.checked : true }, n + " was added!").then(function (r) {
+          kidName.value = "";
+          var pl = personalUrl(g.id, r.memberId, r.key);
+          showLink(n, pl, "Here's " + n + "'s personal link. Send it only to " + n + ": it opens the group as them, with their own wish list and RSVP.",
+            sendButtons("Your link for " + g.name, "Hi " + n + "! I added you to " + g.name + (g.date ? " on " + niceDate(g.date) : "") + " on Homfetti. This is your own link (please don't share it):\n" + pl));
+        });
       } },
-        kidName = h("input", { required: true, maxlength: 40, placeholder: "Kid's name", style: "flex:1;min-width:160px" }),
-        t.draw && !g.draw ? h("label", { class: "check small" }, kidDraw = h("input", { type: "checkbox" }), "In the draw") : null,
-        h("button", { class: "btn teal sm" }, "Add kid"))
+        kidName = h("input", { required: true, maxlength: 40, style: "flex:1;min-width:160px" }),
+        t.draw && !g.draw ? h("label", { class: "check small" }, kidDraw = h("input", { type: "checkbox", checked: true }), "In the draw") : null,
+        addBtn)
     ));
+    paintAdd();
     if (me.admin && t.draw) out.push(drawBox(v));
     if (me.admin) out.push(editBox(v));
     // rename self
@@ -862,11 +1039,11 @@
     return out;
   }
 
-  function showLink(name, url, text) {
+  function showLink(name, url, text, extra) {
     var box = document.getElementById("linkout");
     if (!box) return;
     box.replaceChildren(h("div", { class: "card stack", style: "border:2px solid var(--flit)" }, say("flit", text),
-      h("div", { class: "linkbox" }, h("input", { readonly: true, value: url, onfocus: function (e) { e.target.select(); } }), h("button", { class: "btn sm", onclick: function () { copy(url, "Link for " + name + " copied!"); } }, "Copy"))));
+      h("div", { class: "linkbox" }, h("input", { readonly: true, value: url, onfocus: function (e) { e.target.select(); } }), h("button", { class: "btn sm", onclick: function () { copy(url, "Link for " + name + " copied!"); } }, "Copy")), extra || null));
     box.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
