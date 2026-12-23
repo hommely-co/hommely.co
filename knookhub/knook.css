@@ -1,3 +1,5 @@
+.jobban{background:#fff4d6;border:2px solid #f2b632;border-radius:16px;padding:14px 18px;margin:16px auto;max-width:1100px}.jobban b{font-size:1.1rem}.jobban p{margin:4px 0 0}
+
 :root{--cream:#FBF6EE;--card:#FFFFFF;--ink:#2B2A33;--muted:#55535F;--line:#E9E1D3;--teal:#2A9D8F;--teal-d:#1C6B62;--teal-soft:#DDF2EE;--coral:#B8432B;--coral-d:#93331F;--sun:#F6C453;--sun-soft:#FFF3CF;--plum:#6E53A6;--plum-soft:#EEE8F7;--display:'Fredoka',ui-rounded,system-ui,sans-serif;--body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
 img{max-width:100%;display:block}a{color:var(--teal-d)}a:hover{color:var(--ink)}

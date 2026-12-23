@@ -1,12 +1,12 @@
 {
   "name": "Knook Hub",
   "short_name": "Knook Hub",
-  "lang": "es",
+  "lang": "en",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#FBF6EE",
   "theme_color": "#1C6B62",
-  "description": "Knook Hub te conecta con plomeros, electricistas, pintores, maestros de obra, limpieza e instaladores de confianza cerca de ti. Pide tu cotización gratis.",
+  "description": "Knook Hub connects you with trusted plumbers, electricians, painters, handymen, cleaners and installers near you. Get a free quote.",
   "icons": [
     {
       "src": "/icon-192.png",

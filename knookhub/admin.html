@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Knook Hub · Requests & nearby providers</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/knook.css">
+<style>
+.adm{max-width:1100px;margin:0 auto;padding:24px 18px 60px}
+.adm h1{font-size:2rem;margin:0 0 4px}
+.job{background:#fff;border:1px solid #e8dfcf;border-radius:18px;padding:18px;margin-top:16px}
+.job h2{font-size:1.25rem;margin:0}
+.job .meta{color:#5d6b6a;font-size:.9rem;margin:4px 0 10px}
+.cust{background:#f6f1e8;border-radius:12px;padding:10px 12px;font-size:.92rem}
+.prov{display:grid;grid-template-columns:1fr auto;gap:10px;border-top:1px dashed #e8dfcf;padding:10px 0;align-items:center}
+.prov b{font-size:1rem}.prov small{color:#5d6b6a}
+.prov .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.prov .acts a,.prov .acts button{font-family:inherit;font-weight:600;font-size:.85rem;padding:7px 12px;border-radius:999px;border:2px solid #1C6B62;background:#fff;color:#1C6B62;text-decoration:none;cursor:pointer}
+.prov .acts .wa{background:#1C6B62;color:#fff}
+.done{opacity:.55}
+.note{background:#fff4d6;border-radius:12px;padding:10px 12px;margin-top:8px;font-size:.9rem}
+.keybox{display:flex;gap:8px;margin-top:14px}.keybox input{flex:1;padding:10px 12px;border-radius:12px;border:1.5px solid #e8dfcf;font:inherit}
+.keybox button,.bar button{padding:10px 16px;border-radius:999px;border:0;background:#C4532F;color:#fff;font-family:inherit;font-weight:700;font-size:.95rem;cursor:pointer}
+.keybox[hidden]{display:none}
+.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:10px}
+</style></head><body>
+<main class="adm">
+<h1>Requests &amp; nearby providers</h1>
+<p>Each customer request, with the closest providers Google Maps found for that job. Tap <b>Send invite</b> to message a provider about the job, with a link to sign up.</p>
+<div id="login" class="keybox" hidden><input id="key" type="password" placeholder="Admin key" autocomplete="current-password"><button id="go">Open</button></div>
+<div id="out"></div>
+</main>
+<script>
+(function(){
+var out=document.getElementById('out'),login=document.getElementById('login'),keyIn=document.getElementById('key');
+var LS={get:function(){try{return localStorage.getItem('knookAdmin')||''}catch(e){return ''}},set:function(v){try{localStorage.setItem('knookAdmin',v)}catch(e){}}};
+function el(t,a){var e=document.createElement(t);if(a)for(var k in a){if(k==='text')e.textContent=a[k];else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),a[k]);else e.setAttribute(k,a[k]);}
+ for(var i=2;i<arguments.length;i++){var c=arguments[i];if(c==null)continue;e.appendChild(typeof c==='string'?document.createTextNode(c):c);}return e;}
+function api(b){b.key=LS.get();return fetch('/api/knook',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Error');return j;});});}
+function invite(j,p){
+  var link=location.origin+(j.lang==='es'?'/es/pros':'/pros')+'?job='+j.id;
+  var es=j.lang==='es';
+  var msg=es?('Hola '+p.name+', soy de Knook Hub. Un cliente cerca de ustedes ('+j.city+') necesita '+label(j)+(j.date?' el '+j.date:'')+'. Si les interesa el trabajo, pueden ver los detalles y registrarse gratis aquí: '+link)
+            :('Hi '+p.name+', this is Knook Hub. A customer near you ('+j.city+') needs '+label(j)+(j.date?' on '+j.date:'')+'. If you’d like the job, you can see the details and sign up for free here: '+link);
+  return {msg:msg,link:link};
+}
+var L={plumbing:'plumbing',electrical:'electrical work',painting:'painting',handyman:'handyman work',cleaning:'house cleaning',organizing:'home organizing',seasonal:'seasonal help',pets:'pet care',tutoring:'tutoring',seniors:'senior help',installation:'an installation',other:'a home job'};
+var LE={plumbing:'plomería',electrical:'electricidad',painting:'pintura',handyman:'arreglos',cleaning:'limpieza',organizing:'organización del hogar',seasonal:'ayuda de temporada',pets:'cuidado de mascotas',tutoring:'clases',seniors:'ayuda para adultos mayores',installation:'una instalación',other:'un trabajo en casa'};
+function label(j){return (j.lang==='es'?LE:L)[j.service]||j.service;}
+function digits(s){return (s||'').replace(/[^0-9]/g,'');}
+function render(r){
+  out.replaceChildren();
+  if(!r.placesReady)out.appendChild(el('div',{class:'note',text:'Automatic search is off: add GOOGLE_PLACES_KEY in Netlify (Project configuration > Environment variables), then tap “Search again” on a request.'}));
+  out.appendChild(el('div',{class:'bar'},el('span',{text:r.jobs.length+' requests'}),el('button',{onclick:load,text:'Refresh'})));
+  if(!r.jobs.length)out.appendChild(el('p',{text:'No requests yet.'}));
+  r.jobs.forEach(function(j){
+    var box=el('section',{class:'job'},
+      el('h2',{text:(L[j.service]||j.service)+' · '+[j.area,j.city].filter(Boolean).join(', ')}),
+      el('div',{class:'meta',text:new Date(j.createdAt).toLocaleString()+(j.date?' · wanted '+j.date:'')+(j.time?' ('+j.time+')':'')+' · '+(j.lang==='es'?'Spanish':'English')}),
+      el('div',{class:'cust'},el('b',{text:j.what||''}),j.details?el('div',{text:j.details}):null,el('div',{text:'Customer: '+j.name+' · '+j.phone+(j.email?' · '+j.email:'')+(j.contactBy?' · prefers '+j.contactBy:'')})),
+      j.searchNote?el('div',{class:'note',text:j.searchNote}):null);
+    j.providers.forEach(function(p,i){
+      var inv=invite(j,p),acts=el('div',{class:'acts'});
+      var mark=function(){api({op:'invited',jobId:j.id,index:i}).then(function(){row.classList.add('done');tag.textContent=' · invited just now';}).catch(function(){});};
+      if(p.phone)acts.appendChild(el('a',{class:'wa',href:'https://wa.me/'+digits(p.phone)+'?text='+encodeURIComponent(inv.msg),target:'_blank',rel:'noopener',onclick:mark,text:'Send invite (WhatsApp)'}));
+      if(p.phone)acts.appendChild(el('a',{href:'sms:'+p.phone+'?&body='+encodeURIComponent(inv.msg),onclick:mark,text:'Text'}));
+      if(p.phone)acts.appendChild(el('a',{href:'tel:'+p.phone,text:'Call'}));
+      if(p.website)acts.appendChild(el('a',{href:p.website,target:'_blank',rel:'noopener',text:'Website'}));
+      acts.appendChild(el('button',{onclick:function(){navigator.clipboard&&navigator.clipboard.writeText(inv.msg);mark();},text:'Copy invite'}));
+      var tag=el('small',{text:p.invited?' · invited '+new Date(p.invited).toLocaleDateString():''});
+      var row=el('div',{class:'prov'+(p.invited?' done':'')},
+        el('div',null,el('b',{text:p.name}),el('br'),el('small',{text:[p.km!=null?p.km+' km':'',p.rating?('★ '+p.rating+' ('+p.reviews+')'):'',p.address].filter(Boolean).join(' · ')}),tag),acts);
+      box.appendChild(row);
+    });
+    box.appendChild(el('div',{class:'bar'},el('span'),el('button',{onclick:function(){api({op:'research',jobId:j.id}).then(load).catch(function(e){alert(e.message)});},text:'Search again'})));
+    out.appendChild(box);
+  });
+}
+function load(){if(!LS.get()){login.hidden=false;return;}
+  api({op:'admin'}).then(function(r){login.hidden=true;render(r);}).catch(function(e){login.hidden=false;out.replaceChildren(el('div',{class:'note',text:e.message}));});}
+document.getElementById('go').onclick=function(){LS.set(keyIn.value.trim());load();};
+keyIn.addEventListener('keydown',function(e){if(e.key==='Enter'){LS.set(keyIn.value.trim());load();}});
+load();
+})();
+</script>
+</body></html>

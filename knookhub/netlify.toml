@@ -1,0 +1,14 @@
+# Knook Hub (hommelyhub.com). In Netlify, link this project to the GitHub repo with base directory "knookhub".
+[build]
+  base = "knookhub"
+  publish = "."
+  functions = "functions"
+  command = ""
+
+[functions]
+  node_bundler = "esbuild"
+
+[[headers]]
+  for = "/admin"
+  [headers.values]
+    X-Robots-Tag = "noindex"

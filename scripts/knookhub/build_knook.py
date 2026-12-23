@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the Knook Hub static site into the folder given as argv[1].
 
-Spanish is the main language at /, English lives under /en/.
+English is the main language at /, Spanish lives under /es/.
 Forms keep the Netlify form names used by the old Homzy site
 (service-request, pro-application) so submissions keep landing
 in the same Netlify form inbox.
@@ -27,8 +27,23 @@ SERVICES = [
      "Handyman and assembly", "Furniture, shelves, blinds, doors and small repairs.",
      '<path d="M14 6l4 4"/><path d="M3 21l9-9"/><path d="M13 3l8 8-3 3-8-8z"/>'),
     ("cleaning", "Limpieza", "Limpieza general, profunda o después de una obra.",
-     "Cleaning", "Regular, deep or after-renovation cleaning.",
+     "House cleaning", "Regular, deep or after-renovation cleaning.",
      '<path d="M12 3v4"/><path d="M12 17v4"/><path d="M3 12h4"/><path d="M17 12h4"/><path d="M6 6l2.5 2.5"/><path d="M15.5 15.5 18 18"/><path d="M6 18l2.5-2.5"/><path d="M15.5 8.5 18 6"/>'),
+    ("organizing", "Organización del hogar", "Clósets, cocina, garaje y mudanzas: todo en su lugar.",
+     "Home organizing", "Closets, kitchen, garage and moving: everything in its place.",
+     '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 12h18"/><path d="M10 8h4"/><path d="M10 16h4"/>'),
+    ("seasonal", "Ayuda de temporada", "Guardar la Navidad, limpieza de primavera, ventanas, patio y preparar la casa para cada estación.",
+     "Seasonal help", "Put away Christmas, spring cleaning, windows, yard and getting the house ready for each season.",
+     '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.9 4.9l1.4 1.4"/><path d="M17.7 17.7l1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M4.9 19.1l1.4-1.4"/><path d="M17.7 6.3l1.4-1.4"/>'),
+    ("pets", "Cuidado de mascotas", "Paseos, cuidado en casa y guardería para tu perro o gato.",
+     "Pet care and dog sitting", "Dog walking, sitting at home and pet boarding.",
+     '<circle cx="5" cy="10" r="2"/><circle cx="9" cy="5.5" r="2"/><circle cx="15" cy="5.5" r="2"/><circle cx="19" cy="10" r="2"/><path d="M12 11c-3 0-6 4-6 7 0 2 2 3 3.5 2.5S11 19 12 19s1 1 2.5 1.5S18 20 18 18c0-3-3-7-6-7z"/>'),
+    ("tutoring", "Profesores y clases", "Tareas, idiomas, música y clases particulares en casa o en línea.",
+     "Teachers and tutoring", "Homework help, languages, music and private lessons at home or online.",
+     '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/>'),
+    ("seniors", "Ayuda para adultos mayores", "Compañía, mandados, citas, comidas y ayuda en casa para personas mayores.",
+     "Senior help and companionship", "Companionship, errands, rides to appointments, meals and help around the house for older adults.",
+     '<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>'),
     ("installation", "Instalaciones", "Electrodomésticos, TV en la pared, lámparas y accesorios.",
      "Installations", "Appliances, wall-mounted TVs, lights and fixtures.",
      '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/><path d="M12 16v4"/>'),
@@ -37,9 +52,9 @@ OTHER = ("other", "Otro trabajo en casa", "Other home job")
 
 T = {
  "es": {
-  "lang": "es", "prefix": "", "other_prefix": "/en", "other_label": "English",
+  "lang": "es", "prefix": "/es", "other_prefix": "", "other_label": "English",
   "brand_tag": "Maestros de confianza para tu casa",
-  "nav": [("#servicios", "Servicios"), ("#como", "Cómo funciona"), ("/pros", "Soy maestro")],
+  "nav": [("#servicios", "Servicios"), ("#como", "Cómo funciona"), ("/es/pros", "Soy maestro")],
   "home_title": "Knook Hub | Maestros de confianza para tu casa",
   "home_desc": "Knook Hub te conecta con plomeros, electricistas, pintores, maestros de obra, limpieza e instaladores de confianza cerca de ti. Pide tu cotización gratis.",
   "eyebrow": "Plomeros, electricistas, pintores y más",
@@ -74,7 +89,7 @@ T = {
   "final_h2": "Encuentra tu maestro en Knook Hub",
   "final_p": "Cuéntanos qué necesitas y Nook se encarga del resto.",
   "foot_about": "Knook Hub es parte de Hommely.",
-  "foot_terms": ("/terminos", "Términos y privacidad"), "foot_shop": "Productos para el hogar en hommely.co",
+  "foot_terms": ("/es/terminos", "Términos y privacidad"), "foot_shop": "Productos para el hogar en hommely.co",
   "foot_wa": "WhatsApp",
   # request page
   "req_title": "Pide tu cotización gratis | Knook Hub",
@@ -137,9 +152,9 @@ T = {
   "terms_updated": "Última actualización: diciembre de 2026.",
  },
  "en": {
-  "lang": "en", "prefix": "/en", "other_prefix": "", "other_label": "Español",
+  "lang": "en", "prefix": "", "other_prefix": "/es", "other_label": "Español",
   "brand_tag": "Trusted contractors for your home",
-  "nav": [("#services", "Services"), ("#how", "How it works"), ("/en/pros", "I'm a contractor")],
+  "nav": [("#services", "Services"), ("#how", "How it works"), ("/pros", "I'm a provider")],
   "home_title": "Knook Hub | Trusted contractors for your home",
   "home_desc": "Knook Hub connects you with trusted plumbers, electricians, painters, handymen, cleaners and installers near you. Get a free quote.",
   "eyebrow": "Plumbers, electricians, painters and more",
@@ -174,7 +189,7 @@ T = {
   "final_h2": "Find your contractor on Knook Hub",
   "final_p": "Tell us what you need and Nook takes care of the rest.",
   "foot_about": "Knook Hub is part of Hommely.",
-  "foot_terms": ("/en/terms", "Terms and privacy"), "foot_shop": "Shop home finds at hommely.co",
+  "foot_terms": ("/terms", "Terms and privacy"), "foot_shop": "Shop home finds at hommely.co",
   "foot_wa": "WhatsApp",
   "req_title": "Get your free quote | Knook Hub",
   "req_desc": "Tell us what you need at home and we'll connect you with a trusted contractor near you. Free quote.",
@@ -236,6 +251,8 @@ T = {
 e = html.escape
 
 CSS = """
+.jobban{background:#fff4d6;border:2px solid #f2b632;border-radius:16px;padding:14px 18px;margin:16px auto;max-width:1100px}.jobban b{font-size:1.1rem}.jobban p{margin:4px 0 0}
+
 :root{--cream:#FBF6EE;--card:#FFFFFF;--ink:#2B2A33;--muted:#55535F;--line:#E9E1D3;--teal:#2A9D8F;--teal-d:#1C6B62;--teal-soft:#DDF2EE;--coral:#B8432B;--coral-d:#93331F;--sun:#F6C453;--sun-soft:#FFF3CF;--plum:#6E53A6;--plum-soft:#EEE8F7;--display:'Fredoka',ui-rounded,system-ui,sans-serif;--body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
 img{max-width:100%;display:block}a{color:var(--teal-d)}a:hover{color:var(--ink)}
@@ -347,15 +364,16 @@ def icon(paths):
             'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>')
 
 
-PAIRS = {"/": "/en/", "/request": "/en/request", "/pros": "/en/pros", "/terminos": "/en/terms",
-         "/gracias": "/en/thanks", "/gracias-maestro": "/en/thanks-contractor"}
+# Spanish path -> English path
+PAIRS = {"/es/": "/", "/es/request": "/request", "/es/pros": "/pros", "/es/terminos": "/terms",
+         "/es/gracias": "/thanks", "/es/gracias-maestro": "/thanks-contractor"}
 PAIRS_REV = {v: k for k, v in PAIRS.items()}
 
 
 def other_path(L, path):
     if L["lang"] == "es":
-        return PAIRS.get(path, "/en/")
-    return PAIRS_REV.get(path, "/")
+        return PAIRS.get(path, "/")
+    return PAIRS_REV.get(path, "/es/")
 
 
 def head(L, title, desc, path, noindex=False):
@@ -365,7 +383,7 @@ def head(L, title, desc, path, noindex=False):
     if pair[0] and pair[1] and not noindex:
         alts = (f'<link rel="alternate" hreflang="es" href="{SITE}{pair[0]}">\n'
                 f'<link rel="alternate" hreflang="en" href="{SITE}{pair[1]}">\n'
-                f'<link rel="alternate" hreflang="x-default" href="{SITE}{pair[0]}">')
+                f'<link rel="alternate" hreflang="x-default" href="{SITE}{pair[1]}">')
     ld = {"@context": "https://schema.org", "@type": "Organization", "name": "Knook Hub",
           "url": SITE + "/", "logo": SITE + "/icon-512.png",
           "parentOrganization": {"@type": "Organization", "name": "Hommely", "url": "https://hommely.co/"}}
@@ -526,7 +544,7 @@ def request(L):
     opts = f'<option value="">{e(L["f_service_ph"])}</option>' + "".join(f'<option value="{k}">{e(n)}</option>' for k, n in names)
     steps = "".join(f'<li data-s="{i}"{" class=\"on\"" if i == 0 else ""}>{i+1}. {e(s)}</li>' for i, s in enumerate(L["steps"]))
     side = "".join(f"<li>{e(x)}</li>" for x in L["req_side"])
-    thanks = "/gracias" if lang == "es" else "/en/thanks"
+    thanks = "/es/gracias" if lang == "es" else "/thanks"
     terms = L["foot_terms"][0]
     body = f"""{topbar(L, False, (p or '') + '/request')}
 <main id="main" class="page"><div class="wrap">
@@ -578,7 +596,7 @@ def pros(L):
     lang = L["lang"]
     names = [(k, (a if lang == "es" else c)) for k, a, b, c, d, _ in SERVICES] + [(OTHER[0], OTHER[1] if lang == "es" else OTHER[2])]
     checks = '<div class="opts">' + "".join(f'<label><input type="checkbox" name="services" value="{k}"> {e(n)}</label>' for k, n in names) + "</div>"
-    thanks = "/gracias-maestro" if lang == "es" else "/en/thanks-contractor"
+    thanks = "/es/gracias-maestro" if lang == "es" else "/thanks-contractor"
     terms = L["foot_terms"][0]
     wa_text = "SOY MAESTRO" if lang == "es" else "CONTRACTOR"
     body = f"""{topbar(L, False, (p or '') + '/pros')}
@@ -590,6 +608,7 @@ def pros(L):
 <form name="pro-application" method="POST" action="{thanks}" data-netlify="true" netlify-honeypot="bot-field">
 <input type="hidden" name="form-name" value="pro-application">
 <input type="hidden" name="language" value="{lang}">
+<input type="hidden" name="job_id" id="job_id" value="">
 <p class="hp"><label>Leave empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
 <fieldset>
 <div class="field"><label for="pname">{e(L['p_name'])}</label><input type="text" id="pname" name="name" required autocomplete="name"></div>
@@ -644,9 +663,25 @@ def terms_page(L):
 
 JS = r"""
 (function(){
+// Send each request to the matcher too (the Netlify form still records it as before).
+var rf=document.getElementById('reqform');
+if(rf){rf.addEventListener('submit',function(){try{var d={op:'request'};new FormData(rf).forEach(function(v,k){if(typeof v==='string')d[k]=v;});
+ navigator.sendBeacon('/api/knook',new Blob([JSON.stringify(d)],{type:'application/json'}));}catch(e){}});}
+// A provider arriving from an invite link sees the job they were invited to.
+var q=new URLSearchParams(location.search),job=q.get('job'),hid=document.getElementById('job_id');
+if(job&&hid&&/^[a-z0-9]{10}$/.test(job)){hid.value=job;
+ fetch('/api/knook',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({op:'job',jobId:job})}).then(function(r){return r.json()}).then(function(r){
+  if(!r.job)return;var es=document.documentElement.lang==='es',j=r.job;
+  var b=document.createElement('div');b.className='jobban';
+  var t=document.createElement('b');t.textContent=es?'Un cliente cerca de ti necesita '+j.label:'A customer near you needs '+j.label;
+  var p=document.createElement('p');p.textContent=[j.what,j.city,j.date].filter(Boolean).join(' · ')+(es?'. Regístrate abajo para recibir este trabajo.':'. Sign up below to get this job.');
+  b.appendChild(t);b.appendChild(p);var main=document.getElementById('main')||document.body;main.insertBefore(b,main.firstChild);}).catch(function(){});}
+})();
+
+(function(){
 var f=document.getElementById('reqform');
 var q=new URLSearchParams(location.search);
-var map={organizing:'cleaning',seasonal:'other',dogs:'other',beauty:'other',moving:'other'};
+var map={dogs:'pets',beauty:'other',moving:'organizing'};
 var s=q.get('service');
 if(f&&s){s=map[s]||s;var sel=f.querySelector('#service');if(sel&&sel.querySelector('option[value="'+s+'"]'))sel.value=s;}
 if(!f)return;
@@ -676,41 +711,45 @@ def main():
     es, en = T["es"], T["en"]
     w("knook.css", CSS.strip() + "\n")
     w("knook.js", JS.strip() + "\n")
-    w("index.html", home(es))
-    w("en/index.html", home(en))
-    w("request.html", request(es))
-    w("en/request.html", request(en))
-    w("pros.html", pros(es))
-    w("en/pros.html", pros(en))
-    w("gracias.html", simple(es, es["ty_title"], es["ty_h1"], es["ty_p"], "pip-yay", "/gracias", extra_btn=False))
-    w("gracias-maestro.html", simple(es, es["typ_title"], es["typ_h1"], es["typ_p"], "spark", "/gracias-maestro", extra_btn=False))
-    w("en/thanks.html", simple(en, en["ty_title"], en["ty_h1"], en["ty_p"], "pip-yay", "/en/thanks", extra_btn=False))
-    w("en/thanks-contractor.html", simple(en, en["typ_title"], en["typ_h1"], en["typ_p"], "spark", "/en/thanks-contractor", extra_btn=False))
-    w("404.html", simple(es, es["nf_title"], es["nf_h1"], es["nf_p"], "pip-hmm", "/404"))
-    w("terminos.html", terms_page(es))
-    w("en/terms.html", terms_page(en))
+    w("index.html", home(en))
+    w("es/index.html", home(es))
+    w("request.html", request(en))
+    w("es/request.html", request(es))
+    w("pros.html", pros(en))
+    w("es/pros.html", pros(es))
+    w("thanks.html", simple(en, en["ty_title"], en["ty_h1"], en["ty_p"], "pip-yay", "/thanks", extra_btn=False))
+    w("thanks-contractor.html", simple(en, en["typ_title"], en["typ_h1"], en["typ_p"], "spark", "/thanks-contractor", extra_btn=False))
+    w("es/gracias.html", simple(es, es["ty_title"], es["ty_h1"], es["ty_p"], "pip-yay", "/es/gracias", extra_btn=False))
+    w("es/gracias-maestro.html", simple(es, es["typ_title"], es["typ_h1"], es["typ_p"], "spark", "/es/gracias-maestro", extra_btn=False))
+    w("404.html", simple(en, en["nf_title"], en["nf_h1"], en["nf_p"], "pip-hmm", "/404"))
+    w("terms.html", terms_page(en))
+    w("es/terminos.html", terms_page(es))
     w("manifest.webmanifest", json.dumps({
-        "name": "Knook Hub", "short_name": "Knook Hub", "lang": "es", "start_url": "/",
+        "name": "Knook Hub", "short_name": "Knook Hub", "lang": "en", "start_url": "/",
         "display": "standalone", "background_color": "#FBF6EE", "theme_color": "#1C6B62",
-        "description": es["home_desc"],
+        "description": en["home_desc"],
         "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"},
                   {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"},
                   {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]},
         ensure_ascii=False, indent=2) + "\n")
-    w("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
-    urls = ["/", "/request", "/pros", "/terminos", "/en/", "/en/request", "/en/pros", "/en/terms"]
+    w("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: {SITE}/sitemap.xml\n")
+    urls = ["/", "/request", "/pros", "/terms", "/es/", "/es/request", "/es/pros", "/es/terminos"]
     w("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
       "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>2026-12-20</lastmod></url>\n" for u in urls) + "</urlset>\n")
     w("_redirects", "\n".join([
-        "# Old Homzy paths",
-        "/es              /                 301!",
-        "/es/             /                 301!",
-        "/es/request      /request          301!",
-        "/es/pros         /pros             301!",
-        "/es/terms        /terminos         301!",
-        "/es/*            /                 301",
-        "/terms           /terminos         301",
-        "/thanks          /gracias          301",
+        "# English is now the main language; old /en/ and Spanish root paths move here",
+        "/en                  /                   301!",
+        "/en/                 /                   301!",
+        "/en/request          /request            301!",
+        "/en/pros             /pros               301!",
+        "/en/terms            /terms              301!",
+        "/en/thanks           /thanks             301!",
+        "/en/thanks-contractor /thanks-contractor 301!",
+        "/en/*                /                   301",
+        "/terminos            /es/terminos        301!",
+        "/gracias             /es/gracias         301!",
+        "/gracias-maestro     /es/gracias-maestro 301!",
+        "/es/terms            /es/terminos        301!",
         "/homzy-logo-128.png  /icon-192.png 301",
     ]) + "\n")
 
