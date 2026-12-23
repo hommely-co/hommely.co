@@ -641,11 +641,31 @@
     var btns = [];
     if (navigator.share) btns.push(h("button", { class: "btn flit sm", onclick: function () { navigator.share({ title: g.name, text: msg, url: url }).catch(function () {}); } }, "Share"));
     btns.push(h("a", { class: "btn teal sm", target: "_blank", rel: "noopener", href: "https://wa.me/?text=" + encodeURIComponent(msg + " " + url) }, "WhatsApp"));
-    btns.push(h("a", { class: "btn sm", href: "mailto:?subject=" + encodeURIComponent("You're invited: " + g.name) + "&body=" + encodeURIComponent(msg + "\n\n" + url + "\n\nNo app or account needed. See you there!") }, "Email"));
     btns.push(h("a", { class: "btn ghost sm", href: "sms:?&body=" + encodeURIComponent(msg + " " + url) }, "Text"));
     btns.push(h("button", { class: "btn ghost sm", onclick: function () { copy(url, "Invitation link copied!"); } }, "Copy link"));
     btns.push(h("a", { class: "btn ghost sm", href: "#/g/" + g.id + "/print" }, "Print"));
-    return h("div", { class: "stack" }, h("div", { class: "linkbox" }, h("input", { readonly: true, value: url, "aria-label": "Invitation link", onfocus: function (e) { e.target.select(); } })), h("div", { class: "share" }, btns));
+    return h("div", { class: "stack" }, h("div", { class: "linkbox" }, h("input", { readonly: true, value: url, "aria-label": "Invitation link", onfocus: function (e) { e.target.select(); } })), h("div", { class: "share" }, btns), emailInvite(g, msg, url));
+  }
+
+  // Email invitations: Gmail and Outlook open in the browser, so they work even without a mail app on the computer.
+  function emailInvite(g, msg, url) {
+    var subject = "You're invited: " + g.name;
+    var body = msg + "\n\n" + url + "\n\nNo app or account needed. See you there!";
+    var to = h("input", { type: "text", inputmode: "email", autocomplete: "off", placeholder: "ana@gmail.com, luis@outlook.com", "aria-label": "Guests' email addresses (optional)" });
+    function list() { return to.value.split(/[\s,;]+/).filter(function (s) { return s.indexOf("@") > 0; }).join(","); }
+    function open(link) { window.open(link, "_blank", "noopener"); }
+    function e(s) { return encodeURIComponent(s); }
+    return h("div", { class: "emailbox stack" },
+      h("b", { text: "Send by email" }),
+      h("label", { class: "hint", text: "Guests' emails (optional, separate with commas). They'll go in Bcc so guests don't see each other's addresses." }),
+      to,
+      h("div", { class: "share" },
+        h("button", { type: "button", class: "btn spark sm", onclick: function () { open("https://mail.google.com/mail/?view=cm&fs=1&bcc=" + e(list()) + "&su=" + e(subject) + "&body=" + e(body)); } }, "Gmail"),
+        h("button", { type: "button", class: "btn sm", onclick: function () { open("https://outlook.live.com/mail/0/deeplink/compose?bcc=" + e(list()) + "&subject=" + e(subject) + "&body=" + e(body)); } }, "Outlook / Hotmail"),
+        h("button", { type: "button", class: "btn ghost sm", onclick: function () { location.href = "mailto:?bcc=" + list() + "&subject=" + e(subject) + "&body=" + e(body); } }, "Mail app"),
+        h("button", { type: "button", class: "btn ghost sm", onclick: function () { copy(subject + "\n\n" + body, "Invitation copied! Paste it into any email."); } }, "Copy email text")
+      )
+    );
   }
 
   // ----- Lists tab -----

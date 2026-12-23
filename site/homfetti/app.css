@@ -221,3 +221,5 @@ details.add summary::-webkit-details-marker{display:none}
 .steps-plain{margin:0;padding-left:22px;display:grid;gap:4px}
 .topnav .btn{white-space:nowrap}
 @media (max-width:420px){.logo{font-size:1.2rem}.logo img{width:34px;height:34px}.topnav{gap:4px}.topnav .btn.sm{padding:7px 10px;font-size:.8rem;min-height:34px}}
+.emailbox{border-top:1px dashed var(--line);padding-top:12px}
+.emailbox .hint{font-size:.85rem;color:var(--muted)}
