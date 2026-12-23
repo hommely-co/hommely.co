@@ -1,7 +1,7 @@
 (function(){
 var f=document.getElementById('reqform');
 var q=new URLSearchParams(location.search);
-var map={dogs:'pets',beauty:'other',moving:'other'};
+var map={dogs:'pets',beauty:'other',moving:'organizing'};
 var s=q.get('service');
 if(f&&s){s=map[s]||s;var sel=f.querySelector('#service');if(sel&&sel.querySelector('option[value="'+s+'"]'))sel.value=s;}
 if(!f)return;
