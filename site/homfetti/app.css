@@ -221,3 +221,10 @@ details.add summary::-webkit-details-marker{display:none}
 .steps-plain{margin:0;padding-left:22px;display:grid;gap:4px}
 .topnav .btn{white-space:nowrap}
 @media (max-width:420px){.logo{font-size:1.2rem}.logo img{width:34px;height:34px}.topnav{gap:4px}.topnav .btn.sm{padding:7px 10px;font-size:.8rem;min-height:34px}}
+.emailbox{border-top:1px dashed var(--line);padding-top:12px}
+.emailbox .hint{font-size:.85rem;color:var(--muted)}
+.upds{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.upd{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.upd .ic{font-size:1.4rem;line-height:1.2}
+.upd .row{margin-top:6px}
+.sendbox{border:2px solid var(--flit);margin-top:4px}

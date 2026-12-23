@@ -17,11 +17,16 @@ export const EVENT_TYPES = {
   "wedding": { draw: false, honoree: true },
   "new-home": { draw: false, honoree: true },
   "new-years-eve": { draw: false },
+  "get-together": { draw: false },
+  "work-event": { draw: false },
   "other": { draw: false },
 };
 const KINDS = ["gift", "favor", "chore", "experience"];
 const MAX_MEMBERS = 150;
 const MAX_ITEMS = 1500;
+const UPDATE_KINDS = ["news", "dress", "food", "time", "place"];
+const MAX_UPDATES = 100;
+const MAX_BRING = 200;
 
 export class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -90,7 +95,9 @@ export function createGroup(body) {
     name: str(body.name, 70, true, "group name"),
     date: date(body.date), budget: num(body.budget, 1e6), currency: str(body.currency, 4) || "$",
     note: longStr(body.note, 600), place: str(body.place, 120),
-    members: [member], exclusions: [], draw: null, items: [], questions: [],
+    // false = just information: invitation, updates and who brings what, no wish lists or budget.
+    gifts: EVENT_TYPES[type].draw || EVENT_TYPES[type].honoree || EVENT_TYPES[type].kids || EVENT_TYPES[type].order ? true : body.gifts !== false,
+    members: [member], exclusions: [], draw: null, items: [], questions: [], updates: [], bring: [],
   };
   if (EVENT_TYPES[type].honoree && body.honoree === "me") member.honoree = true;
   return { group, memberId: member.id, key };
@@ -148,6 +155,7 @@ export function view(group, me) {
     group: {
       id: group.id, type: group.type, name: group.name, date: group.date, budget: group.budget,
       currency: group.currency, note: group.note, place: group.place, createdAt: group.createdAt,
+      gifts: group.gifts !== false,
       draw: group.draw ? { at: group.draw.at, count: Object.keys(pairs).length } : null,
       exclusions: isAdmin ? group.exclusions : [],
     },
@@ -157,6 +165,13 @@ export function view(group, me) {
     })),
     order: group.order || null,
     giftees, items, questions,
+    // Event updates from the organizer (what to wear, food to bring, time changes...), newest first.
+    updates: (group.updates || []).slice().reverse().map((u) => ({ id: u.id, kind: u.kind, text: u.text, at: u.at })),
+    // Who brings what: not a secret, everyone sees who said "I'll bring it".
+    bring: (group.bring || []).map((b) => ({
+      id: b.id, title: b.title, qty: b.qty, note: b.note,
+      takers: b.claims.map((c) => ({ id: c.by, name: nameOf(group, c.by), qty: c.qty })),
+    })),
   };
 }
 const nameOf = (g, mid) => g.members.find((m) => m.id === mid)?.name || "Someone";
@@ -260,6 +275,17 @@ export function act(group, me, body) {
       group.members.push(member);
       return { memberId: member.id, key };
     }
+    case "addPerson": {
+      // The organizer adds an adult (Mom, a coworker...) and sends them their own personal link.
+      admin();
+      if (group.members.length >= MAX_MEMBERS) throw bad("This group is full.");
+      const name = str(body.name, 40, true, "name");
+      if (group.members.some((m) => m.name.toLowerCase() === name.toLowerCase())) throw bad("That name is taken in this group. Add a last name or initial.");
+      const { member, key } = newMember(name, { inDraw: !group.draw && body.inDraw !== false });
+      if (group.draw) member.inDraw = false;
+      group.members.push(member);
+      return { memberId: member.id, key };
+    }
     case "kidLink": {
       // A parent can make a fresh personal link for their kid's own phone or tablet.
       const kid = group.members.find((m) => m.id === body.memberId && m.kid && m.parentId === me.id);
@@ -284,7 +310,52 @@ export function act(group, me, body) {
       q.a = str(body.a, 300, true, "answer");
       return {};
     }
+    // ---- Who brings what ----
+    case "addBring": {
+      const list = (group.bring ||= []);
+      if (list.length >= MAX_BRING) throw bad("This list is full.");
+      // The organizer sets the list; guests can add what they offer to bring.
+      const b = { id: id(8), addedById: me.id, title: str(body.title, 120, true, "dish or item"), qty: Math.max(1, Math.min(99, Math.round(num(body.qty) || 1))), note: str(body.note, 200), claims: [] };
+      if (!me.admin) b.claims.push({ by: me.id, qty: b.qty, at: Date.now() });
+      list.push(b);
+      return { bringId: b.id };
+    }
+    case "takeBring": {
+      const b = (group.bring || []).find((x) => x.id === body.bringId);
+      if (!b) throw new HttpError(404, "That was removed from the list.");
+      const left = b.qty - b.claims.reduce((s, c) => s + c.qty, 0);
+      if (left <= 0) throw bad("Someone is already bringing that.");
+      const c = b.claims.find((c) => c.by === me.id);
+      if (c) c.qty += 1; else b.claims.push({ by: me.id, qty: 1, at: Date.now() });
+      return {};
+    }
+    case "untakeBring": {
+      const b = (group.bring || []).find((x) => x.id === body.bringId);
+      if (b) b.claims = b.claims.filter((c) => c.by !== me.id);
+      return {};
+    }
+    case "deleteBring": {
+      const b = (group.bring || []).find((x) => x.id === body.bringId);
+      if (!b) return {};
+      if (!me.admin && b.addedById !== me.id) throw new HttpError(403, "Only the organizer can remove that.");
+      group.bring = group.bring.filter((x) => x !== b);
+      return {};
+    }
     // ---- Organizer ----
+    case "postUpdate": {
+      admin();
+      const list = (group.updates ||= []);
+      const u = { id: id(8), kind: UPDATE_KINDS.includes(body.kind) ? body.kind : "news", text: longStr(body.text, 600), at: Date.now() };
+      if (!u.text) throw bad("Please write the update.");
+      list.push(u);
+      if (list.length > MAX_UPDATES) list.shift();
+      return { updateId: u.id };
+    }
+    case "deleteUpdate": {
+      admin();
+      group.updates = (group.updates || []).filter((u) => u.id !== body.updateId);
+      return {};
+    }
     case "editGroup": {
       admin();
       if (body.name !== undefined) group.name = str(body.name, 70, true, "group name");
@@ -293,6 +364,7 @@ export function act(group, me, body) {
       if (body.note !== undefined) group.note = longStr(body.note, 600);
       if (body.place !== undefined) group.place = str(body.place, 120);
       if (body.currency !== undefined) group.currency = str(body.currency, 4) || "$";
+      if (body.gifts !== undefined && !EVENT_TYPES[group.type].draw) group.gifts = !!body.gifts;
       return {};
     }
     case "setMember": {
@@ -321,6 +393,7 @@ export function act(group, me, body) {
       group.members = group.members.filter((x) => !gone.has(x.id));
       group.items = group.items.filter((i) => !gone.has(i.ownerId));
       group.items.forEach((i) => (i.claims = i.claims.filter((c) => !gone.has(c.by))));
+      (group.bring || []).forEach((b) => (b.claims = b.claims.filter((c) => !gone.has(c.by))));
       group.exclusions = group.exclusions.filter(([x, y]) => !gone.has(x) && !gone.has(y));
       if (group.order) group.order.ids = group.order.ids.filter((x) => !gone.has(x));
       return {};

@@ -68,3 +68,34 @@ assert.equal(we.group.order.ids.length, 4);
 act(we.group, we.group.members[1], { action: "about", about: { likes: "tea", sizes: "M" } });
 assert.equal(view(we.group, we.group.members[2]).members[1].about.likes, "tea");
 console.log("homfetti: white elephant + questionnaire ok");
+
+// Event updates and who brings what
+{
+  const { group: p, memberId: host } = createGroup({ type: "get-together", name: "Posada", organizer: "Esther" });
+  const H = p.members[0];
+  const gid = joinGroup(p, { name: "Ana" }).memberId;
+  const guest = p.members.find((m) => m.id === gid);
+  act(p, H, { action: "postUpdate", kind: "dress", text: "Wear something red!" });
+  act(p, H, { action: "postUpdate", kind: "food", text: "Bring a dish to share." });
+  assert.throws(() => act(p, guest, { action: "postUpdate", text: "hi" }));
+  const gv = view(p, guest);
+  assert.equal(gv.updates.length, 2);
+  assert.equal(gv.updates[0].kind, "food", "newest first");
+  const { bringId } = act(p, H, { action: "addBring", title: "Tamales", qty: 2 });
+  act(p, guest, { action: "takeBring", bringId });
+  assert.equal(view(p, H).bring[0].takers[0].name, "Ana");
+  act(p, guest, { action: "addBring", title: "Ponche" });
+  assert.equal(view(p, H).bring[1].takers[0].name, "Ana", "a guest's own offer counts as taken by them");
+  act(p, guest, { action: "untakeBring", bringId });
+  assert.equal(view(p, H).bring[0].takers.length, 0);
+  assert.throws(() => act(p, guest, { action: "deleteBring", bringId }));
+  // Old groups made before this feature still work
+  delete p.updates; delete p.bring;
+  assert.deepEqual(view(p, guest).updates, []);
+  act(p, H, { action: "postUpdate", kind: "time", text: "Starts at 7 now" });
+  const mom = act(p, H, { action: "addPerson", name: "Mom" });
+  assert.ok(mom.key);
+  assert.equal(p.members.find((m) => m.id === mom.memberId).kid, false);
+  assert.throws(() => act(p, guest, { action: "addPerson", name: "Tío" }));
+  console.log("homfetti: updates + bring list + adults ok");
+}
