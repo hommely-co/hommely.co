@@ -1,5 +1,5 @@
 // Homfetti service worker: makes the app installable and opens fast. Group data is never cached.
-const CACHE = "homfetti-v4";
+const CACHE = "homfetti-v5";
 const SHELL = ["./", "app.js", "app.css", "games.js", "games.css", "qrcode.js", "img/pip.svg", "img/flit.svg", "img/spark.svg", "img/nook.svg", "img/icon-192.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => {
@@ -10,7 +10,7 @@ self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET" || u.origin !== location.origin || !u.pathname.startsWith("/homfetti/")) return;
   // Network first, fall back to the saved copy when offline.
   e.respondWith(
-    fetch(e.request).then((r) => {
+    fetch(e.request, { cache: "no-cache" }).then((r) => {
       if (r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); }
       return r;
     }).catch(() => caches.match(e.request, { ignoreSearch: true }).then((r) => r || caches.match("./")))

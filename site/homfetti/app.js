@@ -438,10 +438,26 @@
           h("a", { class: "btn sm", href: "#/g/" + gid }, "Open")
         );
       })) : say("pip", "No groups on this device yet. Start one, or open the invitation link a friend sent you."),
-      h("p", { class: "small muted", text: "Missing a group? Each browser keeps its own list. A group you opened from inside another app (WhatsApp, email, Claude) is saved there, not in Safari or Chrome. Open it there, copy your personal link from its Home tab, and open that link in this browser." }),
+      bringGroup(),
+      h("p", { class: "small muted", text: "Missing a group? Each browser keeps its own list. A group you opened from inside another app (WhatsApp, email, Claude) is saved there, and so are groups in the Homfetti app on your home screen. Open the group there, copy your personal link from its Home tab, and paste it above." }),
       h("p", { class: "small muted", text: "Groups are remembered on this device. On a new phone or computer, open your personal link (it's on your group's Home tab) and Pip will remember you there too." }),
       h("div", { class: "row" }, h("a", { class: "btn spark", href: "#/new" }, "Start a group"))
     ));
+  }
+
+  // The home-screen app has no address bar, so people can paste a group link here instead.
+  function bringGroup() {
+    var box, err = h("p", { class: "err", role: "alert" });
+    return h("form", { class: "card stack", onsubmit: function (e) {
+      e.preventDefault(); err.textContent = "";
+      var m = box.value.match(/#(\/g\/[a-z0-9]{6,16}(?:\/k\/[a-z0-9]+\.[a-z0-9]+|\/games)?)/i);
+      if (!m) { err.textContent = "That doesn't look like a Homfetti link. Copy the whole link and paste it here."; return; }
+      current.view = null; go("#" + m[1]);
+    } },
+      h("h3", { text: "Bring a group here" }),
+      h("label", null, "Paste your personal link", box = h("input", { id: "group-link", required: true, autocomplete: "off", autocapitalize: "off", placeholder: "https://hommely.co/homfetti/#/g/..." })),
+      err,
+      h("div", { class: "row" }, h("button", { class: "btn flit", type: "submit" }, "Add this group")));
   }
 
   function privacy() {
@@ -1231,7 +1247,24 @@
       h("div", { class: "row" }, h("a", { class: "btn spark", href: "#/" }, "Back to Homfetti"))
     ));
   });
-  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(function () {});
+  // The home-screen app can stay open for days: look for a new version whenever it comes back, and
+  // switch to it as soon as nobody is typing or in the middle of a game.
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    var hadOld = !!navigator.serviceWorker.controller, fresh = false, reg = null, looked = Date.now();
+    var useFresh = function () {
+      var a = document.activeElement;
+      if (!fresh || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) || document.querySelector(".stage") || /^#\/new/.test(location.hash)) return;
+      fresh = false; location.reload();
+    };
+    navigator.serviceWorker.addEventListener("controllerchange", function () { if (hadOld) { fresh = true; useFresh(); } hadOld = true; });
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (r) { reg = r; }).catch(function () {});
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) return;
+      useFresh();
+      if (reg && Date.now() - looked > 60000) { looked = Date.now(); reg.update().catch(function () {}); }
+    });
+    window.addEventListener("hashchange", useFresh);
+  }
 
   route();
 })();
