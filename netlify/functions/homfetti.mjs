@@ -3,6 +3,7 @@
 import { getStore } from "@netlify/blobs";
 import { createGroup, joinGroup, auth, view, act, HttpError } from "../lib/homfetti-core.mjs";
 import { newPlay, due, tick, playAct, playView, inkKey, newInk, inkAct, inkView } from "../lib/homfetti-games.mjs";
+import * as acc from "../lib/homfetti-account.mjs";
 
 export const config = { path: "/api/homfetti" };
 
@@ -76,12 +77,75 @@ async function withInk(s, gid, d, me, have, out) {
   return out;
 }
 
-export default async (req) => {
+// ---- Optional sign-in: "x/pepper", "l/<id>" codes, "a/<id>" accounts, "n/..." counters ----
+async function change(s, key, make, fn) {
+  for (let i = 0; i < 8; i++) {
+    const r = await s.getWithMetadata(key, { type: "json" });
+    const d = r?.data || make();
+    const out = fn(d);
+    const w = await s.setJSON(key, d, r ? { onlyIfMatch: r.etag } : { onlyIfNew: true });
+    if (w.modified) return { d, out };
+    await new Promise((ok) => setTimeout(ok, 30 + Math.random() * 90));
+  }
+  throw new HttpError(409, "Please try again.");
+}
+async function pepper(s) {
+  const r = await s.getWithMetadata("x/pepper", { type: "json" });
+  if (r?.data) return r.data;
+  await s.setJSON("x/pepper", acc.newPepper(), { onlyIfNew: true });
+  return (await s.getWithMetadata("x/pepper", { type: "json" })).data;
+}
+const canEmail = () => !!(process.env.RESEND_API_KEY || process.env.HOMFETTI_MEMORY);
+async function sendCode(email, code) {
+  if (process.env.HOMFETTI_MEMORY) { console.log("code for", email, code); return; }
+  const r = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { authorization: "Bearer " + process.env.RESEND_API_KEY, "content-type": "application/json", "user-agent": "homfetti/1.0" },
+    // Until HOMFETTI_FROM is set to an address on a verified domain, Resend only delivers to the owner's own email.
+    body: JSON.stringify({ from: process.env.HOMFETTI_FROM || "Homfetti <onboarding@resend.dev>", to: [email], ...acc.codeEmail(code) }),
+  });
+  if (!r.ok) { console.error("homfetti email", r.status, (await r.text()).slice(0, 300)); if (r.status === 403 && !process.env.HOMFETTI_FROM) throw new HttpError(503, "Sign-in isn't open to everyone yet. You can still join and play without it."); throw new HttpError(502, "We couldn't send the email. Please try again later."); }
+}
+const isAcct = (v) => { if (typeof v !== "string" || !/^[a-f0-9]{64}$/.test(v)) throw new HttpError(401, "Please sign in again."); return "a/" + v; };
+async function account(s, body, ip) {
+  if (body.op === "signinInfo") return { ready: canEmail() };
+  if (body.op === "signinStart") {
+    if (!canEmail()) throw new HttpError(503, "Sign-in isn't ready yet.");
+    const email = acc.cleanEmail(body.email), key = await pepper(s), now = new Date().toISOString();
+    await change(s, "n/ip/" + now.slice(0, 13) + "/" + acc.accountId("ip:" + ip, key).slice(0, 24), () => ({}), (c) => acc.count(c, acc.LIMITS.perIpHour, "Too many tries. Please wait an hour."));
+    const { out: code } = await change(s, "l/" + acc.accountId(email, key), acc.newLogin, (l) => acc.makeCode(l));
+    await change(s, "n/day/" + now.slice(0, 10), () => ({}), (c) => acc.count(c, acc.LIMITS.allDay, "Sign-in is very busy today. Please try again tomorrow."));
+    await sendCode(email, code);
+    return { sent: true };
+  }
+  if (body.op === "signinCheck") {
+    const aid = acc.accountId(acc.cleanEmail(body.email), await pepper(s));
+    const l = await s.getWithMetadata("l/" + aid, { type: "json" });
+    if (!l?.data) throw new HttpError(400, "Ask for a new code first.");
+    const { out } = await change(s, "l/" + aid, acc.newLogin, (x) => acc.checkCode(x, body.code));
+    if (out === "wrong") throw new HttpError(400, "That code isn't right. Check the newest email.");
+    if (out !== "ok") throw new HttpError(400, "That code no longer works. Ask for a new one.");
+    const { d, out: token } = await change(s, "a/" + aid, acc.newAccount, (a) => { acc.merge(a, body); return acc.openSession(a); });
+    return { acct: aid, token, groups: d.groups };
+  }
+  const key = isAcct(body.acct);
+  const cur = await s.getWithMetadata(key, { type: "json" });
+  acc.checkSession(cur?.data, body.token);
+  if (body.op === "signout") { await change(s, key, acc.newAccount, (a) => acc.closeSession(a, body.token)); return { ok: true }; }
+  // "sync": save only when something changed
+  const before = JSON.stringify([cur.data.groups, cur.data.gone]);
+  acc.merge(cur.data, body);
+  if (JSON.stringify([cur.data.groups, cur.data.gone]) === before) return { groups: cur.data.groups };
+  const { d } = await change(s, key, acc.newAccount, (a) => { acc.checkSession(a, body.token); acc.merge(a, body); });
+  return { groups: d.groups };
+}
+
+export default async (req, context) => {
   if (req.method !== "POST") return json(405, { error: "Use POST." });
   let body;
   try {
     const text = await req.text();
-    if (text.length > 20000) return json(413, { error: "That's too much text." });
+    if (text.length > 80000 || (text.length > 20000 && !/"op":"(sync|signinCheck)"/.test(text))) return json(413, { error: "That's too much text." });
     body = JSON.parse(text || "{}");
   } catch { return json(400, { error: "Bad request." }); }
 
@@ -142,6 +206,8 @@ export default async (req) => {
         await s.setJSON("k/" + g.id, inkAct(ink, body));
         return json(200, { ok: true });
       }
+      case "signinInfo": case "signinStart": case "signinCheck": case "sync": case "signout":
+        return json(200, await account(s, body, context?.ip || "local"));
       default:
         return json(400, { error: "Unknown request." });
     }
