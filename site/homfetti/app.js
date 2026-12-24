@@ -438,6 +438,7 @@
           h("a", { class: "btn sm", href: "#/g/" + gid }, "Open")
         );
       })) : say("pip", "No groups on this device yet. Start one, or open the invitation link a friend sent you."),
+      h("p", { class: "small muted", text: "Missing a group? Each browser keeps its own list. A group you opened from inside another app (WhatsApp, email, Claude) is saved there, not in Safari or Chrome. Open it there, copy your personal link from its Home tab, and open that link in this browser." }),
       h("p", { class: "small muted", text: "Groups are remembered on this device. On a new phone or computer, open your personal link (it's on your group's Home tab) and Pip will remember you there too." }),
       h("div", { class: "row" }, h("a", { class: "btn spark", href: "#/new" }, "Start a group"))
     ));
