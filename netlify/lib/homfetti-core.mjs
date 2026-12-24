@@ -17,6 +17,7 @@ export const EVENT_TYPES = {
   "wedding": { draw: false, honoree: true },
   "new-home": { draw: false, honoree: true },
   "new-years-eve": { draw: false },
+  "game-night": { draw: false },
   "get-together": { draw: false },
   "work-event": { draw: false },
   "other": { draw: false },
