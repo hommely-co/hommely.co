@@ -64,3 +64,14 @@
 @media (max-width:860px){.gshelf{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:420px){.gcard{padding:13px}.gcard img{width:76px;height:76px}.gcard b{font-size:1.2rem}}
 @media (prefers-reduced-motion:reduce){.pop{display:none}.gcard{transition:none}}
+
+.gnight{position:relative;overflow:hidden;background:var(--ink);color:#fff;border-radius:26px;padding:clamp(18px,4vw,28px);display:grid;gap:14px;justify-items:start}
+.gnight::before{content:"";position:absolute;inset:0;opacity:.5;pointer-events:none;background-image:radial-gradient(circle at 12% 88%,var(--teal) 0 4px,transparent 5px),radial-gradient(circle at 58% 9%,var(--pip) 0 4px,transparent 5px),radial-gradient(circle at 94% 62%,var(--spark) 0 5px,transparent 6px),radial-gradient(circle at 72% 92%,var(--flit) 0 5px,transparent 6px)}
+.gnight>*{position:relative}
+.gnight h2{font-size:clamp(2rem,8vw,3rem);color:#ffd36e}
+.gnight h2 span{display:block;color:#fff}
+.gn-crew{display:flex;margin-bottom:-4px}
+.gn-crew img{width:68px;height:68px}
+.gnight ol{list-style:none;counter-reset:n;margin:0;padding:0;display:grid;gap:10px;font-size:1.08rem;font-weight:600}
+.gnight li{counter-increment:n;display:flex;gap:10px;align-items:center}
+.gnight li::before{content:counter(n);flex:none;width:30px;height:30px;border-radius:50%;background:#ffd36e;color:#3a2604;display:grid;place-items:center;font:700 1rem var(--display)}

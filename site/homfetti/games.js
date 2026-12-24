@@ -3,10 +3,10 @@
 (function () {
   "use strict";
   var INFO = {
-    draw: { name: "Draw It!", who: "flit", blurb: "One person draws, everyone races to guess.", min: 2, how: "Take turns drawing on your phone. The faster you guess, the more points you get. The artist scores for every right guess. Don't worry about accents or plurals." },
-    wrote: { name: "Who Wrote That?", who: "nook", blurb: "Secret answers. Guess who said what.", min: 3, how: "Everyone answers the same question in secret. Then I read the answers one by one, and you guess who wrote each. Fool your family and you score too." },
-    likely: { name: "Most Likely To...", who: "spark", blurb: "Vote for the family member who fits.", min: 3, how: "I read something silly, you vote for the person who'd do it. Vote with the crowd to score. The person with the most votes gets bonus points and bragging rights." },
-    quiz: { name: "Pip's Quiz Show", who: "pip", blurb: "Quick questions for all ages.", min: 2, how: "Eight questions, four choices. Everyone sees the question at the same moment, and quick right answers earn extra." }
+    draw: { name: "Draw It!", who: "flit", blurb: "One person draws, everyone races to guess.", min: 2, steps: ["Pick a word and draw it.", "Everyone else types guesses.", "Fast guesses score more."] },
+    wrote: { name: "Who Wrote That?", who: "nook", blurb: "Secret answers. Guess who said what.", min: 3, steps: ["Answer in secret.", "Read each answer.", "Guess who wrote it."] },
+    likely: { name: "Most Likely To...", who: "spark", blurb: "Vote for the family member who fits.", min: 3, steps: ["Read the silly question.", "Vote for someone.", "Match the crowd to score."] },
+    quiz: { name: "Pip's Quiz Show", who: "pip", blurb: "Quick questions for all ages.", min: 2, steps: ["Read the question.", "Tap one answer.", "Be quick, be right!"] }
   };
   var KINDS = ["draw", "wrote", "likely", "quiz"];
   var INK = ["#2c2433", "#e8443a", "#f28c28", "#f7c531", "#2f9e5b", "#2f7de1", "#7b5cc4", "#ffffff"];
@@ -19,6 +19,16 @@
       return h("button", { type: "button", class: "gcard g-" + k, onclick: function () { pick(k); } },
         img(i.who), h("div", null, h("b", { text: i.name }), h("span", { text: i.blurb })), h("em", { text: i.min + " or more players" }));
     }));
+  }
+
+  // "Game night!" sign with three tiny instructions for the guests.
+  var READY = ["Keep your phone in your hand.", "Tap Join when a game opens.", "Watch your screen and have fun!"];
+  function night(h, img, steps, action) {
+    return h("section", { class: "gnight" },
+      h("div", { class: "gn-crew", "aria-hidden": "true" }, img("flit"), img("pip"), img("spark")),
+      h("h2", null, "Game night! ", h("span", { text: "Get ready" })),
+      h("ol", null, (steps || READY).map(function (t) { return h("li", { text: t }); })),
+      action || null);
   }
 
   function Games(x) {
@@ -91,11 +101,12 @@
     }
 
     function table() {
-      var night = new Date(), holiday = night.getMonth() === 11 || (night.getMonth() === 0 && night.getDate() < 7);
+      var today = new Date(), holiday = today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() < 7);
       var rows = h("div");
       patch = function () { rows.replaceChildren(trophies() || ""); };
       return [
-        say("pip", "Game time! Pick one and I'll open the table. Everyone joins from their own phone, on the sofa or across the world."),
+        night(h, img),
+        h("h3", { text: "Pick a game to open the table" }),
         shelf(h, img, function (k) { act({ action: "open", kind: k, theme: holiday ? "holiday" : "mix" }); }),
         rows
       ];
@@ -136,7 +147,7 @@
             q.boss ? start = button("Start", function () { return { action: "start" }; }) : null,
             q.playing && !q.boss ? button("Leave", function () { return { action: "leave" }; }, "line") : null,
             q.boss ? button("Close this game", function () { return { action: "end" }; }, "line") : null)),
-        say(i.who === "nook" ? "pip" : i.who, i.how),
+        night(h, img, i.steps),
         h("div", { class: "card stack" }, h("h3", { text: "Call the family" }), h("p", { class: "muted", text: "Send this link. New people type their name and land right at this table." }), x.share())
       ];
     }
@@ -371,5 +382,6 @@
     return root;
   }
   Games.shelf = shelf;
+  Games.night = night;
   window.HomfettiGames = Games;
 })();

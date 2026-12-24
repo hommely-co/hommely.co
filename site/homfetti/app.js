@@ -531,7 +531,7 @@
         h("p", { class: "small muted", text: "Already joined on another device? Open the personal link you saved instead." })
       );
       render(h("div", { class: "wrap pad narrow stack" },
-        inviteCard(g, r.organizer, inviteUrl(gid), false),
+        current.tab === "games" ? window.HomfettiGames.night(h, img, ["Type your name below.", "Tap Join when a game opens.", "Watch your screen and have fun!"]) : inviteCard(g, r.organizer, inviteUrl(gid), false),
         say("flit", "Special delivery! " + (r.organizer ? r.organizer + " invited you. " : "") + r.count + (r.count === 1 ? " person has" : " people have") + " joined so far. Tell me your name and you're in."),
         form
       ));
@@ -683,6 +683,9 @@
     // Event updates (near the top so nobody misses them) and who brings what
     if (me.admin || v.updates.length) out.splice(topAt + (me.admin ? 1 : 0), 0, updatesBox(v));
     if (me.admin || v.bring.length) out.push(bringBox(v));
+    // Game night sign, at the top for celebrations where people play
+    if (["baby-shower", "wedding", "new-home", "nino-dios", "santa-letter"].indexOf(g.type) < 0) out.splice(topAt, 0,
+      window.HomfettiGames.night(h, img, null, h("a", { class: "btn pip", href: "#/g/" + g.id + "/games" }, "Go to the games")));
     // Personal link
     if (cred) {
       var pl = personalUrl(g.id, cred.memberId, cred.key);
