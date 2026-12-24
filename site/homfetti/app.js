@@ -265,6 +265,12 @@
         h("p", { class: "muted", text: "Christmas and beyond: Homfetti works for every gift-giving moment of the year." }),
         h("div", { class: "tiles" }, tiles)
       ),
+      h("section", { class: "wrap section", id: "games" },
+        h("h2", { text: "Family game night" }),
+        h("p", { class: "muted", text: "Four games to play together, each person on their own phone, in the same room or far apart. Start a group, share the link and open the Games tab." }),
+        window.HomfettiGames.shelf(h, img, function () { go("#/new/get-together"); }),
+        mineList.length ? h("div", { class: "row", style: "margin-top:16px" }, h("a", { class: "btn flit", href: mineList.length === 1 ? "#/g/" + mineList[0] + "/games" : "#/mine" }, "Play with my group")) : null
+      ),
       h("section", { class: "wrap section", id: "ideas" },
         h("h2", { text: "Spark's shopping lists" }),
         h("p", { class: "muted", text: "Gift ideas and deals for what's coming up: Boxing Day, New Year's Eve, fresh-start goals and baby showers." }),
@@ -300,6 +306,7 @@
            ["Surprises stay surprises", "When someone marks a gift as bought, it disappears for the person who asked for it."],
            ["Kids' lists", "Parents manage their kids' lists, or give them their own link."],
            ["Not just things", "Ask for favours, chores, experiences or time together."],
+           ["Family games", "Draw and guess, secret answers, funny votes and a quiz, live on everyone's phone."],
            ["Registries", "Baby showers, weddings and new homes, with items guests can share."],
            ["Anonymous questions", "Ask your secret match about sizes or colours without giving yourself away."],
            ["Invitations online and on paper", "Share a link or print invitations with a scan code, one or four per page."],
@@ -440,7 +447,7 @@
       h("h1", { text: "Your privacy" }),
       say("pip", "Short version: I keep only what your group needs, and I never sell it."),
       h("div", { class: "card stack" },
-        h("p", { text: "Homfetti stores each group's name, date, budget and note, the first names people choose, their wish-list items, who marked what as bought, the secret draw and anonymous questions. That's it: no email address, phone number or password is required." }),
+        h("p", { text: "Homfetti stores each group's name, date, budget and note, the first names people choose, their wish-list items, who marked what as bought, the secret draw, anonymous questions, and the latest game and family scores. That's it: no email address, phone number or password is required." }),
         h("p", { text: "Each person gets a private link. Anyone who has your personal link can act as you in that group, so share only the group invitation link, never your personal one." }),
         h("p", { text: "Your personal links are remembered in this browser so you don't have to sign in. Clearing your browser data forgets them, so keep a copy of your personal link." }),
         h("p", { text: "When you tap a store or idea link, you leave Homfetti; some links are affiliate links that may earn Hommely a small commission at no cost to you." }),
@@ -468,7 +475,7 @@
   function startPoll() {
     clearInterval(poll);
     poll = setInterval(function () {
-      if (document.hidden) return;
+      if (document.hidden || current.tab === "games") return; // the games keep themselves up to date
       var a = document.activeElement;
       if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
       if (document.querySelector("details.add[open]")) return;
@@ -484,7 +491,7 @@
       if (JSON.stringify(r.view) !== JSON.stringify(current.view)) setView(r.view, true);
     }).catch(function () {});
   }
-  document.addEventListener("visibilitychange", function () { if (!document.hidden && poll) refresh(); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && poll && current.tab !== "games") refresh(); });
   function setView(v, quiet) {
     current.view = v;
     var g = v.group;
@@ -514,7 +521,7 @@
         api({ op: "join", groupId: gid, name: name.value }).then(function (j) {
           save(gid, { memberId: j.memberId, key: j.key, name: g.name, type: g.type, date: g.date, me: j.view.me.name });
           current.fresh = gid; current.view = null;
-          go("#/g/" + gid);
+          if (current.tab === "games") route(); else go("#/g/" + gid);
         }).catch(function (x) { err.textContent = x.message; b.disabled = false; });
       } },
         h("label", null, "Your name", name = h("input", { required: true, maxlength: 40, autocomplete: "given-name", placeholder: "First name (add an initial if it's common)" })),
@@ -555,15 +562,15 @@
 
   function groupPage(v) {
     var g = v.group, t = T[g.type] || T.other, me = v.me;
-    var tabs = g.gifts === false ? [["home", "Home"], ["people", "People (" + v.members.length + ")"]]
-      : [["home", "Home"], ["lists", t.honoree ? "Registry & lists" : "Wish lists"], ["people", "People (" + v.members.length + ")"], ["ideas", "Ideas"]];
+    var tabs = g.gifts === false ? [["home", "Home"], ["games", "Games"], ["people", "People (" + v.members.length + ")"]]
+      : [["home", "Home"], ["lists", t.honoree ? "Registry & lists" : "Wish lists"], ["games", "Games"], ["people", "People (" + v.members.length + ")"], ["ideas", "Ideas"]];
     if (g.gifts === false && (current.tab === "lists" || current.tab === "ideas")) current.tab = "home";
     var unanswered = v.questions.filter(function (q) { return !q.mineAsked && !q.a; }).length;
     var tabbar = h("div", { class: "tabs", role: "tablist" }, tabs.map(function (x) {
-      return h("button", { class: "tab", role: "tab", "aria-selected": String(current.tab === x[0]), onclick: function () { current.tab = x[0]; history.replaceState(null, "", "#/g/" + g.id + (x[0] === "home" ? "" : "/" + x[0])); render(groupPage(current.view)); refresh(); } },
+      return h("button", { class: "tab", role: "tab", "aria-selected": String(current.tab === x[0]), onclick: function () { current.tab = x[0]; history.replaceState(null, "", "#/g/" + g.id + (x[0] === "home" ? "" : "/" + x[0])); render(groupPage(current.view)); if (x[0] !== "games") refresh(); } },
         x[1], x[0] === "home" && unanswered ? h("span", { class: "dot", text: unanswered }) : null);
     }));
-    var panel = { home: homePanel, lists: listsPanel, people: peoplePanel, ideas: ideasPanel }[current.tab] || homePanel;
+    var panel = { home: homePanel, lists: listsPanel, people: peoplePanel, ideas: ideasPanel, games: gamesPanel }[current.tab] || homePanel;
     return h("div", { class: "wrap" },
       h("div", { class: "ghead" },
         h("div", null,
@@ -590,6 +597,16 @@
 
   function nameOf(v, id) { var m = v.members.find(function (x) { return x.id === id; }); return m ? m.name : "Someone"; }
   function memberOf(v, id) { return v.members.find(function (x) { return x.id === id; }); }
+
+  // ----- Games tab (games.js) -----
+  function gamesPanel(v) {
+    var cred = saved()[v.group.id], url = inviteUrl(v.group.id) + "/games";
+    return window.HomfettiGames({
+      h: h, img: img, say: say, toast: toast,
+      call: function (body) { body.groupId = v.group.id; body.memberId = cred.memberId; body.key = cred.key; return api(body); },
+      share: function () { return sendButtons("Game time in " + v.group.name + "!", "Game time! Join " + v.group.name + " on Homfetti and play with us: " + url); }
+    });
+  }
 
   // ----- Home tab -----
   function homePanel(v) {

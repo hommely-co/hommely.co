@@ -2,6 +2,7 @@
 // Groups are stored in Netlify Blobs (store "homfetti"), one JSON document per group.
 import { getStore } from "@netlify/blobs";
 import { createGroup, joinGroup, auth, view, act, HttpError } from "../lib/homfetti-core.mjs";
+import { newPlay, due, tick, playAct, playView, inkKey, newInk, inkAct, inkView } from "../lib/homfetti-games.mjs";
 
 export const config = { path: "/api/homfetti" };
 
@@ -48,6 +49,33 @@ async function update(s, gid, fn) {
   throw new HttpError(409, "Lots of people are updating at once. Please try again.");
 }
 
+// ---- Family games: "p/<group>" is the game, "k/<group>" is the drawing on the board ----
+async function loadPlay(s, gid) {
+  const r = await s.getWithMetadata("p/" + gid, { type: "json" });
+  return r && r.data ? { d: r.data, etag: r.etag } : { d: newPlay(), etag: null };
+}
+// Many phones answer at the same second, so retry patiently. fn returns nothing when there's nothing to save.
+async function changePlay(s, gid, fn) {
+  for (let i = 0; i < 12; i++) {
+    const { d, etag } = await loadPlay(s, gid);
+    const before = d.rev;
+    const out = fn(d);
+    if (d.rev === before) return { d, out };
+    const w = await s.setJSON("p/" + gid, d, etag ? { onlyIfMatch: etag } : { onlyIfNew: true });
+    if (w.modified) return { d, out };
+    await new Promise((r) => setTimeout(r, 30 + Math.random() * 90 * (i + 1)));
+  }
+  throw new HttpError(409, "Everyone answered at once! Please tap again.");
+}
+async function withInk(s, gid, d, me, have, out) {
+  const g = d.game;
+  if (!g || g.kind !== "draw" || !["draw", "reveal"].includes(g.phase)) return out;
+  const r = await s.getWithMetadata("k/" + gid, { type: "json" });
+  const key = inkKey(g);
+  out.ink = inkView(r?.data?.key === key ? r.data : newInk(key), have);
+  return out;
+}
+
 export default async (req) => {
   if (req.method !== "POST") return json(405, { error: "Use POST." });
   let body;
@@ -88,6 +116,31 @@ export default async (req) => {
         const { group, out } = await update(s, body.groupId, (g) => act(g, auth(g, body.memberId, body.key), body));
         const me = group.members.find((m) => m.id === body.memberId);
         return json(200, { ...out, view: view(group, me) });
+      }
+      case "play": {
+        const { data: g } = await load(s, body.groupId);
+        const me = auth(g, body.memberId, body.key);
+        let { d } = await loadPlay(s, g.id);
+        if (due(d)) ({ d } = await changePlay(s, g.id, (x) => { tick(x); }));
+        return json(200, await withInk(s, g.id, d, me, body.ink, playView(d, g, me)));
+      }
+      case "playAct": {
+        const { data: g } = await load(s, body.groupId);
+        const me = auth(g, body.memberId, body.key);
+        const { d, out } = await changePlay(s, g.id, (x) => playAct(x, g, me, body));
+        return json(200, await withInk(s, g.id, d, me, body.ink, { ...playView(d, g, me), result: out }));
+      }
+      case "ink": {
+        // Only the person drawing writes here, one request at a time.
+        const { data: g } = await load(s, body.groupId);
+        const me = auth(g, body.memberId, body.key);
+        const { d } = await loadPlay(s, g.id);
+        const p = d.game;
+        if (!p || p.phase !== "draw" || p.cur.drawer !== me.id || p.turn !== body.turn) return json(200, { ok: false });
+        const r = await s.getWithMetadata("k/" + g.id, { type: "json" });
+        const ink = r?.data?.key === inkKey(p) ? r.data : newInk(inkKey(p));
+        await s.setJSON("k/" + g.id, inkAct(ink, body));
+        return json(200, { ok: true });
       }
       default:
         return json(400, { error: "Unknown request." });
