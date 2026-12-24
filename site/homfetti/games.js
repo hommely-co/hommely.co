@@ -3,10 +3,10 @@
 (function () {
   "use strict";
   var INFO = {
-    draw: { name: "Draw It!", who: "flit", blurb: "One person draws, everyone races to guess.", min: 2, steps: ["Pick a word and draw it.", "Everyone else types guesses.", "Fast guesses score more."] },
-    wrote: { name: "Who Wrote That?", who: "nook", blurb: "Secret answers. Guess who said what.", min: 3, steps: ["Answer in secret.", "Read each answer.", "Guess who wrote it."] },
-    likely: { name: "Most Likely To...", who: "spark", blurb: "Vote for the family member who fits.", min: 3, steps: ["Read the silly question.", "Vote for someone.", "Match the crowd to score."] },
-    quiz: { name: "Pip's Quiz Show", who: "pip", blurb: "Quick questions for all ages.", min: 2, steps: ["Read the question.", "Tap one answer.", "Be quick, be right!"] }
+    draw: { name: "Draw It!", who: "flit", blurb: "One person draws, everyone races to guess.", min: 2, steps: ["One person gets a secret word and draws it on their phone.", "Everyone else types what they think it is.", "The first to guess gets the most points. Then the next person draws."] },
+    wrote: { name: "Who Wrote That?", who: "nook", blurb: "Secret answers. Guess who said what.", min: 3, steps: ["Everyone answers the same question in secret.", "The answers appear one by one, with no name.", "Tap who you think wrote it. A right guess is 100 points."] },
+    likely: { name: "Most Likely To...", who: "spark", blurb: "Vote for the family member who fits.", min: 3, steps: ["Read the question, like \"Who is most likely to fall asleep in a movie?\"", "Tap the person who fits best.", "If you pick the same person as most of the family, you get points."] },
+    quiz: { name: "Pip's Quiz Show", who: "pip", blurb: "Quick questions for all ages.", min: 2, steps: ["A question appears on every phone at the same time.", "Tap the answer you think is right. You get one try.", "Right answers get points, and fast ones get extra."] }
   };
   var KINDS = ["draw", "wrote", "likely", "quiz"];
   var INK = ["#2c2433", "#e8443a", "#f28c28", "#f7c531", "#2f9e5b", "#2f7de1", "#7b5cc4", "#ffffff"];
@@ -21,13 +21,20 @@
     }));
   }
 
+  function steps(h, k) { return h("ol", { class: "gsteps" }, INFO[k].steps.map(function (t) { return h("li", { text: t }); })); }
+  function howTo(h) {
+    return h("section", { class: "ghow" }, h("h3", { text: "How to play" }), h("div", { class: "ghow-grid" }, KINDS.map(function (k) {
+      return h("div", { class: "card" }, h("h4", { text: INFO[k].name }), steps(h, k));
+    })));
+  }
+
   // "Game night!" sign with three tiny instructions for the guests.
   var READY = ["Keep your phone in your hand.", "Tap Join when a game opens.", "Watch your screen and have fun!"];
-  function night(h, img, steps, action) {
+  function night(h, img, lines, action) {
     return h("section", { class: "gnight" },
       h("div", { class: "gn-crew", "aria-hidden": "true" }, img("flit"), img("pip"), img("spark")),
       h("h2", null, "Game night! ", h("span", { text: "Get ready" })),
-      h("ol", null, (steps || READY).map(function (t) { return h("li", { text: t }); })),
+      h("ol", null, (lines || READY).map(function (t) { return h("li", { text: t }); })),
       action || null);
   }
 
@@ -108,6 +115,7 @@
         night(h, img),
         h("h3", { text: "Pick a game to open the table" }),
         shelf(h, img, function (k) { act({ action: "open", kind: k, theme: holiday ? "holiday" : "mix" }); }),
+        howTo(h),
         rows
       ];
     }
@@ -141,13 +149,13 @@
         h("section", { class: "stage g-" + q.kind },
           h("div", { class: "sthead" }, h("span", { text: q.host + " opened a game" }), themes),
           h("h2", { class: "ask", text: i.name }),
+          steps(h, q.kind),
           list, foot,
           h("div", { class: "row" },
             q.playing ? null : button("Join the game", function () { return { action: "join" }; }),
             q.boss ? start = button("Start", function () { return { action: "start" }; }) : null,
             q.playing && !q.boss ? button("Leave", function () { return { action: "leave" }; }, "line") : null,
             q.boss ? button("Close this game", function () { return { action: "end" }; }, "line") : null)),
-        night(h, img, i.steps),
         h("div", { class: "card stack" }, h("h3", { text: "Call the family" }), h("p", { class: "muted", text: "Send this link. New people type their name and land right at this table." }), x.share())
       ];
     }
@@ -230,14 +238,14 @@
           grid.querySelectorAll("button").forEach(function (b, i) { b.disabled = true; if (i !== v) b.classList.add("dim"); });
           answer(q)(v);
         });
-        body.replaceChildren(h("h2", { class: "ask", text: q.q }), grid);
+        body.replaceChildren(h("h2", { class: "ask", text: q.q }), h("p", { class: "hint", text: "Tap the right answer. Faster is worth more!" }), grid);
       }
       if (wait > 0) { body.append(h("h2", { class: "ask", text: "Get ready..." }), h("p", { class: "hint", text: "Question " + q.round + " is coming up." })); setTimeout(show, wait); } else show();
     }
 
     function likely(q, body, over) {
       body.append(h("p", { class: "hint", text: "Who is most likely to..." }), h("h2", { class: "ask", text: q.q + (over ? "" : "?") }));
-      if (!over) { body.append(pickGrid(q, q.people, true, answer(q)), h("p", { class: "hint", text: "You can change your vote until everyone is in. Yes, you can vote for yourself." })); return; }
+      if (!over) { body.append(pickGrid(q, q.people, true, answer(q)), h("p", { class: "hint", text: "Tap one person. You can change your vote until everyone is in, and you can vote for yourself." })); return; }
       var most = q.votes.length ? q.votes[0].n : 1;
       body.append(q.votes.length ? h("div", { class: "votes" }, q.votes.map(function (v) {
         return h("div", { class: "vote" + (v.top ? " lead" : "") }, h("span", { text: v.name }), h("i", { style: "width:" + v.n / most * 100 + "%" }), h("span", { text: v.n }));
@@ -247,7 +255,7 @@
     function wrote(q, body, over) {
       if (q.phase === "write") {
         var ta, key = q.id + q.turn, status = h("p", { class: "hint", role: "status" }), saved = !!q.mine;
-        body.append(h("h2", { class: "ask", text: q.q }));
+        body.append(h("h2", { class: "ask", text: q.q }), h("p", { class: "hint", text: "Write your answer. Your family will try to guess it's yours." }));
         if (!q.playing) return;
         if (draft.key !== key) draft = { key: key, text: q.mine };
         var send = function () { return act({ action: "write", turn: q.turn, text: ta.value }).then(function (r) { if (r) { saved = true; status.textContent = "Locked in. You can still change it until everyone is done."; } }); };
@@ -263,7 +271,7 @@
       if (over) {
         body.append(h("h2", { class: "ask", text: "It was " + q.author + "!" }), h("p", { class: "hint", role: "status", text: q.fooled ? q.author + " fooled " + q.fooled + (q.fooled === 1 ? " person." : " people.") : "Nobody was fooled." }));
       } else if (q.isMine) body.append(h("p", { class: "hint", text: "This one's yours. Shh, keep a straight face!" }));
-      else body.append(h("p", { class: "hint", text: "Who wrote it?" }), pickGrid(q, q.people, true, answer(q)));
+      else body.append(h("p", { class: "hint", text: "Who wrote it? Tap a name." }), pickGrid(q, q.people, true, answer(q)));
     }
 
     function draw(q, body, over) {
@@ -286,7 +294,7 @@
       }
       body.append(feed);
       return function (q) {
-        who.textContent = over ? "The word was" : q.isMine ? "Draw this. No letters allowed!" : q.got ? "You got it! Shh, don't tell." : q.drawer + " is drawing";
+        who.textContent = over ? "The word was" : q.isMine ? "Draw this with your finger. No letters!" : q.got ? "You got it! Shh, don't tell." : q.drawer + " is drawing. What is it? Type your guess below.";
         word.textContent = q.word || q.hint.split("").join(" "); word.classList.toggle("known", !!q.word);
         if (!q.word) word.setAttribute("aria-label", "The word has " + q.hint.replace(/ /g, "").length + " letters");
         if (bar && q.got) { bar.remove(); bar = null; }
@@ -383,5 +391,6 @@
   }
   Games.shelf = shelf;
   Games.night = night;
+  Games.howTo = howTo;
   window.HomfettiGames = Games;
 })();

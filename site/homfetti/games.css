@@ -75,3 +75,10 @@
 .gnight ol{list-style:none;counter-reset:n;margin:0;padding:0;display:grid;gap:10px;font-size:1.08rem;font-weight:600}
 .gnight li{counter-increment:n;display:flex;gap:10px;align-items:center}
 .gnight li::before{content:counter(n);flex:none;width:30px;height:30px;border-radius:50%;background:#ffd36e;color:#3a2604;display:grid;place-items:center;font:700 1rem var(--display)}
+.gsteps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:10px}
+.gsteps li{counter-increment:s;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;line-height:1.4}
+.gsteps li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:#ffd36e;color:#3a2604;display:grid;place-items:center;font:700 .95rem var(--display)}
+.ghow{margin-top:18px;display:grid;gap:12px}
+.ghow-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ghow h4{font-size:1.2rem;margin-bottom:12px}
+@media (max-width:640px){.ghow-grid{grid-template-columns:minmax(0,1fr)}}
