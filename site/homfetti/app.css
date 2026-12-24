@@ -192,7 +192,8 @@ details.add summary::-webkit-details-marker{display:none}
   .trio{grid-template-columns:1fr}
   .grid2{grid-template-columns:1fr}
   .ghead{grid-template-columns:1fr}
-  .topnav a:not(.btn){display:none}
+  .topnav a:not(.btn){padding:10px 6px;white-space:nowrap}
+  .topnav #install{display:none}
   .item{grid-template-columns:1fr}
   .item .acts{justify-content:flex-start}
 }
@@ -228,3 +229,4 @@ details.add summary::-webkit-details-marker{display:none}
 .upd .ic{font-size:1.4rem;line-height:1.2}
 .upd .row{margin-top:6px}
 .sendbox{border:2px solid var(--flit);margin-top:4px}
+@media (max-width:365px){.logo span{display:none}}
