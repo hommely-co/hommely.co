@@ -288,13 +288,14 @@
   var current = { gid: null, tab: "home", view: null };
   var poll = null;
   function route() {
-    clearInterval(poll); poll = null;
+    clearInterval(poll); poll = null; window.HomfettiLetters.close();
     var p = (location.hash || "#/").slice(1).split("/").filter(Boolean);
     window.scrollTo(0, 0);
     if (!p.length) return home();
     if (p[0] === "new") return newGroup(p[1]);
     if (p[0] === "mine") return mine();
     if (p[0] === "privacy") return privacy();
+    if (p[0] === "letters" || p[0] === "letter" || p[0] === "l") return window.HomfettiLetters.route(p, LX());
     if (p[0] === "g" && p[1]) {
       var gid = p[1].toLowerCase();
       if (p[2] === "k" && p[3]) {
@@ -308,6 +309,7 @@
     }
     home();
   }
+  function LX() { return { h: h, img: img, say: say, toast: toast, copy: copy, sendButtons: sendButtons, render: render, go: go, title: title, base: base }; } // for letters.js
   window.addEventListener("hashchange", route);
   window.addEventListener("unhandledrejection", function (e) { if (e.reason && e.reason.handled) e.preventDefault(); });
   function go(hash) { if (location.hash === hash) route(); else location.hash = hash; }
@@ -340,6 +342,11 @@
         h("h2", { text: "What are we celebrating?" }),
         h("p", { class: "muted", text: "Christmas and beyond: Homfetti works for every gift-giving moment of the year." }),
         h("div", { class: "tiles" }, tiles)
+      ),
+      h("section", { class: "wrap section", id: "letters" },
+        h("h2", { text: "Send a letter that talks" }),
+        h("p", { class: "muted", text: "Flit calls them by name, they press the envelope, and Pip reads your letter aloud. Perfect for little ones who can't read yet and for people who can't see." }),
+        window.HomfettiLetters.shelf(LX())
       ),
       h("section", { class: "wrap section", id: "games" },
         h("h2", { text: "Family game night" }),
@@ -383,6 +390,7 @@
            ["Surprises stay surprises", "When someone marks a gift as bought, it disappears for the person who asked for it."],
            ["Kids' lists", "Parents manage their kids' lists, or give them their own link."],
            ["Not just things", "Ask for favours, chores, experiences or time together."],
+           ["Talking letters", "Video, voice, photo or story letters that open with a press and read themselves aloud."],
            ["Family games", "Draw and guess, secret answers, funny votes and a quiz, live on everyone's phone."],
            ["Registries", "Baby showers, weddings and new homes, with items guests can share."],
            ["Anonymous questions", "Ask your secret match about sizes or colours without giving yourself away."],
@@ -420,7 +428,7 @@
     var honoreeRow = h("label", { class: "check" }, f.honoree = h("input", { type: "checkbox" }), h("span", { text: "This celebration is for me (it's my registry or party)" }));
     var tpl = null, lastSel;
     var giftsRow = h("label", { class: "check" }, f.gifts = h("input", { type: "checkbox", checked: true, onchange: function () { paint(); } }), h("span", { text: "This event includes gifts (wish lists and a budget). Leave it off if it's just information." }));
-    var tplRow = h("div", { class: "stack" });
+    var tplRow = h("div", { class: "stack" }), lettersRow = h("div", { class: "stack" });
     function paintTpl() {
       tplRow.hidden = !(T[sel] && T[sel].tpl);
       if (tplRow.hidden) { tpl = null; return; }
@@ -438,13 +446,16 @@
         tpl && (tpl.updates.length || tpl.bring.length) ? h("p", { class: "small muted", text: "After you create the group, " + [tpl.updates.length ? "the first update (" + tpl.updates.map(function (u) { return UPD[u[0]].toLowerCase(); }).join(", ") + ")" : "", tpl.bring.length ? "a list of what to bring (" + tpl.bring.map(function (b) { return b[0]; }).join(", ") + ")" : ""].filter(Boolean).join(" and ") + " will be ready. You can change or delete anything." }) : null]);
     }
     function paint() {
-      chips.replaceChildren.apply(chips, ORDER.map(function (k) {
+      chips.replaceChildren.apply(chips, [h("a", { class: "chip lchip", href: "#/letters" }, "Send a talking letter")].concat(ORDER.map(function (k) {
         return h("button", { type: "button", class: "chip", "aria-pressed": String(k === sel), onclick: function () {
           var wasDefault = !f.name.value || Object.keys(T).some(function (x) { return T[x].name === f.name.value; });
           if (k !== sel) tpl = null;
           sel = k; if (wasDefault) f.name.value = T[k].name; paint();
         } }, T[k].label);
-      }));
+      })));
+      // Letters: the talking templates right here, before the wish-list group
+      lettersRow.replaceChildren(); lettersRow.hidden = ["santa-letter", "nino-dios"].indexOf(sel) < 0;
+      if (!lettersRow.hidden) add(lettersRow, [h("b", { text: "Pick a letter template" }), h("p", { class: "small muted", text: "It says their name, opens with a press and reads itself aloud. It can be from Santa or Niño Dios to a child, or from a child to them." }), window.HomfettiLetters.shelf(LX()), h("b", { text: "Or start a group with the children's wish lists" })]);
       var tt = T[sel] || {};
       pipSay.replaceChildren(say(tt.draw ? "pip" : (tt.honoree ? "flit" : "pip"), tt.say || "Pick your celebration above, or \"Create your own\" to start from a template."));
       honoreeRow.hidden = !tt.honoree;
@@ -478,6 +489,7 @@
         .catch(function (x) { err.textContent = x.message; btn.disabled = false; btn.textContent = "Create my group"; });
     } },
       h("div", { class: "stack", style: "gap:8px" }, h("b", { text: "Pick your celebration" }), chips),
+      lettersRow,
       pipSay,
       tplRow,
       h("label", null, h("span", null, "Name on the invitation ", h("small", { text: "(write anything you like)" })), f.name = h("input", { required: true, maxlength: 70, value: sel ? T[sel].name : "", autocomplete: "off", placeholder: "e.g. The Garcia Game Night" })),
@@ -515,7 +527,7 @@
       })) : say("pip", "No groups on this device yet. Start one, or open the invitation link a friend sent you."),
       signinCard(),
       h("p", { class: "small muted", text: "Groups are remembered on this device. On a new phone or computer, open your personal link (it's on your group's Home tab) and Pip will remember you there too." }),
-      h("div", { class: "row" }, h("a", { class: "btn spark", href: "#/new" }, "Start a group"))
+      h("div", { class: "row" }, h("a", { class: "btn spark", href: "#/new" }, "Start a group"), h("a", { class: "btn ghost", href: "#/letters" }, "My letters"))
     ));
   }
 
@@ -528,6 +540,7 @@
         h("p", { text: "Homfetti stores each group's name, date, budget and note, the first names people choose, their wish-list items, who marked what as bought, the secret draw, anonymous questions, and the latest game and family scores. That's it: no phone number or password, and no email address unless you choose to sign in." }),
         h("p", { text: "Each person gets a private link. Anyone who has your personal link can act as you in that group, so share only the group invitation link, never your personal one." }),
         h("p", { text: "Signing in is optional. If you do, we use your email only to send your sign-in code, through an email service called Resend. Homfetti keeps a scrambled version of your address and the list of your groups with your private links, so they show up wherever you sign in." }),
+        h("p", { text: "Letters, with their photos, videos and recordings, are kept for 90 days so they can be opened, and then deleted. Anyone with the link can open them. Whoever sent a letter can delete it at any time, and can see when it was opened and the reaction that was chosen." }),
         h("p", { text: "Your personal links are remembered in this browser so you don't have to sign in. Clearing your browser data forgets them, so keep a copy of your personal link." }),
         h("p", { text: "When you tap a store or idea link, you leave Homfetti; some links are affiliate links that may earn Hommely a small commission at no cost to you." }),
         h("p", null, "Want your group deleted? The organizer can remove people anytime, or ", h("a", { href: "https://hommely.co/contact", text: "contact us" }), " and we'll delete the whole group.")
@@ -770,6 +783,8 @@
     // Game night sign, at the top for celebrations where people play
     if (["baby-shower", "wedding", "new-home", "nino-dios", "santa-letter"].indexOf(g.type) < 0) out.splice(topAt, 0,
       window.HomfettiGames.night(h, img, null, h("a", { class: "btn pip", href: "#/g/" + g.id + "/games" }, "Go to the games")));
+    // Letters to Santa and Niño Dios: the crew can answer with a talking letter
+    if (["nino-dios", "santa-letter"].indexOf(g.type) >= 0) out.splice(topAt, 0, h("div", { class: "card stack" }, say("flit", "Want to surprise the little ones? Send a letter that says their name and reads itself aloud."), h("div", { class: "row" }, h("a", { class: "btn flit", href: "#/letters" }, "Send a talking letter"))));
     // Personal link
     if (cred) {
       var pl = personalUrl(g.id, cred.memberId, cred.key);
@@ -1313,7 +1328,7 @@
     var hadOld = !!navigator.serviceWorker.controller, fresh = false, reg = null, looked = Date.now();
     var useFresh = function () {
       var a = document.activeElement;
-      if (!fresh || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) || document.querySelector(".stage") || /^#\/new/.test(location.hash)) return;
+      if (!fresh || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) || document.querySelector(".stage") || /^#\/(new|l\/|letter)/.test(location.hash)) return;
       fresh = false; location.reload();
     };
     navigator.serviceWorker.addEventListener("controllerchange", function () { if (hadOld) { fresh = true; useFresh(); } hadOld = true; });
