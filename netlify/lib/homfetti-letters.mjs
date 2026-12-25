@@ -5,6 +5,7 @@ import { HttpError, id, hash } from "./homfetti-core.mjs";
 export const TEMPLATES = ["card", "classic", "voice", "video", "reel", "album", "chronicle"];
 export const COLORS = ["rose", "night", "sunny", "lilac"];
 export const SCENES = ["winter", "garden"];
+export const READERS = ["pip", "own", "flit", "spark", "woman", "man", "me"];
 export const LANGS = ["en", "es", "fr"];
 export const REACTIONS = ["love", "laugh", "tears", "hug"];
 export const LIMIT = { photos: 12, videoParts: 16, photoBytes: 1.6e6, partBytes: 2.6e6, pages: 12, text: 3000, days: 90, draftDays: 1, perIpDay: 15, allDay: 250 };
@@ -25,6 +26,8 @@ export function canOwn(l, owner) { if (!l || l.oh !== hash(owner)) throw gone();
 // Media names: p0..p11 photos, v0..v15 pieces of one video or voice letter, and the sender's own voice:
 // h0 the hello, r0 reading the letter, s0..s11 reading each page.
 export const PART = /^([pvhrs])(\d{1,2})$/;
+// a0..a98: lines read by the owner's cloned voice. Only the server makes these (see homfetti-voice.mjs).
+export const READABLE = /^[pvhrsa]\d{1,2}$/;
 export function checkPart(name, bytes) {
   const m = PART.exec(name || ""), n = m && Number(m[2]), b = new Uint8Array(bytes);
   if (!m || n >= { p: LIMIT.photos, v: LIMIT.videoParts, h: 1, r: 1, s: LIMIT.pages }[m[1]]) throw bad("That file can't be added.");
@@ -63,11 +66,11 @@ export function seal(l, body, have, now = Date.now()) {
   if (t === "chronicle" && !pages.length) throw bad("Write at least one chapter.");
   Object.assign(l, {
     state: "sealed", template: t, lang: LANGS.includes(body.lang) ? body.lang : "en", color: COLORS.includes(body.color) ? body.color : "rose",
-    to, from, message, rec, scene: t === "card" ? (SCENES.includes(body.scene) ? body.scene : "winter") : "", greeting: t === "card" ? line(body.greeting, 60) : "", pages: ["reel", "album", "chronicle"].includes(t) ? pages : [], video, at: now, exp: now + LIMIT.days * 864e5,
+    to, from, message, rec, reader: READERS.includes(body.reader) ? body.reader : "pip", said: (Array.isArray(body.said) ? body.said : []).slice(0, 99).map((q, n) => (has.has("a" + n) ? long(q, 800) : "")), scene: t === "card" ? (SCENES.includes(body.scene) ? body.scene : "winter") : "", greeting: t === "card" ? line(body.greeting, 60) : "", pages: ["reel", "album", "chronicle"].includes(t) ? pages : [], video, at: now, exp: now + LIMIT.days * 864e5,
   });
   return l;
 }
 export function letterView(l) {
-  const { id, template, lang, color, to, from, message, rec, scene, greeting, pages, video, at, exp } = l;
-  return { id, template, lang, color, to, from, message, rec: rec || {}, scene, greeting, pages, video, at, exp };
+  const { id, template, lang, color, to, from, message, rec, reader, said, scene, greeting, pages, video, at, exp } = l;
+  return { id, template, lang, color, to, from, message, rec: rec || {}, reader: reader || "pip", said: said || [], scene, greeting, pages, video, at, exp };
 }

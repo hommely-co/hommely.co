@@ -53,16 +53,22 @@
   var synth = window.speechSynthesis, voices = [], audio = null;
   function loadVoices() { try { voices = synth.getVoices() || []; } catch (e) {} }
   if (synth) { loadVoices(); if (synth.addEventListener) synth.addEventListener("voiceschanged", loadVoices); }
-  var SOUND = { flit: { pitch: 1.08, rate: .93 }, pip: { pitch: 1, rate: .88 }, spark: { pitch: 1.05, rate: .93 } };
+  var SOUND = { flit: { pitch: 1.22, rate: .97 }, pip: { pitch: 1.06, rate: .88 }, spark: { pitch: 1.14, rate: 1 }, woman: { pitch: 1, rate: .86 }, man: { pitch: .95, rate: .87 } };
+  var MEN = /\b(daniel|alex|aaron|arthur|gordon|rishi|tom|nathan|evan|oliver|guy|ryan|davis|david|mark|george|james|diego|jorge|juan|carlos|enrique|ra[uú]l|pablo|[aá]lvaro|thomas|nicolas|henri|claude|antoine|paul|jacques|male)\b/i, NOTMEN = /female|woman/i;
   // Joke and old-computer voices that phones and Macs list next to the good ones
-  var ROBOT = /\b(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph|espeak|compact)\b/i;
+  var ROBOT = /\b(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph|espeak)\b/i;
   var SOFT = /\b(samantha|ava|allison|susan|zoe|joelle|jenny|aria|sonia|libby|clara|paulina|m[oó]nica|marisol|ang[eé]lica|francisca|soledad|dalia|elvira|sabina|helena|am[eé]lie|audrey|aur[eé]lie|marie|chantal|sylvie|denise|hortense)\b/i;
   function grade(v, tag) { var n = v.name || ""; return (ROBOT.test(n + " " + v.voiceURI) ? -100 : 0) + (/natural|neural|premium/i.test(n + v.voiceURI) ? 40 : 0) + (/enhanced/i.test(n + v.voiceURI) ? 30 : 0) + (SOFT.test(n) ? 20 : 0) + (/google/i.test(n) ? 12 : 0) + (v.lang.replace("_", "-") === tag ? 8 : 0) + (v.default ? 1 : 0); }
+  function isMan(v) { return MEN.test(v.name) && !NOTMEN.test(v.name); }
   function voiceFor(who, tag) {
     var lang = tag.slice(0, 2), same = voices.filter(function (v) { return v.lang.slice(0, 2).toLowerCase() === lang; });
-    same.sort(function (a, b) { return grade(b, tag) - grade(a, tag); });
+    var man = who === "man" ? 60 : -60;
+    function score(v) { return grade(v, tag) + (isMan(v) ? man : 0); }
+    same.sort(function (a, b) { return score(b) - score(a); });
     return same.length && grade(same[0], tag) > -50 ? same[0] : null; // null: the phone's own choice
   }
+  function session(type) { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) {} } // iPhone: loudspeaker, also with the silent switch on
+  function wakeVoice() { session("playback"); try { if (synth) { synth.cancel(); var u = new SpeechSynthesisUtterance(" "); u.volume = 0; synth.speak(u); } } catch (e) {} }
   function chime(notes) { // little bells, so there's a sound even on phones without voices
     try {
       audio = audio || new (window.AudioContext || window.webkitAudioContext)();
@@ -94,24 +100,34 @@
     return out;
   }
   // Says the lines one after another: [who, text]. done(true) when finished; returns a stop function.
-  function speakLines(lines, tag, on, each, done) {
+  function speakLines(lines, tag, on, each, done, reader) {
     var q = [], dead = false, timer = null, i = 0;
-    lines.forEach(function (l, n) { pieces(l[1]).forEach(function (p, k) { q.push({ who: l[0], text: p, line: n, first: !k }); }); });
+    lines.forEach(function (l, n) { pieces(l[1]).forEach(function (p, k) { q.push({ who: l[0], as: reader === "woman" || reader === "man" ? reader : l[0], text: p, line: n, first: !k }); }); });
     function next() {
       clearTimeout(timer); if (dead) return;
       var p = q[i++]; if (!p) { each(null); return done(); }
       if (p.first) each(p.who, lines[p.line][1], p.line); else each(p.who);
       var words = p.text.split(/\s+/).length, silent = 900 + words * 330, moved = false;
       function on1() { if (!moved) { moved = true; next(); } }
+      var tried = false;
       if (!on || !synth) { timer = setTimeout(on1, silent); return; }
-      var u = new SpeechSynthesisUtterance(p.text), v = voiceFor(p.who, tag), started = false;
-      u.lang = tag; if (v) u.voice = v; u.pitch = SOUND[p.who].pitch; u.rate = SOUND[p.who].rate;
-      u.onstart = function () { started = true; clearTimeout(timer); timer = setTimeout(on1, 6000 + words * 900); };
-      u.onend = function () { timer = setTimeout(on1, 260); };
-      u.onerror = function () { if (!dead) { clearTimeout(timer); timer = setTimeout(on1, started ? 100 : silent); } };
-      speakLines.keep = u; // some phones forget it otherwise
-      timer = setTimeout(function () { if (!started) on1(); }, 1500 + silent);
-      synth.speak(u);
+      (function utter(v) {
+        var u = new SpeechSynthesisUtterance(p.text), started = false, mine = true;
+        u.lang = tag; if (v) u.voice = v; u.pitch = p.as === "man" && !(v && isMan(v)) ? .72 : SOUND[p.as].pitch; // no man's voice on this phone: a deeper one u.rate = SOUND[p.as].rate; u.volume = 1;
+        u.onstart = function () { if (!mine) return; started = true; clearTimeout(timer); timer = setTimeout(on1, 6000 + words * 900); };
+        u.onend = function () { if (mine) { clearTimeout(timer); timer = setTimeout(on1, 260); } };
+        u.onerror = function () { if (dead || !mine) return; clearTimeout(timer); if (!started) return again(); timer = setTimeout(on1, 100); };
+        function again() { // a phone that stays quiet gets a second chance with its own favourite voice
+          mine = false; if (dead || moved) return;
+          if (tried) { timer = setTimeout(on1, silent); return; }
+          tried = true; try { synth.cancel(); synth.resume(); } catch (e) {}
+          timer = setTimeout(function () { utter(null); }, 120);
+        }
+        speakLines.keep = u; // some phones forget it otherwise
+        timer = setTimeout(function () { if (!started) again(); }, 1600);
+        try { synth.resume(); } catch (e) {}
+        synth.speak(u);
+      })(voiceFor(p.as, tag));
     }
     try { if (synth) synth.cancel(); } catch (e) {}
     timer = setTimeout(next, 70);
@@ -121,7 +137,7 @@
   // ---------- Opening a letter ----------
   // l: the letter. media(name): promise of a blob URL. opts: { preview, onopen, onreact, onclose }
   function show(l, media, opts) {
-    close();
+    if (!opts.list) close();
     var w = W[l.lang] || W.en, on = true, stop = null, at = -1, scenes = [], paused = false, clip = null, ended = false, before = document.activeElement;
     var root = h("div", { class: "lt lt-" + l.color, role: "dialog", "aria-modal": "true", lang: w.tag, "aria-label": fill(w.share.split("!")[0], l) });
     function t(k, more) { return fill(w[k], Object.assign({}, l, more)); }
@@ -129,25 +145,30 @@
     var crew = { flit: bird("flit"), pip: bird("pip"), spark: bird("spark") };
     var words = h("p", { class: "words", "aria-hidden": "true" });
     var own = h("audio", { preload: "auto" }); // the sender's own voice; woken by the first tap so the phone lets it play later
+    function hasOwn() { return !!(opts.lines || (l.said && l.said.length) || (l.rec && (l.rec.hello || l.rec.read)) || l.pages.some(function (p) { return p.say !== null && p.say !== undefined; })); }
+    function flat(x) { return String(x || "").replace(/\s+/g, " ").trim(); }
+    var cloned = opts.lines || {}; (l.said || []).forEach(function (x, n) { if (x) cloned[x] = "a" + n; });
     function who1(who, text) { ["flit", "pip", "spark"].forEach(function (k) { crew[k].classList.toggle("on", k === who); }); if (text) words.textContent = text; }
     // Lines are [who, text] for the crew, or [who, text, "h0"] when the sender recorded that part.
     function talk(lines, done) {
       if (stop) stop();
+      if (l.reader === "flit" || l.reader === "spark") lines = lines.map(function (x) { return x[0] === "pip" ? [l.reader].concat(x.slice(1)) : x; });
+      lines = lines.map(function (x) { return x[2] || !cloned[flat(x[1])] ? x : [x[0], x[1], cloned[flat(x[1])]]; });
       var dead = false, halt = null, n = 0;
       stop = function () { dead = true; if (halt) halt(); };
       (function step() {
         if (dead) return; if (n >= lines.length) { stop = null; who1(null); return done && done(); }
         if (lines[n][2] && on) return mine(lines[n++], step);
         var some = []; do some.push(lines[n++]); while (n < lines.length && !(lines[n][2] && on));
-        halt = speakLines(some, w.tag, on, who1, step);
+        halt = speakLines(some, w.tag, on, who1, step, l.reader);
       })();
-      function mine(l, next) {
+      function mine(x, next) {
         var moved = false, wd = setTimeout(function () { if (!moved && own.paused) crewSays(); }, 6000);
         function end() { clearTimeout(wd); own.onended = own.onerror = null; own.pause(); root.classList.remove("hearing"); }
-        function crewSays() { if (moved || dead) return; moved = true; end(); if (!l[1]) return next(); halt = speakLines([l], w.tag, on, who1, next); }
+        function crewSays() { if (moved || dead) return; moved = true; end(); if (!x[1]) return next(); halt = speakLines([x], w.tag, on, who1, next, l.reader); }
         halt = function () { moved = true; end(); };
-        who1(l[0], l[1]); root.classList.add("hearing");
-        media(l[2]).then(function (u) {
+        who1(x[0], x[1]); root.classList.add("hearing");
+        media(x[2]).then(function (u) {
           if (moved || dead) return;
           own.onended = function () { if (moved) return; moved = true; end(); setTimeout(function () { if (!dead) next(); }, 350); };
           own.onerror = crewSays; own.src = u; var p = own.play(); if (p) p.catch(crewSays);
@@ -163,7 +184,7 @@
     root.append(top, body);
 
     // 1. The first tap wakes the crew (phones only allow sound after a tap).
-    var door = h("button", { type: "button", class: "lt-door", onclick: function () { try { own.src = SILENCE; var p = own.play(); if (p) p.catch(function () {}); } catch (e) {} chime([523, 659, 784, 1047]); setTimeout(envelope, 0); } },
+    var door = h("button", { type: "button", class: "lt-door", onclick: function () { wakeVoice(); if (hasOwn()) try { own.src = SILENCE; var p = own.play(); if (p) p.catch(function () {}); } catch (e) {} chime([523, 659, 784, 1047]); envelope(); } },
       h("span", { class: "lt-crew" }, X.img("pip"), X.img("flit"), X.img("spark")), h("b", { text: w.mail }), h("span", { text: w.wake }));
     body.append(door);
 
@@ -311,6 +332,12 @@
     }
     if (clip) clip.addEventListener("play", function () { root.classList.add("playing"); }), clip.addEventListener("pause", function () { root.classList.remove("playing"); });
 
+    if (opts.list) { // not shown: only collects what will be said, for the cloned voice
+      build(); var all = [t("hi"), t("from"), w.ready, w.press];
+      scenes.forEach(function (q) { q.lines.forEach(function (x) { if (!x[2] && x[1]) all.push(x[1]); }); });
+      ["love_", "laugh", "tears", "hug"].forEach(function (k) { all.push(w[k] + ". " + t("thanks")); });
+      return all.map(function (x) { return x.replace(/\s+/g, " ").trim(); }).filter(function (x, n, z) { return z.indexOf(x) === n; });
+    }
     function keys(e) {
       if (e.key === "Escape") { close(); if (opts.onclose) opts.onclose(); }
       if (at < 0) return;
@@ -337,9 +364,10 @@
       function media(name) {
         if (!got[name]) got[name] = (name === "video"
           ? Promise.all(Array.from({ length: l.video.parts }, function (_, i) { return part("v" + i); })).then(function (b) { return new Blob(b, { type: l.video.type === "video/quicktime" ? "video/mp4" : l.video.type }); })
-          : part(name).then(function (b) { return new Blob([b], { type: name[0] === "p" ? "image/jpeg" : l.rec.type }); })).then(function (b) { return URL.createObjectURL(b); });
+          : part(name).then(function (b) { return name[0] === "p" ? new Blob([b], { type: "image/jpeg" }) : name[0] === "a" ? new Blob([b], { type: "audio/mpeg" }) : new Blob([b], { type: l.rec.type }); })).then(function (b) { return URL.createObjectURL(b); });
         return got[name];
       }
+      (l.said || []).forEach(function (x, n) { if (x) media("a" + n).catch(function () {}); });
       if (l.rec.hello) media("h0").catch(function () {});
       if (l.rec.read) media("r0").catch(function () {});
       l.pages.forEach(function (q) { if (q.photo !== null) media("p" + q.photo).catch(function () {}); if (q.say !== null && q.say !== undefined) media("s" + q.say).catch(function () {}); });
@@ -410,13 +438,13 @@
   function write(kind) {
     if (!INFO[kind]) return X.go("#/letters");
     var i = INFO[kind], old = {}; try { old = JSON.parse(localStorage.getItem(DRAFT)) || {}; } catch (e) {}
-    var d = { to: X.replyTo || old.to || "", from: old.from || "", lang: old.lang || (W[(navigator.language || "en").slice(0, 2)] ? navigator.language.slice(0, 2) : "en"), color: old.color || (kind === "chronicle" ? "night" : "rose"), message: old.kind === kind ? old.message || "" : "", pages: [], clip: null, hello: null, read: null, scene: old.scene || "winter", greeting: old.kind === "card" && old.greeting || "" };
+    var d = { to: X.replyTo || old.to || "", from: old.from || "", lang: old.lang || (W[(navigator.language || "en").slice(0, 2)] ? navigator.language.slice(0, 2) : "en"), color: old.color || (kind === "chronicle" ? "night" : "rose"), message: old.kind === kind ? old.message || "" : "", pages: [], clip: null, hello: null, read: null, reader: kind !== "voice" || old.reader !== "own" ? old.reader || "pip" : "pip", scene: old.scene || "winter", greeting: old.kind === "card" && old.greeting || "" };
     X.replyTo = null;
     if (kind === "chronicle") d.pages = (old.kind === kind && old.pages && old.pages.length ? old.pages : [{}, {}, {}]).map(function (p) { return { title: p.title || "", when: p.when || "", text: p.text || "", blob: null }; });
     d.rec = {};
     var err = h("p", { class: "err", role: "alert" }), f = {}, mic = null;
     X.title(i.name);
-    function remember() { try { localStorage.setItem(DRAFT, JSON.stringify({ kind: kind, to: d.to, from: d.from, lang: d.lang, color: d.color, message: d.message, scene: d.scene, greeting: d.greeting, pages: d.pages.map(function (p) { return { title: p.title, when: p.when, text: p.text }; }) })); } catch (e) {} }
+    function remember() { try { localStorage.setItem(DRAFT, JSON.stringify({ kind: kind, to: d.to, from: d.from, lang: d.lang, color: d.color, message: d.message, scene: d.scene, reader: d.reader, greeting: d.greeting, pages: d.pages.map(function (p) { return { title: p.title, when: p.when, text: p.text }; }) })); } catch (e) {} }
     function bind(key, attrs, tag) { return h(tag || "input", Object.assign({ oninput: function (e) { d[key] = e.target.value; remember(); } }, attrs)); }
     function chips(name, opts, key) {
       var box = h("div", { class: "typepick", role: "group", "aria-label": name });
@@ -426,6 +454,34 @@
     function pick(accept, text, cb, more) { // a label works as the button, on every phone
       return h("label", { class: "btn ghost lt-file" }, text, h("input", Object.assign({ type: "file", accept: accept, onchange: function (e) { var fs = [].slice.call(e.target.files); e.target.value = ""; if (fs.length) cb(fs); } }, more)));
     }
+    // Who reads it: the crew, or the owner's cloned voice once this phone knows the secret words
+    var readers = h("div", { class: "lt-own stack" }), vinfo = null;
+    function vcode() { try { return localStorage.getItem("homfetti:voice") || ""; } catch (e) { return ""; } }
+    var SAMPLE = { en: "Hello, my love. I have a letter for you.", es: "Hola, mi amor. Tengo una carta para ti.", fr: "Bonjour, mon coeur. J'ai une lettre pour toi." };
+    var ABOUT = { own: "Record just a hello, or read the whole letter yourself. Pip reads anything you don't record.", pip: "Warm and calm, like a bedtime story.", flit: "Light and cheerful.", spark: "Lively and full of joy.", woman: "A calm woman's voice.", man: "A calm man's voice.", me: "The whole letter, from the first hello to the last word, in this voice." };
+    function drawReaders() {
+      var list = [["own", "My own voice"], ["pip", "Pip"], ["flit", "Flit"], ["spark", "Spark"], ["woman", "Soft woman"], ["man", "Calm man"]].filter(function (q) { return kind !== "voice" || q[0] !== "own"; });
+      if (vinfo && vinfo.ready) list.splice(1, 0, ["me", vinfo.name]);
+      readers.replaceChildren(h("h3", { text: kind === "voice" ? "Who delivers it?" : "Whose voice reads it?" }),
+        h("div", { class: "typepick", role: "group", "aria-label": "Whose voice reads it" }, list.map(function (q) {
+          return h("button", { type: "button", class: "chip", "aria-pressed": String(d.reader === q[0]), onclick: function () { if (mic) return; hear(); d.reader = q[0]; remember(); drawReaders(); draw(); } }, q[1]);
+        })), h("p", { class: "small muted", text: ABOUT[d.reader] }));
+      readBox.hidden = d.reader !== "own";
+      if (d.reader === "own") return readers.append(h("b", { text: "Say hello" }), h("p", { class: "small muted", text: "They hear you the moment the envelope arrives. A few words are enough, with your own accent. For example: \"Ana, my love, this letter is from me. Press the envelope!\"" }), recorder({ get: function () { return d.hello; }, set: function (c) { d.hello = c; }, max: 30, first: "Record my hello" }));
+      if (d.reader !== "me") return readers.append(h("div", { class: "row" }, h("button", { type: "button", class: "btn sm teal", onclick: function () { wakeVoice(); hear(d.reader); } }, "Hear it")), h("p", { class: "small muted", text: "This is the phone's own reading voice, so it sounds a little different on each phone." }));
+      if (vcode()) return;
+      var i, bad = h("p", { class: "err", role: "alert" }), go = h("button", { type: "button", class: "btn sm teal", onclick: function () {
+        bad.textContent = ""; go.disabled = true;
+        api({ op: "voiceUnlock", code: i.value }).then(function () { try { localStorage.setItem("homfetti:voice", i.value); } catch (e) {} drawReaders(); }, function (e) { go.disabled = false; bad.textContent = e.message; });
+      } }, "Use this voice");
+      readers.append(h("label", null, "Secret words", i = h("input", { id: "l-voicecode", type: "password", autocomplete: "off", placeholder: "Only for the owner of this voice" })), h("div", { class: "row" }, go), bad);
+    }
+    var quiet = null;
+    function hear(who) { if (quiet) { quiet(); quiet = null; } if (who) quiet = speakLines([[who === "woman" || who === "man" ? "pip" : who, SAMPLE[d.lang]]], W[d.lang].tag, true, function () {}, function () { quiet = null; }, who); }
+    var readBox = h("div", { class: "stack", style: "gap:6px" });
+    api({ op: "voiceInfo" }).then(function (v) { vinfo = v; if (v.ready && vcode()) d.reader = "me"; else if (!v.ready && d.reader === "me") d.reader = "pip"; if (!mic) { drawReaders(); draw(); } }, function () {});
+    function linesFor(letter) { return d.reader === "me" ? show(letter, function () { return new Promise(function () {}); }, { list: true }) : []; }
+    function voiced() { if (d.reader === "me" && !vcode()) throw new Error("Type the secret words to use this voice, or choose another voice."); }
     var content = h("div", { class: "stack" });
     function photosOf(fs, put) {
       err.textContent = "";
@@ -448,7 +504,7 @@
           oops.textContent = "";
           if (mic) { if (mic.box === box) mic.stop(); else fail("Stop the other recording first."); return; }
           if (!navigator.mediaDevices || !window.MediaRecorder) return fail("This browser can't record. Open hommely.co/homfetti in Safari or Chrome.");
-          b.disabled = true;
+          b.disabled = true; session("play-and-record");
           navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(function (s) {
             b.disabled = false;
             var type = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm"].filter(function (z) { return MediaRecorder.isTypeSupported(z); })[0], bits = [], t0 = Date.now();
@@ -456,7 +512,7 @@
             function tell() { var n = Math.floor((Date.now() - t0) / 1000); clock.textContent = "Recording " + Math.floor(n / 60) + ":" + ("0" + n % 60).slice(-2) + " of " + Math.floor(o.max / 60) + ":" + ("0" + o.max % 60).slice(-2); if (n >= o.max || !box.isConnected) m.state !== "inactive" && m.stop(); }
             var tick = setInterval(tell, 500);
             m.ondataavailable = function (e) { if (e.data.size) bits.push(e.data); };
-            m.onstop = function () { clearInterval(tick); mic = null; s.getTracks().forEach(function (z) { z.stop(); }); clock.textContent = ""; var ty = clean(m.mimeType || type, true), bl = new Blob(bits, { type: ty }); if (bl.size && box.isConnected) o.set({ blob: bl, type: ty, url: URL.createObjectURL(bl) }); show1(); };
+            m.onstop = function () { clearInterval(tick); mic = null; s.getTracks().forEach(function (z) { z.stop(); }); clock.textContent = ""; session("playback"); var ty = clean(m.mimeType || type, true), bl = new Blob(bits, { type: ty }); if (bl.size && box.isConnected) o.set({ blob: bl, type: ty, url: URL.createObjectURL(bl) }); show1(); };
             m.box = box; m.start(1000); mic = m; b.textContent = "Stop"; b.classList.add("live"); tell();
           }, function () { b.disabled = false; fail("Homfetti needs your permission to use the microphone. Allow it and try again."); });
         });
@@ -466,7 +522,7 @@
       })();
       return box;
     }
-    function pageVoice(p) { return h("div", { class: "stack", style: "gap:6px" }, h("b", { class: "small", text: "Read it in your own voice (optional)" }), recorder({ get: function () { return p.say; }, set: function (c) { p.say = c; }, max: 60, first: "Record" })); }
+    function pageVoice(p) { return d.reader !== "own" ? null : h("div", { class: "stack", style: "gap:6px" }, h("b", { class: "small", text: "Read it in your own voice (optional)" }), recorder({ get: function () { return p.say; }, set: function (c) { p.say = c; }, max: 60, first: "Record" })); }
     function draw() {
       content.replaceChildren();
       if (kind === "card") {
@@ -507,25 +563,34 @@
 
     // The same check here and on the server; returns what will be sent.
     function gather() {
-      var pages = d.pages.filter(function (p) { return p.blob || p.say || p.title.trim() || p.text.trim(); }), n = 0, k = 0, files = [], any = d.hello || d.read || (d.pages.filter(function (p) { return p.say; })[0] || {}).say;
-      if (d.hello) files.push(["h0", d.hello.blob]); if (d.read) files.push(["r0", d.read.blob]);
+      var pages = d.pages.filter(function (p) { return p.blob || (own && p.say) || p.title.trim() || p.text.trim(); }), n = 0, k = 0, files = [], own = d.reader === "own", hello = own && d.hello, read = own && kind !== "voice" && d.read, any = hello || read || (own && d.pages.filter(function (p) { return p.say; })[0] || {}).say;
+      if (hello) files.push(["h0", hello.blob]); if (read) files.push(["r0", read.blob]);
       if (!d.to.trim()) { f.to.focus(); throw new Error("Who is the letter for? Add their name."); }
       if (!d.from.trim()) { f.from.focus(); throw new Error("Add your name, so they know who wrote it."); }
-      if (kind === "classic" && !d.message.trim() && !d.read) { f.message.focus(); throw new Error("Write your letter, or record yourself reading it."); }
+      if (kind === "classic" && !d.message.trim() && !read) { f.message.focus(); throw new Error("Write your letter, or record yourself reading it."); }
       if ((kind === "album" || kind === "reel") && !pages.length) throw new Error("Add at least one photo.");
       if (kind === "chronicle" && !pages.length) throw new Error("Write at least one chapter.");
       if (mic) throw new Error("Stop the recording first.");
       if ((kind === "video" || kind === "voice") && !d.clip) throw new Error(kind === "voice" ? "Record your voice first." : "Add a video first.");
-      var out = pages.map(function (p) { var q = { title: p.title.trim(), when: p.when.trim(), text: p.text.trim(), photo: null, say: null }; if (p.say) { q.say = k; files.push(["s" + k++, p.say.blob]); } if (p.blob) { q.photo = n; files.push(["p" + n++, p.blob]); } return q; });
+      var out = pages.map(function (p) { var q = { title: p.title.trim(), when: p.when.trim(), text: p.text.trim(), photo: null, say: null }; if (own && p.say) { q.say = k; files.push(["s" + k++, p.say.blob]); } if (p.blob) { q.photo = n; files.push(["p" + n++, p.blob]); } return q; });
       var video = null;
       if (d.clip) { var c = Math.ceil(d.clip.blob.size / PART); for (var i = 0; i < c; i++) files.push(["v" + i, d.clip.blob.slice(i * PART, (i + 1) * PART)]); video = { parts: c, type: d.clip.type }; }
-      return { files: files, letter: { template: kind, to: d.to.trim(), from: d.from.trim(), lang: d.lang, color: d.color, message: d.message.trim(), scene: d.scene, greeting: d.greeting.trim(), rec: { hello: !!d.hello, read: !!d.read, type: any ? any.type : "audio/mp4" }, pages: out, video: video } };
+      return { files: files, letter: { template: kind, to: d.to.trim(), from: d.from.trim(), lang: d.lang, color: d.color, message: d.message.trim(), scene: d.scene, greeting: d.greeting.trim(), reader: d.reader, rec: { hello: !!hello, read: !!read, type: any ? any.type : "audio/mp4" }, pages: out, video: video } };
     }
     function preview() {
       err.textContent = "";
-      try { var g = gather(); } catch (e) { err.textContent = e.message; return; }
-      show(g.letter, function (name) { return Promise.resolve(name === "video" ? d.clip.url : URL.createObjectURL(g.files.filter(function (x) { return x[0] === name; })[0][1])); }, { preview: true });
+      try { voiced(); var g = gather(); } catch (e) { err.textContent = e.message; return; }
+      var texts = linesFor(g.letter), lines = {}, urls = {};
+      function start() { show(g.letter, function (name) { return Promise.resolve(urls[name] || (name === "video" ? d.clip.url : URL.createObjectURL(g.files.filter(function (x) { return x[0] === name; })[0][1]))); }, { preview: true, lines: texts.length ? lines : null }); }
+      if (!texts.length) return start();
+      seeBtn.disabled = sendBtn.disabled = true;
+      each(texts, function (x, n) {
+        prog.textContent = "Reading your letter: " + (n + 1) + " of " + texts.length;
+        return fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op: "speak", code: vcode(), text: x }) }).then(function (r) { return r.ok ? r.blob() : answer(r); }, offline).then(function (b) { urls["a" + n] = URL.createObjectURL(new Blob([b], { type: "audio/mpeg" })); lines[x] = "a" + n; });
+      }).then(function () { prog.textContent = ""; seeBtn.disabled = sendBtn.disabled = false; if (root.isConnected) start(); }, voiceFail);
     }
+    function voiceFail(x) { prog.textContent = ""; seeBtn.disabled = sendBtn.disabled = false; if (x.status === 403) { try { localStorage.removeItem("homfetti:voice"); } catch (e) {} drawReaders(); } err.textContent = x.message; }
+    function each(list, fn) { return list.reduce(function (p, x, n) { return p.then(function () { return fn(x, n); }); }, Promise.resolve()); }
     var sendBtn = h("button", { type: "submit", class: "btn spark" }, "Seal it and get the link"), seeBtn = h("button", { type: "button", class: "btn ghost", onclick: preview }, "Listen first");
     var prog = h("p", { class: "small", role: "status" });
     function put(s, name, blob, tries) {
@@ -534,28 +599,31 @@
     }
     function send(e) {
       e.preventDefault(); err.textContent = "";
-      try { var g = gather(); } catch (x) { err.textContent = x.message; return; }
+      try { voiced(); var g = gather(); } catch (x) { err.textContent = x.message; return; }
+      g.letter.said = linesFor(g.letter);
       sendBtn.disabled = seeBtn.disabled = true; prog.textContent = "Getting the envelope ready...";
       var s, total = g.files.reduce(function (a, x) { return a + x[1].size; }, 0), done = 0;
       api({ op: "start" }).then(function (r) {
         s = r;
         return g.files.reduce(function (p, x) { return p.then(function () { prog.textContent = "Packing your letter: " + Math.round(done / total * 100) + "%"; return put(s, x[0], x[1], 2); }).then(function () { done += x[1].size; }); }, Promise.resolve());
+      }).then(function () {
+        return each(g.letter.said, function (x, n) { prog.textContent = "Reading your letter aloud: " + (n + 1) + " of " + g.letter.said.length; return api({ op: "speak", code: vcode(), text: x, id: s.id, owner: s.owner, n: n }); });
       }).then(function () { prog.textContent = "Sealing it..."; return api(Object.assign({ op: "seal", id: s.id, owner: s.owner }, g.letter)); })
         .then(function () {
           keep([{ id: s.id, key: s.key, owner: s.owner, to: g.letter.to, template: kind, at: Date.now() }].concat(sentList()));
           try { localStorage.setItem(DRAFT, JSON.stringify({ from: d.from, lang: d.lang })); } catch (e) {}
           if (root.isConnected) sealed(g.letter, s); else X.toast("Your letter for " + g.letter.to + " is ready. Find it in Letters.");
-        }).catch(function (x) { prog.textContent = ""; err.textContent = x.message; sendBtn.disabled = seeBtn.disabled = false; });
+        }).catch(voiceFail);
     }
+    if (kind !== "voice") readBox.append(h("b", { class: "small", text: kind === "classic" ? "Read your letter in your own voice (optional)" : "Say the last words yourself (optional)" }), recorder({ get: function () { return d.read; }, set: function (c) { d.read = c; }, max: 180, first: "Record" }), h("p", { class: "small muted", text: "If you don't, it's read for you." }));
+    drawReaders();
     var langs = {}; Object.keys(W).forEach(function (k) { langs[k] = W[k].label; });
     var root = h("div", { class: "wrap pad narrow stack" }, h("h1", { text: i.name }),
       h("form", { class: "card stack", onsubmit: send, novalidate: true },
         h("div", { class: "grid2" }, h("label", null, "Who is it for?", f.to = bind("to", { id: "l-to", maxlength: 40, autocomplete: "off", placeholder: "Flit will call this name" })), h("label", null, "From", f.from = bind("from", { id: "l-from", maxlength: 40, autocomplete: "given-name", placeholder: "Your name" }))),
-        h("div", { class: "lt-own stack" }, h("h3", { text: "Say hello in your own voice" }), h("p", { class: "small muted", text: "They'll hear you the moment the envelope arrives. A few words are enough, in any language and with your own accent. For example: \"Ana, my love, this letter is from me. Press the envelope!\"" }),
-          recorder({ get: function () { return d.hello; }, set: function (c) { d.hello = c; }, max: 30, first: "Record my hello" })),
-        content,
-        h("label", null, kind === "classic" ? "Your letter" : h("span", null, "Last words ", h("small", { text: "(optional, Pip reads them at the end)" })), f.message = bind("message", { id: "l-message", maxlength: 3000, rows: kind === "classic" ? 9 : 3, placeholder: kind === "classic" ? "Write from the heart..." : "I love you to the moon and back." }, "textarea")),
-        kind === "voice" ? null : h("div", { class: "stack", style: "gap:6px" }, h("b", { class: "small", text: kind === "classic" ? "Read your letter in your own voice (optional)" : "Say the last words yourself (optional)" }), recorder({ get: function () { return d.read; }, set: function (c) { d.read = c; }, max: 180, first: "Record" }), h("p", { class: "small muted", text: "If you don't, Pip reads it." })),
+        readers, content,
+        h("label", null, kind === "classic" ? "Your letter" : h("span", null, "Last words ", h("small", { text: "(optional, read at the end)" })), f.message = bind("message", { id: "l-message", maxlength: 3000, rows: kind === "classic" ? 9 : 3, placeholder: kind === "classic" ? "Write from the heart..." : "I love you to the moon and back." }, "textarea")),
+        readBox,
         chips("The crew speaks", langs, "lang"), chips("Envelope", COLORS, "color"),
         err, prog, h("div", { class: "row" }, seeBtn, sendBtn),
         h("p", { class: "small muted", text: "Anyone with the link can open the letter. It's kept for 90 days, then deleted, and you can delete it sooner." })),

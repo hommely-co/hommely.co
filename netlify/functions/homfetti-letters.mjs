@@ -3,6 +3,7 @@
 // Netlify Blobs store "homfetti-letters": "lt/<id>" the letter, "lm/<id>/<part>" its media, "x/<day>/<id>" when to clean up.
 import { HttpError, hash } from "../lib/homfetti-core.mjs";
 import * as L from "../lib/homfetti-letters.mjs";
+import * as V from "../lib/homfetti-voice.mjs";
 import { letterStore, names, wipe } from "../lib/homfetti-letter-store.mjs";
 
 export const config = { path: "/api/homfetti-letters" };
@@ -23,6 +24,15 @@ async function change(s, key, make, fn) {
 }
 const count = (s, key, max) => change(s, key, () => ({ n: 0 }), (c) => { if (++c.n > max) throw new HttpError(429, "That's a lot of letters for one day. Please try again tomorrow."); });
 
+// The secret words, with few tries, so nobody can guess their way to someone's voice.
+async function unlock(s, code, ip) {
+  if (!V.ready()) throw new HttpError(503, "This voice isn't ready yet.");
+  if (V.codeOk(code)) return;
+  const d = L.day(Date.now());
+  await change(s, `n/${d}/code/${hash("code:" + d + ip).slice(0, 24)}`, () => ({ n: 0 }), (c) => { if (++c.n > 8) throw new HttpError(429, "Too many tries. Please try again tomorrow."); });
+  throw new HttpError(403, "Those aren't the right secret words.");
+}
+
 async function post(s, body, ip) {
   switch (body.op) {
     case "start": {
@@ -33,6 +43,24 @@ async function post(s, body, ip) {
       await s.setJSON("lt/" + letter.id, letter, { onlyIfNew: true });
       await s.setJSON(`x/${L.day(letter.exp + 864e5)}/${letter.id}`, 1);
       return { id: letter.id, key, owner };
+    }
+    case "voiceInfo": return { ready: V.ready(), name: V.ready() ? V.voiceName() : "" };
+    case "voiceUnlock": { await unlock(s, body.code, ip); return { ok: true, name: V.voiceName() }; }
+    case "speak": {
+      // One line at a time. With id and owner it goes into the letter; without them it comes back to listen to first.
+      await unlock(s, body.code, ip);
+      const text = V.cleanText(body.text), voice = await V.voiceId(), now = Date.now(), key = "tv/" + hash(voice + "|" + text);
+      let mp3 = await s.get(key, { type: "arrayBuffer" });
+      if (!mp3) {
+        await change(s, "nv/" + L.day(now).slice(0, 7), () => ({ n: 0 }), (c) => { if (c.n + text.length > V.monthly()) throw new HttpError(429, "The voice has reached this month's limit."); c.n += text.length; });
+        mp3 = await V.read(text, voice);
+        await s.set(key, mp3); await s.setJSON(`y/${L.day(now + 3 * 864e5)}/${key.slice(3)}`, 1);
+      }
+      if (!body.id) return new Response(mp3, { headers: { ...HEAD, "content-type": "application/octet-stream" } });
+      const l = await read(s, body.id); L.canOwn(l, body.owner);
+      if (l.state !== "draft" || !Number.isInteger(body.n) || body.n < 0 || body.n > 98) throw new HttpError(400, "That part can't be added.");
+      await s.set(`lm/${body.id}/a${body.n}`, mp3);
+      return { ok: true };
     }
     case "seal": {
       L.canOwn(await read(s, body.id), body.owner);
@@ -73,7 +101,8 @@ export default async (req, context) => {
       const t = await req.text();
       if (t.length > 60000) throw new HttpError(413, "That's too much text.");
       let body; try { body = JSON.parse(t || "{}"); } catch { throw new HttpError(400, "Bad request."); }
-      return json(200, await post(s, body, context?.ip || "local"));
+      const out = await post(s, body, context?.ip || "local");
+      return out instanceof Response ? out : json(200, out);
     }
     const u = new URL(req.url), lid = u.searchParams.get("id"), part = u.searchParams.get("part"), secret = req.headers.get("x-letter-key") || "";
     const l = await read(s, lid);
@@ -88,7 +117,7 @@ export default async (req, context) => {
     }
     if (req.method === "GET") {
       L.canOpen(l, secret);
-      const buf = L.PART.test(part || "") ? await s.get(`lm/${lid}/${part}`, { type: "arrayBuffer" }) : null;
+      const buf = L.READABLE.test(part || "") ? await s.get(`lm/${lid}/${part}`, { type: "arrayBuffer" }) : null;
       if (!buf) throw new HttpError(404, "That piece of the letter is missing.");
       // Never as an image or video page: only the letter screen puts the pieces together.
       return new Response(buf, { headers: { ...HEAD, "content-type": "application/octet-stream" } });
