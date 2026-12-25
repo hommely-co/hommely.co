@@ -38,3 +38,38 @@ export async function read(text, voice) {
   });
   return r.arrayBuffer();
 }
+
+// ---- Natural voices for the crew (Google Chirp 3 HD). On when GOOGLE_TTS_KEY is set. ----
+// Stays below Google's free million characters a month unless HOMFETTI_GOOGLE_MONTHLY says otherwise.
+export const natural = () => !!env("GOOGLE_TTS_KEY");
+export const monthlyGoogle = () => Number(env("HOMFETTI_GOOGLE_MONTHLY")) || 900000;
+const CREW = {
+  pip: ["Sulafat", 0.9],        // warm: the storyteller
+  flit: ["Leda", 0.96],         // young and light
+  spark: ["Aoede", 1],          // breezy and cheerful
+  woman: ["Vindemiatrix", 0.88], // gentle
+  man: ["Algieba", 0.9],        // smooth and calm
+};
+const LOCALE = { en: "en-US", es: "es-US", fr: "fr-CA" };
+export const crew = (as) => Object.hasOwn(CREW, String(as));
+export const crewKey = (as, lang) => `google|${CREW[as].join("|")}|${LOCALE[lang] || LOCALE.en}`;
+export async function readCrew(text, as, lang) {
+  const [name, rate] = CREW[as], languageCode = LOCALE[lang] || LOCALE.en;
+  let r;
+  try {
+    r = await fetch("https://texttospeech.googleapis.com/v1/text:synthesize", {
+      method: "POST", headers: { "x-goog-api-key": env("GOOGLE_TTS_KEY").replace(/\s/g, ""), "content-type": "application/json" },
+      body: JSON.stringify({ input: { text }, voice: { languageCode, name: `${languageCode}-Chirp3-HD-${name}` }, audioConfig: { audioEncoding: "MP3", speakingRate: rate } }),
+    });
+  } catch { throw new HttpError(502, "The voices didn't answer. Please try again."); }
+  if (!r.ok) {
+    const why = (await r.text()).slice(0, 400);
+    console.error("homfetti google voice", r.status, why);
+    if (r.status === 429) throw new HttpError(503, "The voices are very busy. Please try again in a minute.");
+    if ([400, 401, 403].includes(r.status)) throw new HttpError(503, "The voices aren't ready yet. (For the site owner: check GOOGLE_TTS_KEY, billing, and that Cloud Text-to-Speech is turned on, code " + r.status + ".)");
+    throw new HttpError(502, "The voices had a problem. Please try again. (Code " + r.status + ")");
+  }
+  const b = Buffer.from((await r.json()).audioContent || "", "base64");
+  if (!b.length) throw new HttpError(502, "The voices had a problem. Please try again.");
+  return b.buffer.slice(b.byteOffset, b.byteOffset + b.length);
+}
