@@ -95,16 +95,23 @@ async function pepper(s) {
   await s.setJSON("x/pepper", acc.newPepper(), { onlyIfNew: true });
   return (await s.getWithMetadata("x/pepper", { type: "json" })).data;
 }
-const canEmail = () => !!(process.env.RESEND_API_KEY || process.env.HOMFETTI_MEMORY);
+// Forgive spaces, line breaks or quotes picked up while copying the key.
+const mailKey = () => (process.env.RESEND_API_KEY || "").replace(/[\s"']/g, "");
+const canEmail = () => !!(mailKey() || process.env.HOMFETTI_MEMORY);
 async function sendCode(email, code) {
   if (process.env.HOMFETTI_MEMORY) { console.log("code for", email, code); return; }
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
-    headers: { authorization: "Bearer " + process.env.RESEND_API_KEY, "content-type": "application/json", "user-agent": "homfetti/1.0" },
+    headers: { authorization: "Bearer " + mailKey(), "content-type": "application/json", "user-agent": "homfetti/1.0" },
     // Until HOMFETTI_FROM is set to an address on a verified domain, Resend only delivers to the owner's own email.
     body: JSON.stringify({ from: process.env.HOMFETTI_FROM || "Homfetti <onboarding@resend.dev>", to: [email], ...acc.codeEmail(code) }),
   });
-  if (!r.ok) { console.error("homfetti email", r.status, (await r.text()).slice(0, 300)); if (r.status === 403 && !process.env.HOMFETTI_FROM) throw new HttpError(503, "Sign-in isn't open to everyone yet. You can still join and play without it."); throw new HttpError(502, "We couldn't send the email. Please try again later."); }
+  if (!r.ok) {
+    const why = (await r.text()).slice(0, 300);
+    console.error("homfetti email", r.status, why);
+    if (r.status === 401 || /api key/i.test(why)) throw new HttpError(503, "The email key isn't working yet. (For the site owner: copy a new Resend key into Netlify, code " + r.status + ".)"); if (r.status === 403 && !process.env.HOMFETTI_FROM) throw new HttpError(503, "Sign-in isn't open to everyone yet. You can still join and play without it."); 
+    throw new HttpError(502, "We couldn't send the email. Please try again later. (Code " + r.status + ")");
+  }
 }
 const isAcct = (v) => { if (typeof v !== "string" || !/^[a-f0-9]{64}$/.test(v)) throw new HttpError(401, "Please sign in again."); return "a/" + v; };
 async function account(s, body, ip) {
@@ -115,7 +122,8 @@ async function account(s, body, ip) {
     await change(s, "n/ip/" + now.slice(0, 13) + "/" + acc.accountId("ip:" + ip, key).slice(0, 24), () => ({}), (c) => acc.count(c, acc.LIMITS.perIpHour, "Too many tries. Please wait an hour."));
     const { out: code } = await change(s, "l/" + acc.accountId(email, key), acc.newLogin, (l) => acc.makeCode(l));
     await change(s, "n/day/" + now.slice(0, 10), () => ({}), (c) => acc.count(c, acc.LIMITS.allDay, "Sign-in is very busy today. Please try again tomorrow."));
-    await sendCode(email, code);
+    try { await sendCode(email, code); }
+    catch (e) { await change(s, "l/" + acc.accountId(email, key), acc.newLogin, (l) => { l.sent.pop(); l.hash = ""; }); throw e; }
     return { sent: true };
   }
   if (body.op === "signinCheck") {
