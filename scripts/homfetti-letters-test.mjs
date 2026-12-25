@@ -38,7 +38,7 @@ const v = await post({ op: "start" }), V = { ...L, id: v.id, owner: v.owner, tem
 assert.equal(await put(v.id, v.owner, "v0", jpg), 400); await put(v.id, v.owner, "v0", mp4); assert.equal((await post(V)).s, 400);
 await put(v.id, v.owner, "v1", jpg); assert.equal((await post(V)).s, 200); assert.equal((await post({ op: "open", id: v.id, key: v.key })).letter.video.type, "video/mp4");
 const cd = await post({ op: "start" }); assert.equal((await post({ ...L, id: cd.id, owner: cd.owner, template: "card", pages: [], reader: "robot", scene: "<x>", greeting: "Merry Christmas" })).s, 200);
-const cdl = (await post({ op: "open", id: cd.id, key: cd.key })).letter; assert.deepEqual([cdl.scene, cdl.greeting, cdl.reader], ["winter", "Merry Christmas", "pip"]);
+const cdl = (await post({ op: "open", id: cd.id, key: cd.key })).letter; assert.deepEqual([cdl.scene, cdl.greeting, cdl.reader], ["winter", "Merry Christmas", "quiet"]);
 const w = await post({ op: "start" }), Wl = { ...L, id: w.id, owner: w.owner, template: "classic", message: "", pages: [], rec: { hello: true, read: true, type: "audio/webm" } };
 assert.equal(await put(w.id, w.owner, "h0", jpg), 400); assert.equal(await put(w.id, w.owner, "h1", mp4), 400); assert.equal(await put(w.id, w.owner, "h0", mp4), 200);
 assert.equal((await post(Wl)).s, 400, "a promised recording must be there"); await put(w.id, w.owner, "r0", mp4); assert.equal((await post(Wl)).s, 200, "a letter can be only a voice");
@@ -46,18 +46,27 @@ assert.deepEqual((await post({ op: "open", id: w.id, key: w.key })).letter.rec, 
 assert.equal((await post({ op: "delete", id: a.id, owner: a.key })).s, 404);
 assert.equal((await post({ op: "delete", id: a.id, owner: a.owner })).s, 200); assert.equal((await post({ op: "open", id: a.id, key: a.key })).s, 404);
 // The cloned voice: off without its settings, needs the secret words, pays for each line once
-assert.equal((await post({ op: "voiceInfo" })).ready, false); assert.equal((await post({ op: "speak", code: "x", text: "Hi" })).s, 503);
+assert.equal((await post({ op: "voiceInfo" })).ready, false); assert.equal((await post({ op: "speak", as: "me", code: "x", text: "Hi" })).s, 503);
 process.env.ELEVENLABS_API_KEY = "k"; process.env.HOMFETTI_VOICE_CODE = "Little Moon"; const realFetch = globalThis.fetch, calls = [];
 globalThis.fetch = async (u, o) => { calls.push([u, o.headers["xi-api-key"], o.body && JSON.parse(o.body).text]); return u.includes("/v2/voices") ? new Response(JSON.stringify({ voices: [{ voice_id: "me1" }] })) : new Response(new Uint8Array([0x49, 0x44, 0x33, 1])); };
-assert.equal((await post({ op: "speak", code: "wrong", text: "Hi" }, "7")).s, 403); assert.equal(calls.length, 0);
+assert.equal((await post({ op: "speak", as: "me", code: "wrong", text: "Hi" }, "7")).s, 403); assert.equal(calls.length, 0);
 assert.equal((await post({ op: "voiceUnlock", code: " little  moon " }, "7")).s, 200);
-const sp = await post({ op: "start" }, "8"); assert.equal((await post({ op: "speak", code: "little moon", text: "Hello, Ana.", id: sp.id, owner: sp.owner, n: 0 })).s, 200);
-await post({ op: "speak", code: "little moon", text: "Hello,  Ana.", id: sp.id, owner: sp.owner, n: 1 }); assert.equal(calls.filter((c) => c[2]).length, 1, "the same line is only paid once");
-assert.equal((await post({ op: "speak", code: "little moon", text: "x", id: sp.id, owner: "no", n: 2 })).s, 404); assert.equal(await put(sp.id, sp.owner, "a5", mp4), 400, "nobody can upload a pretend one");
+const sp = await post({ op: "start" }, "8"); assert.equal((await post({ op: "speak", as: "me", code: "little moon", text: "Hello, Ana.", id: sp.id, owner: sp.owner, n: 0 })).s, 200);
+await post({ op: "speak", as: "me", code: "little moon", text: "Hello,  Ana.", id: sp.id, owner: sp.owner, n: 1 }); assert.equal(calls.filter((c) => c[2]).length, 1, "the same line is only paid once");
+assert.equal((await post({ op: "speak", as: "me", code: "little moon", text: "x", id: sp.id, owner: "no", n: 2 })).s, 404); assert.equal(await put(sp.id, sp.owner, "a5", mp4), 400, "nobody can upload a pretend one");
 await post({ ...L, id: sp.id, owner: sp.owner, template: "classic", message: "Hi", pages: [], said: ["Hello, Ana.", "Hello, Ana.", "never made"] });
 assert.deepEqual((await post({ op: "open", id: sp.id, key: sp.key })).letter.said, ["Hello, Ana.", "Hello, Ana.", ""]); assert.equal((await get(sp.id, sp.key, "a0")).status, 200);
-process.env.HOMFETTI_VOICE_MONTHLY = "20"; assert.equal((await post({ op: "speak", code: "little moon", text: "This is much longer than allowed." })).s, 429);
-for (let i = 0; i < 9; i++) last0 = await post({ op: "voiceUnlock", code: "guess" + i }, "9"); assert.equal(last0.s, 429); globalThis.fetch = realFetch;
+process.env.HOMFETTI_VOICE_MONTHLY = "20"; assert.equal((await post({ op: "speak", as: "me", code: "little moon", text: "This is much longer than allowed." })).s, 429);
+for (let i = 0; i < 9; i++) last0 = await post({ op: "voiceUnlock", code: "guess" + i }, "9"); assert.equal(last0.s, 429); // Natural crew voices: off without a key, no secret words needed, and a monthly ceiling
+assert.equal((await post({ op: "speak", as: "pip", lang: "es", text: "Hola" })).s, 503); process.env.GOOGLE_TTS_KEY = " g ";
+const g = []; globalThis.fetch = async (u, o) => { g.push([u, o.headers["x-goog-api-key"], JSON.parse(o.body)]); return new Response(JSON.stringify({ audioContent: Buffer.from([0xff, 0xf3, 1, 2]).toString("base64") })); };
+const gl = await post({ op: "start" }, "11"); assert.equal((await post({ op: "speak", as: "pip", lang: "es", text: "Hola, Ana.", id: gl.id, owner: gl.owner, n: 0 })).s, 200);
+assert.equal(g[0][1], "g"); assert.equal(g[0][2].voice.name, "es-US-Chirp3-HD-Sulafat"); assert.equal((await post({ op: "speak", as: "constructor", text: "x" })).s, 503);
+assert.equal((await post({ op: "speak", as: "pip", lang: "es", text: "x", id: gl.id, owner: "no", n: 1 })).s, 404);
+await post({ ...L, id: gl.id, owner: gl.owner, template: "classic", reader: "pip", message: "Hola", pages: [], said: ["Hola, Ana."] }); assert.equal((await (await get(gl.id, gl.key, "a0")).arrayBuffer()).byteLength, 4);
+process.env.HOMFETTI_GOOGLE_MONTHLY = "12"; assert.equal((await post({ op: "speak", as: "flit", lang: "en", text: "Something new" })).s, 429);
+globalThis.fetch = async () => new Response("API key not valid", { status: 400 }); delete process.env.HOMFETTI_GOOGLE_MONTHLY; assert.equal((await post({ op: "speak", as: "flit", lang: "en", text: "Hi" })).s, 503);
+globalThis.fetch = realFetch;
 const s = letterStore(), real = Date.now; assert.equal((await s.list({ prefix: `lm/${a.id}/` })).blobs.length, 0);
 await clean(); assert.equal((await post({ op: "open", id: v.id, key: v.key })).s, 200, "letters are kept while in time");
 Date.now = () => real() + 93 * 864e5; await clean(); Date.now = real;

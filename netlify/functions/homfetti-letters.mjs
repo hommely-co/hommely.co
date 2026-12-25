@@ -44,20 +44,24 @@ async function post(s, body, ip) {
       await s.setJSON(`x/${L.day(letter.exp + 864e5)}/${letter.id}`, 1);
       return { id: letter.id, key, owner };
     }
-    case "voiceInfo": return { ready: V.ready(), name: V.ready() ? V.voiceName() : "" };
+    case "voiceInfo": return { ready: V.ready(), name: V.ready() ? V.voiceName() : "", natural: V.natural() };
     case "voiceUnlock": { await unlock(s, body.code, ip); return { ok: true, name: V.voiceName() }; }
     case "speak": {
       // One line at a time. With id and owner it goes into the letter; without them it comes back to listen to first.
-      await unlock(s, body.code, ip);
-      const text = V.cleanText(body.text), voice = await V.voiceId(), now = Date.now(), key = "tv/" + hash(voice + "|" + text);
+      const mine = body.as === "me", now = Date.now(), month = L.day(now).slice(0, 7);
+      if (mine) await unlock(s, body.code, ip);
+      else if (!V.natural() || !V.crew(body.as)) throw new HttpError(503, "This voice isn't ready yet.");
+      let l = null;
+      if (body.id) { l = await read(s, body.id); L.canOwn(l, body.owner); }
+      await count(s, `n/${L.day(now)}/say/${body.id && L.isId(body.id) ? body.id : hash("say:" + L.day(now) + ip).slice(0, 24)}`, body.id ? 130 : 300);
+      const text = V.cleanText(body.text), voice = mine ? await V.voiceId() : V.crewKey(body.as, body.lang), key = "tv/" + hash(voice + "|" + text);
       let mp3 = await s.get(key, { type: "arrayBuffer" });
       if (!mp3) {
-        await change(s, "nv/" + L.day(now).slice(0, 7), () => ({ n: 0 }), (c) => { if (c.n + text.length > V.monthly()) throw new HttpError(429, "The voice has reached this month's limit."); c.n += text.length; });
-        mp3 = await V.read(text, voice);
+        await change(s, (mine ? "nv/" : "nv/google/") + month, () => ({ n: 0 }), (c) => { if (c.n + text.length > (mine ? V.monthly() : V.monthlyGoogle())) throw new HttpError(429, "The voice has reached this month's limit."); c.n += text.length; });
+        mp3 = mine ? await V.read(text, voice) : await V.readCrew(text, body.as, body.lang);
         await s.set(key, mp3); await s.setJSON(`y/${L.day(now + 3 * 864e5)}/${key.slice(3)}`, 1);
       }
       if (!body.id) return new Response(mp3, { headers: { ...HEAD, "content-type": "application/octet-stream" } });
-      const l = await read(s, body.id); L.canOwn(l, body.owner);
       if (l.state !== "draft" || !Number.isInteger(body.n) || body.n < 0 || body.n > 98) throw new HttpError(400, "That part can't be added.");
       await s.set(`lm/${body.id}/a${body.n}`, mp3);
       return { ok: true };
