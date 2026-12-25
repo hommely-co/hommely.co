@@ -1,0 +1,24 @@
+// Where letters are kept: Netlify Blobs store "homfetti-letters" (in memory when testing with HOMFETTI_MEMORY=1).
+import { getStore } from "@netlify/blobs";
+
+const mem = new Map(); let n = 0;
+export function letterStore() {
+  if (!process.env.HOMFETTI_MEMORY) return getStore({ name: "homfetti-letters", consistency: "strong" });
+  return {
+    async getWithMetadata(k) { const v = mem.get(k); return v ? { data: JSON.parse(v.d), etag: v.e } : null; },
+    async setJSON(k, d, o = {}) {
+      const c = mem.get(k);
+      if ((o.onlyIfNew && c) || (o.onlyIfMatch && c?.e !== o.onlyIfMatch)) return { modified: false };
+      mem.set(k, { d: JSON.stringify(d), e: String(++n) }); return { modified: true };
+    },
+    async set(k, d) { mem.set(k, { d, e: String(++n) }); },
+    async get(k) { return mem.get(k)?.d ?? null; },
+    async delete(k) { mem.delete(k); },
+    async list({ prefix }) { return { blobs: [...mem.keys()].filter((k) => k.startsWith(prefix)).map((key) => ({ key })) }; },
+  };
+}
+export const names = async (s, id) => (await s.list({ prefix: `lm/${id}/` })).blobs.map((b) => b.key.split("/").pop());
+export async function wipe(s, id) {
+  for (const p of await names(s, id)) await s.delete(`lm/${id}/${p}`);
+  await s.delete("lt/" + id);
+}

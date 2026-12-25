@@ -1,0 +1,68 @@
+// Homfetti letters: what a letter is and what's allowed in it (no storage code here, so it can be tested on its own).
+// A letter has two secrets: "key" is in the link and opens it, "owner" stays with the sender and can check or delete it.
+import { HttpError, id, hash } from "./homfetti-core.mjs";
+
+export const TEMPLATES = ["classic", "voice", "video", "reel", "album", "chronicle"];
+export const COLORS = ["rose", "night", "sunny", "lilac"];
+export const LANGS = ["en", "es", "fr"];
+export const REACTIONS = ["love", "laugh", "tears", "hug"];
+export const LIMIT = { photos: 12, videoParts: 16, photoBytes: 1.6e6, partBytes: 2.6e6, pages: 12, text: 3000, days: 90, draftDays: 1, perIpDay: 15, allDay: 250 };
+const bad = (m) => new HttpError(400, m);
+const line = (v, n) => (typeof v === "string" ? v.trim().replace(/\s+/g, " ").slice(0, n) : "");
+const long = (v, n) => (typeof v === "string" ? v.replace(/\r/g, "").replace(/\n{3,}/g, "\n\n").trim().slice(0, n) : "");
+export const day = (t) => new Date(t).toISOString().slice(0, 10);
+
+export function newLetter(now = Date.now()) {
+  const key = id(20), owner = id(24);
+  return { letter: { v: 1, id: id(10), kh: hash(key), oh: hash(owner), state: "draft", at: now, exp: now + LIMIT.draftDays * 864e5, opened: null }, key, owner };
+}
+export const isId = (v) => typeof v === "string" && /^[a-z0-9]{10}$/.test(v);
+const gone = () => new HttpError(404, "We couldn't find that letter. It may have been deleted, or the link is missing a piece.");
+export function canOpen(l, key, now = Date.now()) { if (!l || l.state !== "sealed" || l.exp < now || l.kh !== hash(key)) throw gone(); }
+export function canOwn(l, owner) { if (!l || l.oh !== hash(owner)) throw gone(); }
+
+// Media names: p0..p11 are photos, v0..v15 are the pieces of one video.
+export function checkPart(name, bytes) {
+  const m = /^([pv])(\d{1,2})$/.exec(name || ""), n = m && Number(m[2]), b = new Uint8Array(bytes);
+  if (!m || n >= (m[1] === "p" ? LIMIT.photos : LIMIT.videoParts)) throw bad("That file can't be added.");
+  if (!b.length || b.length > (m[1] === "p" ? LIMIT.photoBytes : LIMIT.partBytes)) throw new HttpError(413, "That file is too big.");
+  if (m[1] === "p" && !(b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff)) throw bad("That photo can't be used. Try another one.");
+  if (name === "v0") {
+    const tag = String.fromCharCode(...b.slice(4, 8)), webm = b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3;
+    if (!webm && !["ftyp", "moov", "wide", "mdat", "free"].includes(tag)) throw bad("That video can't be used. Try another one.");
+  }
+}
+
+// have: names of the media already uploaded.
+export function seal(l, body, have, now = Date.now()) {
+  if (l.state === "sealed") return l;
+  const has = new Set(have), t = body.template;
+  if (!TEMPLATES.includes(t)) throw bad("Pick a letter template.");
+  const to = line(body.to, 40), from = line(body.from, 40);
+  if (!to) throw bad("Who is the letter for? Add their name.");
+  if (!from) throw bad("Add your name, so they know who wrote it.");
+  const message = long(body.message, LIMIT.text), needed = new Set();
+  const photo = (n) => { if (!Number.isInteger(n)) return null; if (!has.has("p" + n)) throw bad("A photo didn't finish uploading. Please try again."); needed.add("p" + n); return n; };
+  const pages = (Array.isArray(body.pages) ? body.pages : []).slice(0, LIMIT.pages)
+    .map((p) => ({ title: line(p?.title, 80), when: line(p?.when, 40), text: long(p?.text, 700), photo: photo(p?.photo) }))
+    .filter((p) => p.title || p.text || p.photo !== null);
+  let video = null;
+  if (t === "video" || t === "voice") {
+    const parts = Number(body.video?.parts);
+    if (!Number.isInteger(parts) || parts < 1 || parts > LIMIT.videoParts) throw bad(t === "voice" ? "Record your voice first." : "Add a video first.");
+    for (let i = 0; i < parts; i++) if (!has.has("v" + i)) throw bad("The recording didn't finish uploading. Please try again.");
+    video = { parts, type: (t === "voice" ? /^audio\/(mp4|webm)$/ : /^video\/(mp4|quicktime|webm)$/).test(body.video.type) ? body.video.type : (t === "voice" ? "audio" : "video") + "/mp4" };
+  }
+  if (t === "classic" && !message) throw bad("Write something in your letter first.");
+  if ((t === "album" || t === "reel") && !pages.some((p) => p.photo !== null)) throw bad("Add at least one photo.");
+  if (t === "chronicle" && !pages.length) throw bad("Write at least one chapter.");
+  Object.assign(l, {
+    state: "sealed", template: t, lang: LANGS.includes(body.lang) ? body.lang : "en", color: COLORS.includes(body.color) ? body.color : "rose",
+    to, from, message, pages: ["reel", "album", "chronicle"].includes(t) ? pages : [], video, at: now, exp: now + LIMIT.days * 864e5,
+  });
+  return l;
+}
+export function letterView(l) {
+  const { id, template, lang, color, to, from, message, pages, video, at, exp } = l;
+  return { id, template, lang, color, to, from, message, pages, video, at, exp };
+}
