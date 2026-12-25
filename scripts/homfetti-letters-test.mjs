@@ -37,6 +37,8 @@ assert.equal((await post({ op: "open", id: vo.id, key: vo.key })).letter.video.t
 const v = await post({ op: "start" }), V = { ...L, id: v.id, owner: v.owner, template: "video", pages: [], video: { parts: 2, type: "text/html" } };
 assert.equal(await put(v.id, v.owner, "v0", jpg), 400); await put(v.id, v.owner, "v0", mp4); assert.equal((await post(V)).s, 400);
 await put(v.id, v.owner, "v1", jpg); assert.equal((await post(V)).s, 200); assert.equal((await post({ op: "open", id: v.id, key: v.key })).letter.video.type, "video/mp4");
+const cd = await post({ op: "start" }); assert.equal((await post({ ...L, id: cd.id, owner: cd.owner, template: "card", pages: [], scene: "<x>", greeting: "Merry Christmas" })).s, 200);
+const cdl = (await post({ op: "open", id: cd.id, key: cd.key })).letter; assert.deepEqual([cdl.scene, cdl.greeting], ["winter", "Merry Christmas"]);
 const w = await post({ op: "start" }), Wl = { ...L, id: w.id, owner: w.owner, template: "classic", message: "", pages: [], rec: { hello: true, read: true, type: "audio/webm" } };
 assert.equal(await put(w.id, w.owner, "h0", jpg), 400); assert.equal(await put(w.id, w.owner, "h1", mp4), 400); assert.equal(await put(w.id, w.owner, "h0", mp4), 200);
 assert.equal((await post(Wl)).s, 400, "a promised recording must be there"); await put(w.id, w.owner, "r0", mp4); assert.equal((await post(Wl)).s, 200, "a letter can be only a voice");
