@@ -88,7 +88,7 @@ export default async (req, context) => {
     }
     if (req.method === "GET") {
       L.canOpen(l, secret);
-      const buf = /^[pv]\d{1,2}$/.test(part || "") ? await s.get(`lm/${lid}/${part}`, { type: "arrayBuffer" }) : null;
+      const buf = L.PART.test(part || "") ? await s.get(`lm/${lid}/${part}`, { type: "arrayBuffer" }) : null;
       if (!buf) throw new HttpError(404, "That piece of the letter is missing.");
       // Never as an image or video page: only the letter screen puts the pieces together.
       return new Response(buf, { headers: { ...HEAD, "content-type": "application/octet-stream" } });

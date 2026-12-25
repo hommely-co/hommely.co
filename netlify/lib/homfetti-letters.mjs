@@ -21,15 +21,17 @@ const gone = () => new HttpError(404, "We couldn't find that letter. It may have
 export function canOpen(l, key, now = Date.now()) { if (!l || l.state !== "sealed" || l.exp < now || l.kh !== hash(key)) throw gone(); }
 export function canOwn(l, owner) { if (!l || l.oh !== hash(owner)) throw gone(); }
 
-// Media names: p0..p11 are photos, v0..v15 are the pieces of one video.
+// Media names: p0..p11 photos, v0..v15 pieces of one video or voice letter, and the sender's own voice:
+// h0 the hello, r0 reading the letter, s0..s11 reading each page.
+export const PART = /^([pvhrs])(\d{1,2})$/;
 export function checkPart(name, bytes) {
-  const m = /^([pv])(\d{1,2})$/.exec(name || ""), n = m && Number(m[2]), b = new Uint8Array(bytes);
-  if (!m || n >= (m[1] === "p" ? LIMIT.photos : LIMIT.videoParts)) throw bad("That file can't be added.");
+  const m = PART.exec(name || ""), n = m && Number(m[2]), b = new Uint8Array(bytes);
+  if (!m || n >= { p: LIMIT.photos, v: LIMIT.videoParts, h: 1, r: 1, s: LIMIT.pages }[m[1]]) throw bad("That file can't be added.");
   if (!b.length || b.length > (m[1] === "p" ? LIMIT.photoBytes : LIMIT.partBytes)) throw new HttpError(413, "That file is too big.");
   if (m[1] === "p" && !(b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff)) throw bad("That photo can't be used. Try another one.");
-  if (name === "v0") {
+  if (name === "v0" || "hrs".includes(m[1])) {
     const tag = String.fromCharCode(...b.slice(4, 8)), webm = b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3;
-    if (!webm && !["ftyp", "moov", "wide", "mdat", "free"].includes(tag)) throw bad("That video can't be used. Try another one.");
+    if (!webm && !["ftyp", "moov", "wide", "mdat", "free"].includes(tag)) throw bad(m[1] === "v" ? "That video can't be used. Try another one." : "That recording can't be used. Please record it again.");
   }
 }
 
@@ -43,9 +45,10 @@ export function seal(l, body, have, now = Date.now()) {
   if (!from) throw bad("Add your name, so they know who wrote it.");
   const message = long(body.message, LIMIT.text), needed = new Set();
   const photo = (n) => { if (!Number.isInteger(n)) return null; if (!has.has("p" + n)) throw bad("A photo didn't finish uploading. Please try again."); needed.add("p" + n); return n; };
+  const voice = (name, want) => { if (!want) return false; if (!has.has(name)) throw bad("A recording didn't finish uploading. Please try again."); return true; };
   const pages = (Array.isArray(body.pages) ? body.pages : []).slice(0, LIMIT.pages)
-    .map((p) => ({ title: line(p?.title, 80), when: line(p?.when, 40), text: long(p?.text, 700), photo: photo(p?.photo) }))
-    .filter((p) => p.title || p.text || p.photo !== null);
+    .map((p) => ({ title: line(p?.title, 80), when: line(p?.when, 40), text: long(p?.text, 700), photo: photo(p?.photo), say: Number.isInteger(p?.say) && voice("s" + p.say, true) ? p.say : null }))
+    .filter((p) => p.title || p.text || p.photo !== null || p.say !== null);
   let video = null;
   if (t === "video" || t === "voice") {
     const parts = Number(body.video?.parts);
@@ -53,16 +56,17 @@ export function seal(l, body, have, now = Date.now()) {
     for (let i = 0; i < parts; i++) if (!has.has("v" + i)) throw bad("The recording didn't finish uploading. Please try again.");
     video = { parts, type: (t === "voice" ? /^audio\/(mp4|webm)$/ : /^video\/(mp4|quicktime|webm)$/).test(body.video.type) ? body.video.type : (t === "voice" ? "audio" : "video") + "/mp4" };
   }
-  if (t === "classic" && !message) throw bad("Write something in your letter first.");
+  const rec = { hello: voice("h0", body.rec?.hello), read: voice("r0", body.rec?.read), type: body.rec?.type === "audio/webm" ? "audio/webm" : "audio/mp4" };
+  if (t === "classic" && !message && !rec.read) throw bad("Write something in your letter first.");
   if ((t === "album" || t === "reel") && !pages.some((p) => p.photo !== null)) throw bad("Add at least one photo.");
   if (t === "chronicle" && !pages.length) throw bad("Write at least one chapter.");
   Object.assign(l, {
     state: "sealed", template: t, lang: LANGS.includes(body.lang) ? body.lang : "en", color: COLORS.includes(body.color) ? body.color : "rose",
-    to, from, message, pages: ["reel", "album", "chronicle"].includes(t) ? pages : [], video, at: now, exp: now + LIMIT.days * 864e5,
+    to, from, message, rec, pages: ["reel", "album", "chronicle"].includes(t) ? pages : [], video, at: now, exp: now + LIMIT.days * 864e5,
   });
   return l;
 }
 export function letterView(l) {
-  const { id, template, lang, color, to, from, message, pages, video, at, exp } = l;
-  return { id, template, lang, color, to, from, message, pages, video, at, exp };
+  const { id, template, lang, color, to, from, message, rec, pages, video, at, exp } = l;
+  return { id, template, lang, color, to, from, message, rec: rec || {}, pages, video, at, exp };
 }
