@@ -195,8 +195,8 @@
 
   // ---------- Saved groups on this device ----------
   function saved() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } }
-  function save(gid, data) { var s = saved(); s[gid] = Object.assign({}, s[gid] || {}, data, { seen: Date.now() }); try { localStorage.setItem(STORE, JSON.stringify(s)); } catch (e) {} }
-  function forget(gid) { var s = saved(); delete s[gid]; try { localStorage.setItem(STORE, JSON.stringify(s)); } catch (e) {} }
+  function save(gid, data) { var s = saved(); s[gid] = Object.assign({}, s[gid] || {}, data, { seen: Date.now() }); try { localStorage.setItem(STORE, JSON.stringify(s)); } catch (e) {} if (data.key) note("back", gid, 1); }
+  function forget(gid) { var s = saved(), k = s[gid] && s[gid].key; if (k) note("gone", gid, k); delete s[gid]; try { localStorage.setItem(STORE, JSON.stringify(s)); } catch (e) {} }
 
   // ---------- API ----------
   function api(body) {
@@ -207,6 +207,81 @@
           return j;
         });
       }, function () { throw new Error("You seem to be offline. Check your connection and try again."); });
+  }
+
+  // ---------- Optional sign-in: the same groups in every browser and in the app ----------
+  var ME = "homfetti:me";
+  function meGet() { try { return JSON.parse(localStorage.getItem(ME)); } catch (e) { return null; } }
+  function meSet(m) { try { if (m) localStorage.setItem(ME, JSON.stringify(m)); else localStorage.removeItem(ME); } catch (e) {} }
+  var syncSoon = null;
+  function note(kind, gid, v) { // remember what changed here until it reaches the account
+    var m = meGet(); if (!m) return;
+    (m[kind] = m[kind] || {})[gid] = v; delete (m[kind === "gone" ? "back" : "gone"] || {})[gid]; meSet(m);
+    clearTimeout(syncSoon); syncSoon = setTimeout(sync, 400);
+  }
+  function takeGroups(groups, sent) {
+    var s = saved(), changed = false, id;
+    for (id in groups) {
+      if (!s[id] && !sent[id] || s[id] && s[id].key !== groups[id].key && s[id].key === (sent[id] || {}).key) { s[id] = groups[id]; changed = true; }
+    }
+    for (id in s) if (sent[id] && !groups[id] && s[id].key === sent[id].key) { delete s[id]; changed = true; }
+    if (changed) try { localStorage.setItem(STORE, JSON.stringify(s)); } catch (e) {}
+    return changed;
+  }
+  function sync() {
+    var m = meGet(); if (!m) return Promise.resolve();
+    var groups = saved(), gone = m.gone || {}, back = m.back || {};
+    return api({ op: "sync", acct: m.acct, token: m.token, groups: groups, gone: gone, back: back }).then(function (r) {
+      var now = meGet(); if (!now || now.token !== m.token) return;
+      Object.keys(gone).forEach(function (k) { if (now.gone && now.gone[k] === gone[k]) delete now.gone[k]; });
+      Object.keys(back).forEach(function (k) { if (now.back) delete now.back[k]; });
+      meSet(now);
+      var a = document.activeElement, typing = a && /INPUT|TEXTAREA|SELECT/.test(a.tagName);
+      if (takeGroups(r.groups, groups) && !typing && /^(#\/(mine)?)?$/.test(location.hash)) route();
+    }, function (e) { if (e.status === 401) { meSet(null); if (location.hash === "#/mine") route(); } });
+  }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) sync(); });
+
+  function signinCard() {
+    var box = h("div"), m = meGet(), email = "";
+    function show() { box.replaceChildren(h.apply(null, ["div", { class: "card stack" }].concat([].slice.call(arguments)))); }
+    if (m) {
+      show(h("h3", { text: "You're signed in" }), h("p", { text: "Your groups are saved to " + m.email + " and show up wherever you sign in." }),
+        h("div", { class: "row" }, h("button", { class: "btn ghost sm", onclick: function () { api({ op: "signout", acct: m.acct, token: m.token }).catch(function () {}); meSet(null); toast("Signed out. Your groups stay on this device."); route(); } }, "Sign out")));
+      return box;
+    }
+    function form(btnText, busyText, onsend, err, kids) {
+      var b;
+      return h("form", { class: "stack", onsubmit: function (e) {
+        e.preventDefault(); err.textContent = ""; b.disabled = true; b.textContent = busyText;
+        onsend().catch(function (x) { err.textContent = x.message; b.disabled = false; b.textContent = btnText; });
+      } }, kids, err, h("div", { class: "row" }, b = h("button", { class: "btn flit", type: "submit" }, btnText)));
+    }
+    function start() { return api({ op: "signinStart", email: email }); }
+    function askEmail() {
+      var i, err = h("p", { class: "err", role: "alert" });
+      show(h("h3", { text: "See your groups everywhere" }), h("p", { text: "Sign in once here, in the app and on your computer, and you'll have the same groups in all of them. No password: we email you a code." }),
+        form("Email me a code", "Sending...", function () { email = i.value.trim(); return start().then(askCode); }, err,
+          h("label", null, "Your email", i = h("input", { id: "me-email", type: "email", required: true, maxlength: 200, autocomplete: "email", placeholder: "you@example.com", value: email || null }))));
+    }
+    function askCode() {
+      var i, err = h("p", { class: "err", role: "alert" });
+      show(h("h3", { text: "Check your email" }), h("p", { text: "We sent a 6-digit code to " + email + ". If you don't see it, look in your spam folder." }),
+        form("Sign in", "Signing in...", function () {
+          var groups = saved(), back = {}; Object.keys(groups).forEach(function (k) { back[k] = 1; });
+          return api({ op: "signinCheck", email: email, code: i.value, groups: groups, back: back }).then(function (r) {
+            meSet({ acct: r.acct, token: r.token, email: email }); takeGroups(r.groups, groups);
+            toast("You're signed in!"); route();
+          });
+        }, err, h("label", null, "Your code", i = h("input", { id: "me-code", required: true, inputmode: "numeric", autocomplete: "one-time-code", maxlength: 9, placeholder: "123456" }))),
+        h("div", { class: "row" },
+          h("button", { type: "button", class: "btn ghost sm", onclick: function () { err.textContent = ""; start().then(function () { toast("New code sent!"); }, function (x) { err.textContent = x.message; }); } }, "Send a new code"),
+          h("button", { type: "button", class: "btn ghost sm", onclick: askEmail }, "Change email")));
+      i.focus();
+    }
+    // Shown only once the site can send emails.
+    api({ op: "signinInfo" }).then(function (r) { if (r.ready) askEmail(); }).catch(function () {});
+    return box;
   }
 
   // ---------- Router ----------
@@ -438,7 +513,7 @@
           h("a", { class: "btn sm", href: "#/g/" + gid }, "Open")
         );
       })) : say("pip", "No groups on this device yet. Start one, or open the invitation link a friend sent you."),
-      h("p", { class: "small muted", text: "Missing a group? Each browser keeps its own list. A group you opened from inside another app (WhatsApp, email, Claude) is saved there, not in Safari or Chrome. Open it there, copy your personal link from its Home tab, and open that link in this browser." }),
+      signinCard(),
       h("p", { class: "small muted", text: "Groups are remembered on this device. On a new phone or computer, open your personal link (it's on your group's Home tab) and Pip will remember you there too." }),
       h("div", { class: "row" }, h("a", { class: "btn spark", href: "#/new" }, "Start a group"))
     ));
@@ -450,8 +525,9 @@
       h("h1", { text: "Your privacy" }),
       say("pip", "Short version: I keep only what your group needs, and I never sell it."),
       h("div", { class: "card stack" },
-        h("p", { text: "Homfetti stores each group's name, date, budget and note, the first names people choose, their wish-list items, who marked what as bought, the secret draw, anonymous questions, and the latest game and family scores. That's it: no email address, phone number or password is required." }),
+        h("p", { text: "Homfetti stores each group's name, date, budget and note, the first names people choose, their wish-list items, who marked what as bought, the secret draw, anonymous questions, and the latest game and family scores. That's it: no phone number or password, and no email address unless you choose to sign in." }),
         h("p", { text: "Each person gets a private link. Anyone who has your personal link can act as you in that group, so share only the group invitation link, never your personal one." }),
+        h("p", { text: "Signing in is optional. If you do, we use your email only to send your sign-in code, through an email service called Resend. Homfetti keeps a scrambled version of your address and the list of your groups with your private links, so they show up wherever you sign in." }),
         h("p", { text: "Your personal links are remembered in this browser so you don't have to sign in. Clearing your browser data forgets them, so keep a copy of your personal link." }),
         h("p", { text: "When you tap a store or idea link, you leave Homfetti; some links are affiliate links that may earn Hommely a small commission at no cost to you." }),
         h("p", null, "Want your group deleted? The organizer can remove people anytime, or ", h("a", { href: "https://hommely.co/contact", text: "contact us" }), " and we'll delete the whole group.")
@@ -1231,7 +1307,25 @@
       h("div", { class: "row" }, h("a", { class: "btn spark", href: "#/" }, "Back to Homfetti"))
     ));
   });
-  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(function () {});
+  // The home-screen app can stay open for days: look for a new version whenever it comes back, and
+  // switch to it as soon as nobody is typing or in the middle of a game.
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    var hadOld = !!navigator.serviceWorker.controller, fresh = false, reg = null, looked = Date.now();
+    var useFresh = function () {
+      var a = document.activeElement;
+      if (!fresh || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) || document.querySelector(".stage") || /^#\/new/.test(location.hash)) return;
+      fresh = false; location.reload();
+    };
+    navigator.serviceWorker.addEventListener("controllerchange", function () { if (hadOld) { fresh = true; useFresh(); } hadOld = true; });
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (r) { reg = r; }).catch(function () {});
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) return;
+      useFresh();
+      if (reg && Date.now() - looked > 60000) { looked = Date.now(); reg.update().catch(function () {}); }
+    });
+    window.addEventListener("hashchange", useFresh);
+  }
 
   route();
+  sync();
 })();

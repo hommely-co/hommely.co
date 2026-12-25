@@ -1,0 +1,27 @@
+// Quick checks for optional sign-in: node scripts/homfetti-account-test.mjs
+import assert from "node:assert/strict";
+import { cleanEmail, newPepper, accountId, newLogin, makeCode, checkCode, count, newAccount, openSession, checkSession, closeSession, merge, LIMITS } from "../netlify/lib/homfetti-account.mjs";
+assert.equal(cleanEmail("  Ana@Mail.COM "), "ana@mail.com");
+for (const e of ["", "ana", "a@b", "a@b.com,c@d.com", "a b@c.com", "<a@b.com>", null]) assert.throws(() => cleanEmail(e));
+const p = newPepper(); assert.equal(accountId("a@b.co", p), accountId("a@b.co", p)); assert.notEqual(accountId("a@b.co", p), accountId("a@b.co", newPepper()));
+let t = 1e12, l = newLogin(), c = makeCode(l, t);
+assert.match(c, /^\d{6}$/); assert.ok(!JSON.stringify(l).includes(c));
+const no = c === "000000" ? "111111" : "000000";
+assert.equal(checkCode(l, no, t), "wrong"); assert.equal(checkCode(l, c.slice(0, 3) + " " + c.slice(3), t), "ok"); assert.equal(checkCode(l, c, t), "expired", "works once");
+assert.throws(() => makeCode(l, t + 1000)); c = makeCode(l, t += 60e3);
+for (let i = 0; i < LIMITS.tries; i++) checkCode(l, no, t); assert.equal(checkCode(l, c, t), "expired", "too many tries");
+c = makeCode(l, t += 60e3); assert.equal(checkCode(l, c, t + LIMITS.codeLife + 1), "expired");
+assert.throws(() => { for (let i = 0; i < 9; i++) makeCode(l, t += 60e3); }); makeCode(l, t + 2 * 864e5);
+const n = {}; count(n, 1, "x"); assert.throws(() => count(n, 1, "x"));
+const a = newAccount(), tok = openSession(a); checkSession(a, tok); assert.ok(!JSON.stringify(a).includes(tok));
+assert.throws(() => checkSession(a, "nope")); assert.throws(() => checkSession(null, tok)); closeSession(a, tok); assert.throws(() => checkSession(a, tok));
+const g = (k, x = {}) => ({ memberId: "mem12345", key: k.repeat(24), name: "G", seen: 1, ...x });
+const A = "groupaaaaa", B = "groupbbbbb";
+merge(a, { groups: { [A]: g("a"), [B]: g("b"), bad: g("c"), groupccccc: { key: "x" } } }); assert.deepEqual(Object.keys(a.groups), [A, B]);
+merge(a, { groups: { [B]: g("b") }, gone: { [A]: "a".repeat(24) } }); assert.deepEqual(Object.keys(a.groups), [B]);
+merge(a, { groups: { [A]: g("a") } }); assert.ok(!a.groups[A], "another phone doesn't bring back what was removed");
+merge(a, { groups: { [A]: g("a") }, back: { [A]: 1 } }); assert.ok(a.groups[A], "opening it again does");
+merge(a, { gone: { [A]: "z".repeat(24) } }); assert.ok(a.groups[A], "an old link going away leaves the new one");
+merge(a, { groups: { [A]: g("d", { memberId: "other123" }) } }); assert.equal(a.groups[A].key[0], "a");
+merge(a, { groups: { [A]: g("e", { memberId: "boss1234", admin: true }) } }); assert.equal(a.groups[A].key[0], "e");
+console.log("homfetti: sign-in ok");

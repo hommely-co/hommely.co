@@ -1,0 +1,89 @@
+// Homfetti sign-in (optional): an emailed 6-digit code, no password. Signing in only keeps a person's
+// list of groups the same in every browser; guests never need it.
+// Accounts are filed under a keyed hash of the email, so the address itself isn't kept here.
+import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
+import { HttpError } from "./homfetti-core.mjs";
+
+const MIN = 60e3, DAY = 864e5;
+export const LIMITS = { codeLife: 10 * MIN, tries: 5, gap: 30e3, perEmailDay: 6, perIpHour: 12, allDay: 90 };
+export const sha = (v) => createHash("sha256").update(String(v)).digest("hex");
+const same = (a, b) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+
+export function cleanEmail(v) {
+  const e = typeof v === "string" ? v.trim().toLowerCase() : "";
+  if (e.length > 200 || !/^[^\s@<>,;:"()[\]\\]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(e)) throw new HttpError(400, "That email doesn't look right. Check it and try again.");
+  return e;
+}
+export const newPepper = () => ({ k: randomBytes(32).toString("hex") });
+export const accountId = (email, pepper) => createHmac("sha256", pepper.k).update(email).digest("hex");
+
+// ---- Codes ----
+export const newLogin = () => ({ sent: [], hash: "", exp: 0, tries: 0 });
+export function makeCode(l, now = Date.now()) {
+  l.sent = l.sent.filter((t) => now - t < DAY);
+  if (l.sent.length && now - l.sent.at(-1) < LIMITS.gap) throw new HttpError(429, "We just sent you a code. Check your email, or wait half a minute.");
+  if (l.sent.length >= LIMITS.perEmailDay) throw new HttpError(429, "That's a lot of codes for one day. Please try again tomorrow.");
+  const code = String(randomInt(0, 1e6)).padStart(6, "0"), salt = randomBytes(8).toString("hex");
+  l.sent.push(now); l.salt = salt; l.hash = sha(salt + code); l.exp = now + LIMITS.codeLife; l.tries = 0;
+  return code;
+}
+// Says "ok", "wrong" or "expired" and always uses up a try, so the caller must save the result.
+export function checkCode(l, code, now = Date.now()) {
+  if (!l.hash || now > l.exp || l.tries >= LIMITS.tries) return "expired";
+  l.tries++;
+  if (!same(sha(l.salt + String(code ?? "").replace(/\D/g, "")), l.hash)) return l.tries >= LIMITS.tries ? "expired" : "wrong";
+  l.hash = ""; // works once
+  return "ok";
+}
+// Simple counters: per visitor per hour, and everyone per day (the free email plan stops at 100).
+export function count(c, max, message) {
+  c.n = (c.n || 0) + 1;
+  if (c.n > max) throw new HttpError(429, message);
+}
+
+// ---- Account: sessions and the list of groups ----
+export const newAccount = () => ({ v: 1, sessions: [], groups: {}, gone: {} });
+export function openSession(a, now = Date.now()) {
+  const token = randomBytes(24).toString("hex");
+  a.sessions = [...a.sessions, { h: sha(token), at: now }].slice(-20);
+  return token;
+}
+export function checkSession(a, token) {
+  if (!a || typeof token !== "string" || !a.sessions.some((s) => same(s.h, sha(token)))) throw new HttpError(401, "Please sign in again.");
+}
+export const closeSession = (a, token) => { a.sessions = a.sessions.filter((s) => s.h !== sha(String(token))); };
+
+const s = (v, n) => (typeof v === "string" ? v.slice(0, n) : "");
+function cleanGroup(g) {
+  if (!g || !/^[a-z0-9]{4,16}$/.test(g.memberId) || !/^[a-z0-9]{16,40}$/.test(g.key)) return null;
+  return { memberId: g.memberId, key: g.key, name: s(g.name, 70), type: s(g.type, 20), date: s(g.date, 10), me: s(g.me, 40), admin: !!g.admin, seen: Number(g.seen) || 0 };
+}
+// Bring together what this browser has and what the account has.
+// gone: groups removed here ({ id: key }). back: groups just joined or reopened here, which win over the past.
+export function merge(a, { groups, gone, back } = {}) {
+  const isId = (k) => /^[a-z0-9]{6,16}$/.test(k), obj = (o) => (o && typeof o === "object" ? Object.entries(o).filter(([k]) => isId(k)).slice(0, 200) : []);
+  for (const [id, key] of obj(gone)) {
+    if (a.groups[id]?.key === key) delete a.groups[id];
+    a.gone[id] = String(key).slice(0, 40);
+  }
+  for (const [id, raw] of obj(groups)) {
+    const g = cleanGroup(raw); if (!g) continue;
+    const old = a.groups[id], isBack = !!(back && back[id]);
+    if (!isBack && a.gone[id] === g.key) continue;
+    // Two identities in one group: keep the one that can organize, otherwise what the account already had.
+    if (old && old.key !== g.key && ((old.admin && !g.admin && old.memberId !== g.memberId) || (!isBack && !(g.admin && !old.admin)))) continue;
+    if (!old && Object.keys(a.groups).length >= 200) continue;
+    a.groups[id] = old && old.key === g.key && old.seen > g.seen ? old : g;
+    if (a.gone[id] === g.key) delete a.gone[id];
+  }
+  a.gone = Object.fromEntries(Object.entries(a.gone).slice(-300));
+  return a.groups;
+}
+
+export function codeEmail(code) {
+  return {
+    subject: `${code} is your Homfetti code`,
+    text: `Your Homfetti sign-in code is ${code}\n\nType it on the Homfetti page. It works for 10 minutes.\n\nDidn't ask for it? You can ignore this email.`,
+    html: `<div style="font-family:Arial,sans-serif;background:#fff8ea;padding:32px 16px;color:#2c2433;text-align:center"><h1 style="font-size:24px;margin:0 0 12px">Your Homfetti code</h1><p style="font-size:40px;font-weight:bold;letter-spacing:8px;margin:16px 0">${code}</p><p style="font-size:16px">Type it on the Homfetti page. It works for 10 minutes.</p><p style="font-size:14px;color:#6d6274">Didn't ask for it? You can ignore this email.</p></div>`,
+  };
+}
