@@ -91,3 +91,4 @@
 .lchip{text-decoration:none;background:var(--flit);border-color:var(--flit);color:#fff}
 .card .lshelf .gcard{padding:12px}.card .lshelf .mini{zoom:.8}.card .lshelf b{font-size:1.1rem}
 .lt-own{background:var(--paper2);border-radius:18px;padding:16px}.lt-recbox{display:grid;gap:8px}.lt-recbox audio{width:100%;height:44px}.btn.live{background:#b3261e;border-color:#b3261e;color:#fff}
+.lt-tip{text-align:center;font-weight:700}.lt-tip:not(:empty){background:#ffd36e;color:#3a2604;border-radius:14px;padding:10px 14px;margin:8px auto 0;max-width:640px}
