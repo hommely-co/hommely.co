@@ -317,9 +317,30 @@
       root.classList.toggle("reel", l.template === "reel" && /s-reel/.test(s.node.className)); if (l.template !== "card") music(l.template === "reel" && on && !s.last);
       root.classList.toggle("carding", !!s.card);
       if (l.template === "card") { if (!resume && s.card) s.fresh(); if (!resume || !tuneOn) { if (on) { if (s.card || !tuneOn) window.HomfettiCards.music(audio, l.scene, s.card ? .55 : .3); tuneOn = true; } else { window.HomfettiCards.music(audio); tuneOn = false; } } }
+      // Letters without a voice get the soft music they were promised; it steps aside for a recorded part.
+      if (/^(classic|album|chronicle)$/.test(l.template)) {
+        var soft = on && !phone && !s.lines.some(function (x) { return x[2] || cloned[flat(x[1])]; });
+        if (soft !== tuneOn) { window.HomfettiCards.music(audio, soft ? "garden" : "", .4); tuneOn = soft; }
+      }
+      drift(s, resume);
       if (s.card) return card(s, resume);
       if (s.clip) return playClip();
       talk(s.lines, function () { if (!s.last) wait = setTimeout(function () { if (open === self && !paused) go(1); }, on ? s.gap || 1300 : 2200); });
+    }
+    // A page taller than the screen moves down by itself while it's read, until someone moves it with a finger or the wheel.
+    var driftT = null;
+    function drift(s, resume) {
+      clearInterval(driftT); if (paused) return;
+      var pos = resume ? holder.scrollTop : 0, begin = Date.now() + (resume ? 0 : 2500), before1 = null;
+      driftT = setInterval(function () {
+        if (open !== self || scenes[at] !== s || paused) return clearInterval(driftT);
+        if (Date.now() < begin) return;
+        var over = holder.scrollHeight - holder.clientHeight; if (over < 4) return;
+        if (before1 !== null && Math.abs(holder.scrollTop - before1) > 3) return clearInterval(driftT);
+        var chars = s.node.textContent.length;
+        pos = Math.min(over, pos + Math.max(.6, over / Math.max(40, chars * 45 / 50 * .7))); holder.scrollTop = pos; before1 = holder.scrollTop;
+        if (pos >= over) clearInterval(driftT);
+      }, 50);
     }
     // The scene sets the pace: the crew's words arrive with the picture, and the page turns when it has finished.
     var cardT = 0, cardI = 0, tuneOn = false, CUES = [2500, 7000, 14500, 22500];
@@ -360,7 +381,7 @@
     document.addEventListener("keydown", keys);
     function hide() { if (document.hidden && at >= 0 && !paused) { paused = true; ctl(); music(false); hush(); clearTimeout(wait); if (clip) clip.pause(); } }
     document.addEventListener("visibilitychange", hide);
-    var self = { end: function () { music(false); clearInterval(card.t); if (audio) window.HomfettiCards.music(audio); hush(); clearTimeout(nudge); clearTimeout(wait); if (clip) clip.pause(); document.removeEventListener("keydown", keys); document.removeEventListener("visibilitychange", hide); root.remove(); document.documentElement.classList.remove("lt-lock"); if (before && before.isConnected) before.focus({ preventScroll: true }); } };
+    var self = { end: function () { music(false); clearInterval(card.t); clearInterval(driftT); if (audio) window.HomfettiCards.music(audio); hush(); clearTimeout(nudge); clearTimeout(wait); if (clip) clip.pause(); document.removeEventListener("keydown", keys); document.removeEventListener("visibilitychange", hide); root.remove(); document.documentElement.classList.remove("lt-lock"); if (before && before.isConnected) before.focus({ preventScroll: true }); } };
     open = self;
     document.documentElement.classList.add("lt-lock"); document.body.append(root);
     door.focus({ preventScroll: true });
@@ -419,7 +440,7 @@
       })));
     }
     X.render(h("div", { class: "wrap pad stack" }, h("h1", { text: X.replyTo ? "Send a letter to " + X.replyTo : "Send a letter" }),
-      X.say("flit", "I'll fly it over and call them by name! Pip reads it aloud, and Spark brings back how they felt. Nobody needs to know how to read. Pick a letter:"), shelf(X), box));
+      X.say("flit", "I'll fly it over with their name on it, and Spark brings back how they felt. Record your voice and nobody needs to know how to read. Pick a letter:"), shelf(X), box));
     rows();
     if (list.length) api({ op: "status", letters: list.map(function (s) { return { id: s.id, owner: s.owner }; }) }).then(function (r) { rows(r.letters); }, function () { rows({}); });
   }
@@ -565,7 +586,7 @@
       }
       if (kind === "chronicle") {
         var ideas = [["How it all began", "The day we met..."], ["The time we laughed the most", "Remember when..."], ["What I love about you", "You always..."], ["What comes next", "One day we will..."]];
-        content.append(h("h3", { text: "Your story, chapter by chapter" }), h("p", { class: "small muted", text: "Empty chapters are left out. Pip reads the rest like a storybook." }));
+        content.append(h("h3", { text: "Your story, chapter by chapter" }), h("p", { class: "small muted", text: "Empty chapters are left out. Tap Record to read a chapter in your own voice." }));
         d.pages.forEach(function (p, n) {
           var idea = ideas[n] || ["Another moment", "And then..."];
           content.append(h("div", { class: "lt-page ch" }, h("div", { class: "stack" }, h("b", { text: "Chapter " + (n + 1) }), field(p, "title", "Title", { maxlength: 80, placeholder: idea[0] }), field(p, "text", "What happened", { maxlength: 700, rows: 3, placeholder: idea[1] }, "textarea"), field(p, "when", "When? (optional)", { maxlength: 40, placeholder: "Christmas 2015" }), pageVoice(p),
@@ -651,7 +672,7 @@
     var langs = {}; Object.keys(W).forEach(function (k) { langs[k] = W[k].label; });
     var root = h("div", { class: "wrap pad narrow stack" }, h("h1", { text: i.name }),
       h("form", { class: "card stack", onsubmit: send, novalidate: true },
-        h("div", { class: "grid2" }, h("label", null, "Who is it for?", f.to = bind("to", { id: "l-to", maxlength: 40, autocomplete: "off", placeholder: "Flit will call this name" })), h("label", null, "From", f.from = bind("from", { id: "l-from", maxlength: 40, autocomplete: "given-name", placeholder: "Your name" }))),
+        h("div", { class: "grid2" }, h("label", null, "Who is it for?", f.to = bind("to", { id: "l-to", maxlength: 40, autocomplete: "off", placeholder: "Their name" })), h("label", null, "From", f.from = bind("from", { id: "l-from", maxlength: 40, autocomplete: "given-name", placeholder: "Your name" }))),
         readers, content,
         h("label", null, kind === "classic" ? "Your letter" : h("span", null, "Last words ", h("small", { text: "(optional, read at the end)" })), f.message = bind("message", { id: "l-message", maxlength: 3000, rows: kind === "classic" ? 9 : 3, placeholder: kind === "classic" ? "Write from the heart..." : "I love you to the moon and back." }, "textarea")),
         readBox,
