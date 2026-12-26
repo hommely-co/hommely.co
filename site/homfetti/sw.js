@@ -1,5 +1,5 @@
 // Homfetti service worker: makes the app installable and opens fast. Group data is never cached.
-const CACHE = "homfetti-v12";
+const CACHE = "homfetti-v13";
 const SHELL = ["./", "app.js", "app.css", "games.js", "games.css", "letters.js", "cards.js", "cards.css", "letters.css", "qrcode.js", "img/pip.svg", "img/flit.svg", "img/spark.svg", "img/nook.svg", "img/icon-192.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => {

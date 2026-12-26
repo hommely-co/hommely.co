@@ -35,6 +35,12 @@ export function checkCode(l, code, now = Date.now()) {
   l.hash = ""; // works once
   return "ok";
 }
+// When another service checks the code: only counts the try.
+export function useTry(l, now = Date.now()) {
+  if (!l.hash || now > l.exp || l.tries >= LIMITS.tries) return "expired";
+  l.tries++;
+  return "try";
+}
 // Simple counters: per visitor per hour, and everyone per day (the free email plan stops at 100).
 export function count(c, max, message) {
   c.n = (c.n || 0) + 1;

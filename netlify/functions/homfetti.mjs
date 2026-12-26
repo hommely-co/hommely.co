@@ -4,6 +4,7 @@ import { getStore } from "@netlify/blobs";
 import { createGroup, joinGroup, auth, view, act, HttpError } from "../lib/homfetti-core.mjs";
 import { newPlay, due, tick, playAct, playView, inkKey, newInk, inkAct, inkView } from "../lib/homfetti-games.mjs";
 import * as acc from "../lib/homfetti-account.mjs";
+import { birdOn, birdDay, birdSend, birdCheck } from "../lib/homfetti-bird.mjs";
 
 export const config = { path: "/api/homfetti" };
 
@@ -97,8 +98,9 @@ async function pepper(s) {
 }
 // Forgive spaces, line breaks or quotes picked up while copying the key.
 const mailKey = () => (process.env.RESEND_API_KEY || "").replace(/[\s"']/g, "");
-const canEmail = () => !!(mailKey() || process.env.HOMFETTI_MEMORY);
+const canEmail = () => !!(birdOn() || mailKey() || process.env.HOMFETTI_MEMORY);
 async function sendCode(email, code) {
+  if (birdOn()) return birdSend(email); // Bird makes its own code; ours is never used
   if (process.env.HOMFETTI_MEMORY) { console.log("code for", email, code); return; }
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -115,13 +117,13 @@ async function sendCode(email, code) {
 }
 const isAcct = (v) => { if (typeof v !== "string" || !/^[a-f0-9]{64}$/.test(v)) throw new HttpError(401, "Please sign in again."); return "a/" + v; };
 async function account(s, body, ip) {
-  if (body.op === "signinInfo") return { ready: canEmail() };
+  if (body.op === "signinInfo") return { ready: canEmail(), from: birdOn() ? "Bird Verify" : "" };
   if (body.op === "signinStart") {
     if (!canEmail()) throw new HttpError(503, "Sign-in isn't ready yet.");
     const email = acc.cleanEmail(body.email), key = await pepper(s), now = new Date().toISOString();
     await change(s, "n/ip/" + now.slice(0, 13) + "/" + acc.accountId("ip:" + ip, key).slice(0, 24), () => ({}), (c) => acc.count(c, acc.LIMITS.perIpHour, "Too many tries. Please wait an hour."));
     const { out: code } = await change(s, "l/" + acc.accountId(email, key), acc.newLogin, (l) => acc.makeCode(l));
-    await change(s, "n/day/" + now.slice(0, 10), () => ({}), (c) => acc.count(c, acc.LIMITS.allDay, "Sign-in is very busy today. Please try again tomorrow."));
+    await change(s, "n/day/" + now.slice(0, 10), () => ({}), (c) => acc.count(c, birdOn() ? birdDay() : acc.LIMITS.allDay, "Sign-in is very busy today. Please try again tomorrow."));
     try { await sendCode(email, code); }
     catch (e) { await change(s, "l/" + acc.accountId(email, key), acc.newLogin, (l) => { l.sent.pop(); l.hash = ""; }); throw e; }
     return { sent: true };
@@ -130,7 +132,11 @@ async function account(s, body, ip) {
     const aid = acc.accountId(acc.cleanEmail(body.email), await pepper(s));
     const l = await s.getWithMetadata("l/" + aid, { type: "json" });
     if (!l?.data) throw new HttpError(400, "Ask for a new code first.");
-    const { out } = await change(s, "l/" + aid, acc.newLogin, (x) => acc.checkCode(x, body.code));
+    let { out } = await change(s, "l/" + aid, acc.newLogin, (x) => birdOn() ? acc.useTry(x) : acc.checkCode(x, body.code));
+    if (birdOn() && out === "try") {
+      out = await birdCheck(acc.cleanEmail(body.email), body.code);
+      if (out === "ok") await change(s, "l/" + aid, acc.newLogin, (x) => { x.hash = ""; });
+    }
     if (out === "wrong") throw new HttpError(400, "That code isn't right. Check the newest email.");
     if (out !== "ok") throw new HttpError(400, "That code no longer works. Ask for a new one.");
     const { d, out: token } = await change(s, "a/" + aid, acc.newAccount, (a) => { acc.merge(a, body); return acc.openSession(a); });
