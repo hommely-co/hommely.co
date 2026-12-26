@@ -25,4 +25,10 @@ process.env.ELEVENLABS_API_KEY = "k"; process.env.HOMFETTI_STORY_VOICE = "voice1
 globalThis.fetch = async (u, o) => { said.push([String(u), JSON.parse(o.body).text]); return new Response(new Int16Array(2400).fill(900).buffer); };
 for (let i = 0; i < 4; i++) { r = await tell({ op: "speak", lang: "en", text: "It snowed, and we laughed. Leo saw a bird." }); if (r.status !== 202) break; }
 assert.equal(r.status, 200); assert.deepEqual(said.map((x) => x[1]), ["It snowed, and we laughed.", "Leo saw a bird."]); assert.match(said[0][0], /voice1\?output_format=pcm_24000/);
+// Google's warm narrator
+delete process.env.ELEVENLABS_API_KEY; process.env.GOOGLE_TTS_KEY = "g"; const asked = [], wav = Buffer.alloc(44 + 4800); wav.write("RIFF", 0); wav.write("WAVEfmt ", 8); wav.writeUInt32LE(16, 16); wav.write("data", 36); wav.writeUInt32LE(4800, 40); for (let i = 0; i < 2400; i++) wav.writeInt16LE(700, 44 + i * 2);
+globalThis.fetch = async (u, o) => { asked.push(JSON.parse(o.body)); return Response.json({ audioContent: wav.toString("base64") }); };
+const { tell: one } = await import("../netlify/lib/homfetti-story.mjs"), pcm = await one("Hello.", "en"); assert.equal(pcm.length, 2400); assert.equal(pcm[0], 700); assert.equal(asked[0].voice.name, "en-US-Chirp3-HD-Sulafat");
+for (let i = 0; i < 4; i++) { r = await tell({ op: "speak", lang: "es", text: "Nevaba. Leo vio un pájaro." }); if (r.status !== 202) break; }
+assert.equal(r.status, 200); assert.equal(asked.at(-1).voice.name, "es-US-Chirp3-HD-Sulafat");
 console.log("homfetti: story voice ok");

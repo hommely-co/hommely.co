@@ -7,6 +7,7 @@ import { createHash } from "node:crypto";
 import { inflateRawSync } from "node:zlib";
 import path from "node:path";
 import os from "node:os";
+import { warm, narrate, narrateWarm } from "./homfetti-voice.mjs";
 
 export const storyOn = () => process.env.HOMFETTI_STORY !== "off";
 export const storyMonthly = () => Number(process.env.HOMFETTI_STORY_MONTHLY) || 120000; // characters; about 30 of Netlify's credits
@@ -14,7 +15,7 @@ const HOW = { en: ["en-us", "af_heart", 0.92], es: ["es-419", "ef_dora", 0.92], 
 const how = (lang) => HOW[lang] || HOW.en;
 // A premium narrator instead, when the owner sets ELEVENLABS_API_KEY and HOMFETTI_STORY_VOICE (the id of any voice in that account).
 export const narrator = () => (process.env.ELEVENLABS_API_KEY ? (process.env.HOMFETTI_STORY_VOICE || "").trim() : "");
-export const storyKey = (lang) => "story4|" + (narrator() || how(lang).join("|"));
+export const storyKey = (lang) => "story4|" + (narrator() || (warm() && "google-" + warm() + "-" + lang) || how(lang).join("|"));
 
 // ---- Where to breathe ----
 // "One night, ..." -> [{ text, pause }], pause in seconds after that part.
@@ -102,7 +103,8 @@ async function wake() {
 // One breath of the story as 16-bit sound, 24,000 a second.
 export async function tell(text, lang) {
   if (process.env.HOMFETTI_MEMORY && !process.env.HOMFETTI_STORY_DIR) return new Int16Array(2400).map((_, i) => Math.sin(i / 9) * 8000); // tests
-  if (narrator()) return (await import("./homfetti-voice.mjs")).narrate(text, narrator());
+  if (narrator()) return narrate(text, narrator());
+  if (warm()) return narrateWarm(text, lang); // a wrong key shows its message, instead of quietly mixing two voices
   engine ||= wake(); let e; try { e = await engine; } catch (x) { engine = null; throw x; }
   const [, voice, speed] = how(lang), t = (tables[voice] ||= await table(voice)), ids = await sounds(text, lang);
   if (!ids.length) return new Int16Array(0);
