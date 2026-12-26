@@ -47,6 +47,17 @@ export async function narrate(text, voice) {
   const b = await r.arrayBuffer(); return new Int16Array(b.slice(0, b.byteLength - (b.byteLength % 2)));
 }
 
+// One sentence by Google's warm narrator (Chirp 3 HD), as 16-bit sound, 24,000 a second. HOMFETTI_GOOGLE_VOICE changes who reads.
+export const warm = () => (env("GOOGLE_TTS_KEY") ? env("HOMFETTI_GOOGLE_VOICE").replace(/[^A-Za-z]/g, "") || "Sulafat" : "");
+export async function narrateWarm(text, lang) {
+  const languageCode = LOCALE[lang] || LOCALE.en, b = Buffer.from(await google(text, languageCode, warm(), { audioEncoding: "LINEAR16", sampleRateHertz: 24000, speakingRate: 0.95 }));
+  let at = b.toString("latin1", 0, 4) === "RIFF" ? 12 : -1, end = b.length; // skip the file header
+  while (at >= 0 && at + 8 <= b.length) { const size = b.readUInt32LE(at + 4); if (b.toString("latin1", at, at + 4) === "data") { at += 8; end = Math.min(b.length, at + size); break; } at += 8 + size + (size % 2); }
+  if (at < 0) at = 0;
+  const n = (end - at) >> 1, out = new Int16Array(Math.max(0, n)); for (let i = 0; i < n; i++) out[i] = b.readInt16LE(at + i * 2);
+  return out;
+}
+
 // ---- Natural voices for the crew (Google Chirp 3 HD). On when GOOGLE_TTS_KEY is set. ----
 // Stays below Google's free million characters a month unless HOMFETTI_GOOGLE_MONTHLY says otherwise.
 export const natural = () => !!env("GOOGLE_TTS_KEY");
@@ -62,12 +73,15 @@ const LOCALE = { en: "en-US", es: "es-US", fr: "fr-CA" };
 export const crew = (as) => Object.hasOwn(CREW, String(as));
 export const crewKey = (as, lang) => `google|${CREW[as].join("|")}|${LOCALE[lang] || LOCALE.en}`;
 export async function readCrew(text, as, lang) {
-  const [name, rate] = CREW[as], languageCode = LOCALE[lang] || LOCALE.en;
+  const [name, rate] = CREW[as], b = await google(text, LOCALE[lang] || LOCALE.en, name, { audioEncoding: "MP3", speakingRate: rate });
+  return b.buffer.slice(b.byteOffset, b.byteOffset + b.length);
+}
+async function google(text, languageCode, name, audioConfig) {
   let r;
   try {
     r = await fetch("https://texttospeech.googleapis.com/v1/text:synthesize", {
       method: "POST", headers: { "x-goog-api-key": env("GOOGLE_TTS_KEY").replace(/\s/g, ""), "content-type": "application/json" },
-      body: JSON.stringify({ input: { text }, voice: { languageCode, name: `${languageCode}-Chirp3-HD-${name}` }, audioConfig: { audioEncoding: "MP3", speakingRate: rate } }),
+      body: JSON.stringify({ input: { text }, voice: { languageCode, name: `${languageCode}-Chirp3-HD-${name}` }, audioConfig }),
     });
   } catch { throw new HttpError(502, "The voices didn't answer. Please try again."); }
   if (!r.ok) {
@@ -79,5 +93,5 @@ export async function readCrew(text, as, lang) {
   }
   const b = Buffer.from((await r.json()).audioContent || "", "base64");
   if (!b.length) throw new HttpError(502, "The voices had a problem. Please try again.");
-  return b.buffer.slice(b.byteOffset, b.byteOffset + b.length);
+  return b;
 }
