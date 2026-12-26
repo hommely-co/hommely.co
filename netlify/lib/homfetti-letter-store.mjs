@@ -1,5 +1,7 @@
 // Where letters are kept: Netlify Blobs store "homfetti-letters" (in memory when testing with HOMFETTI_MEMORY=1).
 import { getStore } from "@netlify/blobs";
+import { HttpError } from "./homfetti-core.mjs";
+import { isId } from "./homfetti-letters.mjs";
 
 const mem = new Map(); let n = 0;
 export function letterStore() {
@@ -22,3 +24,16 @@ export async function wipe(s, id) {
   for (const p of await names(s, id)) await s.delete(`lm/${id}/${p}`);
   await s.delete("lt/" + id);
 }
+
+export const read = async (s, id) => (isId(id) ? (await s.getWithMetadata("lt/" + id, { type: "json" }))?.data || null : null);
+export async function change(s, key, make, fn) {
+  for (let i = 0; i < 6; i++) {
+    const r = await s.getWithMetadata(key, { type: "json" });
+    if (!r && !make) throw new HttpError(404, "We couldn't find that letter.");
+    const d = r?.data || make(), out = await fn(d);
+    if ((await s.setJSON(key, d, r ? { onlyIfMatch: r.etag } : { onlyIfNew: true })).modified) return out;
+    await new Promise((ok) => setTimeout(ok, 30 + Math.random() * 90));
+  }
+  throw new HttpError(409, "Please try again.");
+}
+export const count = (s, key, max) => change(s, key, () => ({ n: 0 }), (c) => { if (++c.n > max) throw new HttpError(429, "That's a lot of letters for one day. Please try again tomorrow."); });

@@ -4,25 +4,13 @@
 import { HttpError, hash } from "../lib/homfetti-core.mjs";
 import * as L from "../lib/homfetti-letters.mjs";
 import * as V from "../lib/homfetti-voice.mjs";
-import { letterStore, names, wipe } from "../lib/homfetti-letter-store.mjs";
+import { storyOn } from "../lib/homfetti-story.mjs";
+import { letterStore, names, wipe, read, change, count } from "../lib/homfetti-letter-store.mjs";
 
 export const config = { path: "/api/homfetti-letters" };
 
 const HEAD = { "cache-control": "no-store", "x-robots-tag": "noindex", "x-content-type-options": "nosniff" };
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { ...HEAD, "content-type": "application/json; charset=utf-8" } });
-
-const read = async (s, id) => (L.isId(id) ? (await s.getWithMetadata("lt/" + id, { type: "json" }))?.data || null : null);
-async function change(s, key, make, fn) {
-  for (let i = 0; i < 6; i++) {
-    const r = await s.getWithMetadata(key, { type: "json" });
-    if (!r && !make) throw new HttpError(404, "We couldn't find that letter.");
-    const d = r?.data || make(), out = await fn(d);
-    if ((await s.setJSON(key, d, r ? { onlyIfMatch: r.etag } : { onlyIfNew: true })).modified) return out;
-    await new Promise((ok) => setTimeout(ok, 30 + Math.random() * 90));
-  }
-  throw new HttpError(409, "Please try again.");
-}
-const count = (s, key, max) => change(s, key, () => ({ n: 0 }), (c) => { if (++c.n > max) throw new HttpError(429, "That's a lot of letters for one day. Please try again tomorrow."); });
 
 // The secret words, with few tries, so nobody can guess their way to someone's voice.
 async function unlock(s, code, ip) {
@@ -44,7 +32,7 @@ async function post(s, body, ip) {
       await s.setJSON(`x/${L.day(letter.exp + 864e5)}/${letter.id}`, 1);
       return { id: letter.id, key, owner };
     }
-    case "voiceInfo": return { ready: V.ready(), name: V.ready() ? V.voiceName() : "", natural: V.natural() };
+    case "voiceInfo": return { ready: V.ready(), name: V.ready() ? V.voiceName() : "", natural: V.natural(), story: storyOn() };
     case "voiceUnlock": { await unlock(s, body.code, ip); return { ok: true, name: V.voiceName() }; }
     case "speak": {
       // One line at a time. With id and owner it goes into the letter; without them it comes back to listen to first.

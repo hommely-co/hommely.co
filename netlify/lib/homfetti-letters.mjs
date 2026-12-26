@@ -5,7 +5,7 @@ import { HttpError, id, hash } from "./homfetti-core.mjs";
 export const TEMPLATES = ["card", "classic", "voice", "video", "reel", "album", "chronicle"];
 export const COLORS = ["rose", "night", "sunny", "lilac"];
 export const SCENES = ["winter", "garden"];
-export const READERS = ["quiet", "pip", "own", "flit", "spark", "woman", "man", "me"];
+export const READERS = ["quiet", "pip", "own", "flit", "spark", "woman", "man", "story", "me"];
 export const LANGS = ["en", "es", "fr"];
 export const REACTIONS = ["love", "laugh", "tears", "hug"];
 export const LIMIT = { photos: 12, videoParts: 16, photoBytes: 1.6e6, partBytes: 2.6e6, pages: 12, text: 3000, days: 90, draftDays: 1, perIpDay: 15, allDay: 250 };
