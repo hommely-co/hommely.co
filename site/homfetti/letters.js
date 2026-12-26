@@ -507,7 +507,7 @@
       a.push(["quiet", "Music and words"]); return a;
     }
     function drawReaders() {
-      var list = choices(); if (!list.some(function (q) { return q[0] === d.reader; })) d.reader = tale() && kind === "chronicle" ? "story" : nat() ? "pip" : list[0][0];
+      var list = choices(); if (!list.some(function (q) { return q[0] === d.reader; })) d.reader = tale() ? "story" : nat() ? "pip" : list[0][0];
       readers.hidden = list.length < 2; readBox.hidden = d.reader !== "own";
       readers.replaceChildren(h("h3", { text: kind === "voice" ? "Who delivers it?" : "Whose voice reads it?" }),
         h("div", { class: "typepick", role: "group", "aria-label": "Whose voice reads it" }, list.map(function (q) {
@@ -542,7 +542,7 @@
     }
     function say1(x) { return voice1(x).then(function (r) { return r.ok ? r.blob() : answer(r); }).then(function (b) { return new Blob([b], { type: "audio/mpeg" }); }); }
     var readBox = h("div", { class: "stack", style: "gap:6px" });
-    api({ op: "voiceInfo" }).then(function (v) { var was = d.reader; vinfo = v; if (old.reader && !d.hello && !d.read) d.reader = old.reader; else if (tale() && kind === "chronicle" && !d.hello && !d.read) d.reader = "story"; else if (nat() && was === "own" && !d.hello && !d.read) d.reader = "pip"; if (!mic) { drawReaders(); draw(); } }, function () {});
+    api({ op: "voiceInfo" }).then(function (v) { var was = d.reader; vinfo = v; if (old.reader && old.kind === kind && !d.hello && !d.read) d.reader = old.reader; else if (tale() && !d.hello && !d.read) d.reader = "story"; else if (nat() && was === "own" && !d.hello && !d.read) d.reader = "pip"; if (!mic) { drawReaders(); draw(); } }, function () {});
     function linesFor(letter) { return d.reader === "me" || d.reader === "story" || (d.reader !== "quiet" && nat()) ? show(letter, function () { return new Promise(function () {}); }, { list: true }) : []; }
     function voiced() { if (d.reader === "me" && !vcode()) throw new Error("Type the secret words to use this voice, or choose another voice."); }
     var content = h("div", { class: "stack" });
