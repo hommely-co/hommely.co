@@ -4,7 +4,7 @@
   "type": "module",
   "description": "hommely.co: static magazine pages plus Netlify Functions (Homfetti gift groups)",
   "scripts": {
-    "test": "node scripts/homfetti-test.mjs && node scripts/homfetti-games-test.mjs && node scripts/homfetti-account-test.mjs && node scripts/homfetti-bird-test.mjs && node scripts/homfetti-letters-test.mjs && node scripts/homfetti-story-test.mjs"
+    "test": "node scripts/homfetti-test.mjs && node scripts/homfetti-games-test.mjs && node scripts/homfetti-account-test.mjs && node scripts/homfetti-bird-test.mjs && node scripts/homfetti-letters-test.mjs && node scripts/homfetti-story-test.mjs && node scripts/homfetti-writer-test.mjs"
   },
   "engines": {
     "node": ">=20"

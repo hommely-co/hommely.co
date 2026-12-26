@@ -1,6 +1,6 @@
 // Quick checks for optional sign-in: node scripts/homfetti-account-test.mjs
 import assert from "node:assert/strict";
-import { cleanEmail, newPepper, accountId, newLogin, makeCode, checkCode, count, newAccount, openSession, checkSession, closeSession, merge, LIMITS } from "../netlify/lib/homfetti-account.mjs";
+import { cleanEmail, newPepper, accountId, newLogin, makeCode, checkCode, count, newAccount, openSession, checkSession, closeSession, merge, mergeLetters, LIMITS } from "../netlify/lib/homfetti-account.mjs";
 assert.equal(cleanEmail("  Ana@Mail.COM "), "ana@mail.com");
 for (const e of ["", "ana", "a@b", "a@b.com,c@d.com", "a b@c.com", "<a@b.com>", null]) assert.throws(() => cleanEmail(e));
 const p = newPepper(); assert.equal(accountId("a@b.co", p), accountId("a@b.co", p)); assert.notEqual(accountId("a@b.co", p), accountId("a@b.co", newPepper()));
@@ -24,4 +24,8 @@ merge(a, { groups: { [A]: g("a") }, back: { [A]: 1 } }); assert.ok(a.groups[A], 
 merge(a, { gone: { [A]: "z".repeat(24) } }); assert.ok(a.groups[A], "an old link going away leaves the new one");
 merge(a, { groups: { [A]: g("d", { memberId: "other123" }) } }); assert.equal(a.groups[A].key[0], "a");
 merge(a, { groups: { [A]: g("e", { memberId: "boss1234", admin: true }) } }); assert.equal(a.groups[A].key[0], "e");
+const lt = (c, at = Date.now()) => ({ key: c.repeat(20), owner: c.repeat(24), to: "Leo", template: "classic", at }), L1 = "a".repeat(10), L2 = "b".repeat(10), b2 = newAccount();
+mergeLetters(b2, { letters: { [L1]: lt("k"), [L2]: lt("m"), bad: lt("x"), cccccccccc: { key: "no" }, dddddddddd: lt("d", Date.now() - 95 * 864e5) } }); assert.deepEqual(Object.keys(b2.letters).sort(), [L1, L2]);
+mergeLetters(b2, { letters: { [L1]: lt("z") } }); assert.equal(b2.letters[L1].key[0], "k", "never overwritten");
+mergeLetters(b2, { lettersGone: [L1] }); mergeLetters(b2, { letters: { [L1]: lt("k") } }); assert.deepEqual(Object.keys(b2.letters), [L2], "deleted stays deleted"); mergeLetters(newAccount(), {}); mergeLetters(b2, { letters: "x", lettersGone: 5 });
 console.log("homfetti: sign-in ok");

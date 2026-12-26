@@ -9,7 +9,7 @@ const tell = ask(api), post = async (b) => (await ask(letters)(b)).json();
 assert.deepEqual(breaths("Hi, Leo! Once upon a time...").map((x) => x.text), ["Hi, Leo!", "Once upon a time."]);
 for (const t of ["word ".repeat(150), "x".repeat(700), "a, ".repeat(200)]) for (const p of breaths(t)) assert.ok(p.text.length <= 100, "short breaths");
 assert.equal(breaths("... !!").length, 0); assert.equal(breaths("💙 🎁").length, 0);
-assert.deepEqual(breaths("Hello, Luan! 💙 It is Grandma! 👨‍👩‍👧").map((x) => x.text), ["Hello, Luan!", "It is Grandma!"], "emojis are not read");
+assert.deepEqual(breaths("Hello, Leo! 💙 It is Grandma! 👨‍👩‍👧").map((x) => x.text), ["Hello, Leo!", "It is Grandma!"], "emojis are not read");
 assert.ok((await sounds("I have a letter for you.", "en")).length > 10); assert.ok((await sounds("Tengo una carta", "es")).length > 8);
 let r = await tell({ op: "speak", lang: "en", text: "One night it snowed. Leo saw a bird!" }); assert.equal(r.status, 202, "keeps going later");
 r = await tell({ op: "speak", lang: "en", text: "One night it snowed. Leo saw a bird!" }); assert.equal(r.status, 200); assert.ok((await r.arrayBuffer()).byteLength > 500);
@@ -20,4 +20,9 @@ assert.equal((await tell({ op: "speak", text: "Hello.", id: a.id, owner: a.owner
 const sealed = { op: "seal", id: a.id, owner: a.owner, template: "chronicle", to: "Leo", from: "Ana", lang: "en", color: "night", reader: "story", said: ["Hello."], pages: [{ text: "Hi" }] };
 await post(sealed); const o = await post({ op: "open", id: a.id, key: a.key }); assert.equal(o.letter.reader, "story"); assert.deepEqual(o.letter.said, ["Hello."]);
 let last; for (let i = 0; i < 12; i++) last = await tell({ op: "speak", text: "Number " + i + " " + "word ".repeat(12) }); assert.equal(last.status, 429, "monthly limit");
+// The premium narrator, when it's set up
+process.env.ELEVENLABS_API_KEY = "k"; process.env.HOMFETTI_STORY_VOICE = "voice1"; process.env.HOMFETTI_STORY_DIR = "/none"; const said = [];
+globalThis.fetch = async (u, o) => { said.push([String(u), JSON.parse(o.body).text]); return new Response(new Int16Array(2400).fill(900).buffer); };
+for (let i = 0; i < 4; i++) { r = await tell({ op: "speak", lang: "en", text: "It snowed, and we laughed. Leo saw a bird." }); if (r.status !== 202) break; }
+assert.equal(r.status, 200); assert.deepEqual(said.map((x) => x[1]), ["It snowed, and we laughed.", "Leo saw a bird."]); assert.match(said[0][0], /voice1\?output_format=pcm_24000/);
 console.log("homfetti: story voice ok");

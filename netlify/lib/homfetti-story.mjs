@@ -10,9 +10,11 @@ import os from "node:os";
 
 export const storyOn = () => process.env.HOMFETTI_STORY !== "off";
 export const storyMonthly = () => Number(process.env.HOMFETTI_STORY_MONTHLY) || 120000; // characters; about 30 of Netlify's credits
-const HOW = { en: ["en-us", "af_heart", 0.84], es: ["es-419", "ef_dora", 0.86], fr: ["fr-fr", "ff_siwis", 0.86] };
+const HOW = { en: ["en-us", "af_heart", 0.92], es: ["es-419", "ef_dora", 0.92], fr: ["fr-fr", "ff_siwis", 0.92] };
 const how = (lang) => HOW[lang] || HOW.en;
-export const storyKey = (lang) => "story3|" + how(lang).join("|");
+// A premium narrator instead, when the owner sets ELEVENLABS_API_KEY and HOMFETTI_STORY_VOICE (the id of any voice in that account).
+export const narrator = () => (process.env.ELEVENLABS_API_KEY ? (process.env.HOMFETTI_STORY_VOICE || "").trim() : "");
+export const storyKey = (lang) => "story4|" + (narrator() || how(lang).join("|"));
 
 // ---- Where to breathe ----
 // "One night, ..." -> [{ text, pause }], pause in seconds after that part.
@@ -21,15 +23,16 @@ export function breaths(text) {
   for (const m of text.replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\u200d\ufe0f\u{1F1E6}-\u{1F1FF}]/gu, " ").replace(/\s+/g, " ").matchAll(/([^.!?…]+)([.!?…]*["”»')]*)\s*/g)) {
     const body = m[1].trim(), end = m[2]; if (!/[\p{L}\p{N}]/u.test(body)) continue;
     const parts = []; let rest = body;
-    for (;;) { // breathe at a comma when there's enough on both sides
+    for (;;) { // a long sentence is made in two parts, at a comma if there is one
       let cut = -1;
-      for (const c of rest.matchAll(/[,;:]\s/g)) if (c.index >= 16 && rest.length - c.index > 16) { cut = c.index; break; }
-      if (cut < 0) { if (rest.length <= 84) break; cut = rest.lastIndexOf(" ", 76); if (cut < 30) cut = Math.min(rest.length, 76); }
+      if (rest.length <= 96) break;
+      for (const c of rest.matchAll(/[,;:]\s/g)) if (c.index >= 24 && c.index <= 90 && rest.length - c.index > 16) cut = c.index;
+      if (cut < 0) { cut = rest.lastIndexOf(" ", 76); if (cut < 30) cut = Math.min(rest.length, 76); }
       const soft = /[,;:]/.test(rest[cut]);
-      parts.push({ text: rest.slice(0, cut + (soft ? 1 : 0)).trim(), pause: soft ? 0.42 : 0.12 }); rest = rest.slice(cut + 1).trim();
+      parts.push({ text: rest.slice(0, cut + (soft ? 1 : 0)).trim(), pause: soft ? 0.22 : 0.06 }); rest = rest.slice(cut + 1).trim();
       if (!rest) break;
     }
-    if (rest) parts.push({ text: rest + (end.replace(/[^.!?…]/g, "").slice(0, 1) || "."), pause: /\.\.|…/.test(end) ? 1.05 : /[!?]/.test(end) ? 0.85 : 0.75 });
+    if (rest) parts.push({ text: rest + (end.replace(/[^.!?…]/g, "").slice(0, 1) || "."), pause: /\.\.|…/.test(end) ? 1.35 : 1.05 });
     out.push(...parts);
   }
   if (out.length) out.at(-1).pause = 0.35;
@@ -99,6 +102,7 @@ async function wake() {
 // One breath of the story as 16-bit sound, 24,000 a second.
 export async function tell(text, lang) {
   if (process.env.HOMFETTI_MEMORY && !process.env.HOMFETTI_STORY_DIR) return new Int16Array(2400).map((_, i) => Math.sin(i / 9) * 8000); // tests
+  if (narrator()) return (await import("./homfetti-voice.mjs")).narrate(text, narrator());
   engine ||= wake(); let e; try { e = await engine; } catch (x) { engine = null; throw x; }
   const [, voice, speed] = how(lang), t = (tables[voice] ||= await table(voice)), ids = await sounds(text, lang);
   if (!ids.length) return new Int16Array(0);

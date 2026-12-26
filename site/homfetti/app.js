@@ -230,25 +230,31 @@
   }
   function sync() {
     var m = meGet(); if (!m) return Promise.resolve();
-    var groups = saved(), gone = m.gone || {}, back = m.back || {};
-    return api({ op: "sync", acct: m.acct, token: m.token, groups: groups, gone: gone, back: back }).then(function (r) {
+    var groups = saved(), gone = m.gone || {}, back = m.back || {}, letters = window.HomfettiLetters.mine(), lgone = m.lgone || [];
+    return api({ op: "sync", acct: m.acct, token: m.token, groups: groups, gone: gone, back: back, letters: letters, lettersGone: lgone }).then(function (r) {
       var now = meGet(); if (!now || now.token !== m.token) return;
       Object.keys(gone).forEach(function (k) { if (now.gone && now.gone[k] === gone[k]) delete now.gone[k]; });
       Object.keys(back).forEach(function (k) { if (now.back) delete now.back[k]; });
+      if (now.lgone) now.lgone = now.lgone.filter(function (k) { return lgone.indexOf(k) < 0; });
       meSet(now);
+      var newLetters = window.HomfettiLetters.take(r.letters, letters);
       var a = document.activeElement, typing = a && /INPUT|TEXTAREA|SELECT/.test(a.tagName);
-      if (takeGroups(r.groups, groups) && !typing && /^(#\/(mine)?)?$/.test(location.hash)) route();
-    }, function (e) { if (e.status === 401) { meSet(null); if (location.hash === "#/mine") route(); } });
+      if ((takeGroups(r.groups, groups) || newLetters) && !typing && /^(#\/(mine|events|games|letters|me)?)?$/.test(location.hash)) route();
+    }, function (e) { if (e.status === 401) { meSet(null); if (location.hash === "#/me") route(); } });
   }
   document.addEventListener("visibilitychange", function () { if (!document.hidden) sync(); });
+
+  // Letters tell the account when one is sent or deleted.
+  function letterGone(id) { var m = meGet(); if (!m) return; m.lgone = (m.lgone || []).concat(id); meSet(m); clearTimeout(syncSoon); syncSoon = setTimeout(sync, 400); }
+  function letterSent() { if (meGet()) { clearTimeout(syncSoon); syncSoon = setTimeout(sync, 400); } }
 
   function signinCard() {
     var from = "";
     var box = h("div"), m = meGet(), email = "";
     function show() { box.replaceChildren(h.apply(null, ["div", { class: "card stack" }].concat([].slice.call(arguments)))); }
     if (m) {
-      show(h("h3", { text: "You're signed in" }), h("p", { text: "Your groups are saved to " + m.email + " and show up wherever you sign in." }),
-        h("div", { class: "row" }, h("button", { class: "btn ghost sm", onclick: function () { api({ op: "signout", acct: m.acct, token: m.token }).catch(function () {}); meSet(null); toast("Signed out. Your groups stay on this device."); route(); } }, "Sign out")));
+      show(h("h3", { text: "You're signed in" }), h("p", { text: "Your letters, events and games are saved to " + m.email + " and show up wherever you sign in." }),
+        h("div", { class: "row" }, h("button", { class: "btn ghost sm", onclick: function () { api({ op: "signout", acct: m.acct, token: m.token }).catch(function () {}); meSet(null); toast("Signed out. Everything stays on this device."); route(); } }, "Sign out")));
       return box;
     }
     function form(btnText, busyText, onsend, err, kids) {
@@ -261,7 +267,7 @@
     function start() { return api({ op: "signinStart", email: email }); }
     function askEmail() {
       var i, err = h("p", { class: "err", role: "alert" });
-      show(h("h3", { text: "See your groups everywhere" }), h("p", { text: "Sign in once here, in the app and on your computer, and you'll have the same groups in all of them. No password: we email you a code." }),
+      show(h("h3", { text: "One sign-in for everything" }), h("p", { text: "Keep your letters, events and games together, on your phone and your computer. No password: we email you a code." }),
         form("Email me a code", "Sending...", function () { email = i.value.trim(); return start().then(askCode); }, err,
           h("label", null, "Your email", i = h("input", { id: "me-email", type: "email", required: true, maxlength: 200, autocomplete: "email", placeholder: "you@example.com", value: email || null }))));
     }
@@ -270,8 +276,9 @@
       show(h("h3", { text: "Check your email" }), h("p", { text: "We sent a 6-digit code to " + email + "." + (from ? " The email comes from " + from + "." : "") + " If you don't see it, look in your spam folder." }),
         form("Sign in", "Signing in...", function () {
           var groups = saved(), back = {}; Object.keys(groups).forEach(function (k) { back[k] = 1; });
-          return api({ op: "signinCheck", email: email, code: i.value, groups: groups, back: back }).then(function (r) {
-            meSet({ acct: r.acct, token: r.token, email: email }); takeGroups(r.groups, groups);
+          var letters = window.HomfettiLetters.mine();
+          return api({ op: "signinCheck", email: email, code: i.value, groups: groups, back: back, letters: letters }).then(function (r) {
+            meSet({ acct: r.acct, token: r.token, email: email }); takeGroups(r.groups, groups); window.HomfettiLetters.take(r.letters, letters);
             toast("You're signed in!"); route();
           });
         }, err, h("label", null, "Your code", i = h("input", { id: "me-code", required: true, inputmode: "numeric", autocomplete: "one-time-code", maxlength: 9, placeholder: "123456" }))),
@@ -280,8 +287,9 @@
           h("button", { type: "button", class: "btn ghost sm", onclick: askEmail }, "Change email")));
       i.focus();
     }
-    // Shown only once the site can send emails.
-    api({ op: "signinInfo" }).then(function (r) { from = r.from || ""; if (r.ready) askEmail(); }).catch(function () {});
+    show(h("h3", { text: "One sign-in for everything" }), h("p", { class: "muted", text: "One moment..." }));
+    api({ op: "signinInfo" }).then(function (r) { from = r.from || ""; if (r.ready) askEmail(); else later("Sign-in opens soon. Until then, everything you make is saved on this device."); }).catch(function (e) { later(e.message); });
+    function later(t) { show(h("h3", { text: "One sign-in for everything" }), h("p", { text: t })); }
     return box;
   }
 
@@ -291,12 +299,17 @@
   function route() {
     clearInterval(poll); poll = null; window.HomfettiLetters.close();
     var p = (location.hash || "#/").slice(1).split("/").filter(Boolean);
+    var here = !p.length ? "home" : /^(letters|letter|l|story)$/.test(p[0]) ? "letters" : p[0] === "games" || (p[0] === "g" && p[2] === "games") || p[1] === "game-night" ? "games" : /^(mine|events|new|g)$/.test(p[0]) ? "events" : p[0] === "me" ? "me" : "";
+    [].forEach.call(document.querySelectorAll("[data-nav]"), function (a) { if (a.getAttribute("data-nav") === here) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    document.getElementById("nav-me").textContent = meGet() ? "My stuff" : "Sign in";
     window.scrollTo(0, 0);
     if (!p.length) return home();
     if (p[0] === "new") return newGroup(p[1]);
-    if (p[0] === "mine") return mine();
+    if (p[0] === "mine" || p[0] === "events") return mine();
+    if (p[0] === "games") return gameTime();
+    if (p[0] === "me") return myStuff();
     if (p[0] === "privacy") return privacy();
-    if (p[0] === "letters" || p[0] === "letter" || p[0] === "l") return window.HomfettiLetters.route(p, LX());
+    if (p[0] === "letters" || p[0] === "letter" || p[0] === "l" || p[0] === "story") return window.HomfettiLetters.route(p, LX());
     if (p[0] === "g" && p[1]) {
       var gid = p[1].toLowerCase();
       if (p[2] === "k" && p[3]) {
@@ -310,7 +323,7 @@
     }
     home();
   }
-  function LX() { return { h: h, img: img, say: say, toast: toast, copy: copy, sendButtons: sendButtons, render: render, go: go, title: title, base: base }; } // for letters.js
+  function LX() { return { h: h, img: img, say: say, toast: toast, copy: copy, sendButtons: sendButtons, render: render, go: go, title: title, base: base, letterGone: letterGone, letterSent: letterSent, signinHint: signinHint }; } // for letters.js
   window.addEventListener("hashchange", route);
   window.addEventListener("unhandledrejection", function (e) { if (e.reason && e.reason.handled) e.preventDefault(); });
   function go(hash) { if (location.hash === hash) route(); else location.hash = hash; }
@@ -326,14 +339,22 @@
     });
     var mineList = Object.keys(saved());
     render(h("div", null,
+      h("section", { class: "wrap welcome stack" },
+        h("h1", { text: "What would you like to do?" }),
+        h("div", { class: "doors" },
+          h("a", { class: "bigdoor", href: "#/letters", style: "--d:var(--flit-d)" }, img("flit"), h("b", { text: "Send a letter" }), h("span", { text: "Your memories, told like a story that opens with a press." })),
+          h("a", { class: "bigdoor", href: "#/new", style: "--d:var(--spark-d)" }, img("spark"), h("b", { text: "Create an event" }), h("span", { text: "Invitations, wish lists and gift draws for any celebration." })),
+          h("a", { class: "bigdoor", href: "#/games", style: "--d:var(--teal-d)" }, img("pip"), h("b", { text: "Play a game" }), h("span", { text: "Family games, everyone on their own phone." }))),
+        h("div", { class: "row" }, mineList.length ? h("a", { class: "btn ghost sm", href: "#/events" }, "My events (" + mineList.length + ")") : null, Object.keys(window.HomfettiLetters.mine()).length ? h("a", { class: "btn ghost sm", href: "#/letters" }, "My letters (" + Object.keys(window.HomfettiLetters.mine()).length + ")") : null, h("a", { class: "btn ghost sm", href: "#/me" }, meGet() ? "My stuff" : "Sign in"))
+      ),
       h("section", { class: "wrap hero" },
         h("div", null,
           h("p", { class: "kick", text: "Less gift stress. More confetti moments." }),
-          h("h1", null, "Free Secret Santa generator, wish lists ", h("em", { text: "& gift exchanges" })),
+          h("h2", { class: "h1" }, "Free Secret Santa generator, wish lists ", h("em", { text: "& gift exchanges" })),
           h("p", { class: "lead", text: "Draw names online with exclusions, share wish lists from any store, keep gifts a surprise and send invitations, for Christmas and every celebration of the year. No email, no sign-up, works on any phone or computer." }),
           h("div", { class: "row" },
-            h("a", { class: "btn spark", href: "#/new" }, "Start a group"),
-            mineList.length ? h("a", { class: "btn ghost", href: "#/mine" }, "My groups (" + mineList.length + ")") : h("a", { class: "btn ghost", href: "#how" , onclick: function (e) { e.preventDefault(); document.getElementById("how").scrollIntoView({ behavior: "smooth" }); } }, "How it works")
+            h("a", { class: "btn spark", href: "#/new" }, "Create an event"),
+            mineList.length ? h("a", { class: "btn ghost", href: "#/events" }, "My events (" + mineList.length + ")") : h("a", { class: "btn ghost", href: "#how" , onclick: function (e) { e.preventDefault(); document.getElementById("how").scrollIntoView({ behavior: "smooth" }); } }, "How it works")
           ),
           h("div", { style: "margin-top:26px" }, say("pip", "Hi, I'm Pip! I'm in charge around here. I keep the lists tidy, the draws fair and every surprise a surprise. Pick a celebration and I'll get the confetti ready."))
         ),
@@ -351,10 +372,10 @@
       ),
       h("section", { class: "wrap section", id: "games" },
         h("h2", { text: "Family game night" }),
-        h("p", { class: "muted", text: "Four games to play together, each person on their own phone, in the same room or far apart. Start a group, share the link and open the Games tab." }),
-        window.HomfettiGames.shelf(h, img, function () { go("#/new/game-night"); }),
+        h("p", { class: "muted", text: "Four games to play together, each person on their own phone, in the same room or far apart. Start a game night and share the link." }),
+        window.HomfettiGames.shelf(h, img, function () { go("#/games"); }),
         window.HomfettiGames.howTo(h),
-        mineList.length ? h("div", { class: "row", style: "margin-top:16px" }, h("a", { class: "btn flit", href: mineList.length === 1 ? "#/g/" + mineList[0] + "/games" : "#/mine" }, "Play with my group")) : null
+        mineList.length ? h("div", { class: "row", style: "margin-top:16px" }, h("a", { class: "btn flit", href: "#/games" }, "Play now")) : null
       ),
       h("section", { class: "wrap section", id: "ideas" },
         h("h2", { text: "Spark's shopping lists" }),
@@ -374,7 +395,7 @@
         h("h2", { text: "How it works" }),
         h("p", { class: "muted", text: "Ready in two minutes. Friends join from their own phones." }),
         h("ol", { class: "steps" },
-          h("li", null, h("b", { text: "Start a group." }), " Pick the celebration, the date and the budget."),
+          h("li", null, h("b", { text: "Create an event." }), " Pick the celebration, the date and the budget."),
           h("li", null, h("b", { text: "Invite everyone." }), " Flit sends the link by WhatsApp, email or text, or prints an invitation."),
           h("li", null, h("b", { text: "Make wish lists." }), " Add gifts from any store, or favours and chores. Kids can have lists too."),
           h("li", null, h("b", { text: "Draw and give." }), " Pip draws names in secret, and bought gifts disappear from the owner's view.")
@@ -420,7 +441,7 @@
 
   // ---------- Create ----------
   function newGroup(type) {
-    title("Start a group");
+    title("Create an event");
     var sel = T[type] ? type : null; // nothing picked until they choose: not every celebration is Secret Santa
     var err = h("p", { class: "err", role: "alert" });
     var f = {};
@@ -487,7 +508,7 @@
             return pr.then(function () { st.op = "act"; st.groupId = r.groupId; st.memberId = r.memberId; st.key = r.key; return api(st).catch(function () {}); });
           }, Promise.resolve()).then(function () { go("#/g/" + r.groupId + (T[sel].game ? "/games" : "")); });
         })
-        .catch(function (x) { err.textContent = x.message; btn.disabled = false; btn.textContent = "Create my group"; });
+        .catch(function (x) { err.textContent = x.message; btn.disabled = false; btn.textContent = "Create my event"; });
     } },
       h("div", { class: "stack", style: "gap:8px" }, h("b", { text: "Pick your celebration" }), chips),
       lettersRow,
@@ -504,32 +525,63 @@
       h("label", null, "Where ", h("small", { text: "(optional)" }), f.place = h("input", { maxlength: 120, placeholder: "Grandma's house, or online" })),
       h("label", null, "A note for everyone ", h("small", { text: "(optional)" }), f.note = h("textarea", { maxlength: 600, placeholder: "Bring your ugliest sweater!" })),
       err,
-      h("button", { class: "btn spark", type: "submit" }, "Create my group"),
-      h("p", { class: "small muted", text: "No account or password needed. You'll get a private link to come back to your group from any device." })
+      h("button", { class: "btn spark", type: "submit" }, "Create my event"),
+      h("p", { class: "small muted", text: "No account or password needed. You'll get a private link to come back to your event from any device." })
     );
     paint();
-    render(h("div", { class: "wrap pad narrow stack" }, h("h1", { text: "Let's celebrate!" }), form));
+    render(h("div", { class: "wrap pad narrow stack" }, h("h1", { text: "Create an event" }), form));
     if (sel) f.me.focus(); // otherwise the phone scrolls past the choices
   }
 
-  // ---------- My groups ----------
-  function mine() {
-    title("My groups");
+  // ---------- My events, game time, my stuff ----------
+  function groupRows(ids, open, tab) {
     var s = saved();
-    var ids = Object.keys(s).sort(function (a, b) { return (s[b].seen || 0) - (s[a].seen || 0); });
+    return h("ul", { class: "people" }, ids.map(function (gid) {
+      var g = s[gid];
+      return h("li", { class: "person" },
+        h("div", null, h("a", { class: "nm", href: "#/g/" + gid + tab, text: g.name || "Event" }), h("div", { class: "small muted", text: [T[g.type] ? T[g.type].label : "", g.date ? niceDate(g.date) : "", g.me ? "you're " + g.me : ""].filter(Boolean).join(" · ") })),
+        h("a", { class: "btn sm", href: "#/g/" + gid + tab }, open));
+    }));
+  }
+  function mineIds(games) { var s = saved(); return Object.keys(s).filter(function (k) { return games === undefined || (s[k].type === "game-night") === games; }).sort(function (a, b) { return (s[b].seen || 0) - (s[a].seen || 0); }); }
+  function signinHint() { return meGet() ? null : h("div", { class: "card row", style: "justify-content:space-between" }, h("p", { style: "margin:0;flex:1 1 200px", text: "Sign in once to keep your letters, events and games together on every device." }), h("a", { class: "btn flit sm", href: "#/me" }, "Sign in")); }
+  function mine() {
+    title("Events");
+    var ids = mineIds(false);
     render(h("div", { class: "wrap pad narrow stack" },
-      h("h1", { text: "My groups" }),
-      ids.length ? h("ul", { class: "people" }, ids.map(function (gid) {
-        var g = s[gid];
-        return h("li", { class: "person" },
-          h("div", null, h("a", { class: "nm", href: "#/g/" + gid, text: g.name || "Group" }), h("div", { class: "small muted", text: [T[g.type] ? T[g.type].label : "", g.date ? niceDate(g.date) : "", g.me ? "you're " + g.me : ""].filter(Boolean).join(" · ") })),
-          h("a", { class: "btn sm", href: "#/g/" + gid }, "Open")
-        );
-      })) : say("pip", "No groups on this device yet. Start one, or open the invitation link a friend sent you."),
-      signinCard(),
-      h("p", { class: "small muted", text: "Groups are remembered on this device. On a new phone or computer, open your personal link (it's on your group's Home tab) and Pip will remember you there too." }),
-      h("div", { class: "row" }, h("a", { class: "btn spark", href: "#/new" }, "Start a group"), h("a", { class: "btn ghost", href: "#/letters" }, "My letters"))
-    ));
+      h("h1", { text: "Events" }),
+      h("p", { class: "muted", text: "Birthdays, Secret Santa, baby showers, dinners: send invitations, share wish lists and draw names." }),
+      h("div", { class: "row" }, h("a", { class: "btn spark", href: "#/new" }, "Create an event")),
+      h("h2", { text: "My events" }),
+      ids.length ? groupRows(ids, "Open", "") : say("pip", "No events here yet. Create one, or open the invitation link a friend sent you."),
+      signinHint()));
+  }
+  function gameTime() {
+    title("Games");
+    var nights = mineIds(true), others = mineIds(false), me, nm, s = saved(), last = mineIds()[0], err = h("p", { class: "err", role: "alert" });
+    var form = h("form", { class: "card stack", onsubmit: function (e) {
+      e.preventDefault(); err.textContent = ""; var b = form.querySelector("button"); b.disabled = true; b.textContent = "Setting up the table...";
+      api({ op: "create", type: "game-night", name: nm.value.trim() || me.value.trim() + "'s game night", organizer: me.value, date: "", budget: "", place: "", note: "", honoree: "", gifts: false }).then(function (r) {
+        save(r.groupId, { memberId: r.memberId, key: r.key, name: r.view.group.name, type: r.view.group.type, date: "", me: r.view.me.name, admin: true }); current.fresh = r.groupId; go("#/g/" + r.groupId + "/games");
+      }).catch(function (x) { err.textContent = x.message; b.disabled = false; b.textContent = "Start playing"; });
+    } }, h("h2", { text: "Start a new game" }),
+      h("div", { class: "grid2" }, h("label", null, "Your name", me = h("input", { id: "gt-me", required: true, maxlength: 40, autocomplete: "given-name", placeholder: "Grandma" })), h("label", null, h("span", null, "Name of the game night ", h("small", { text: "(optional)" })), nm = h("input", { maxlength: 60, autocomplete: "off", placeholder: "Our Friday game night" }))),
+      err, h("div", { class: "row" }, h("button", { class: "btn teal", type: "submit" }, "Start playing")), h("p", { class: "small muted", text: "Then share the link. Everyone joins from their own phone, with nothing to download." }));
+    if (last && s[last].me) me.value = s[last].me;
+    render(h("div", { class: "wrap pad stack" }, h("h1", { text: "Game time!" }), form,
+      nights.length ? h("h2", { text: "My game nights" }) : null, nights.length ? groupRows(nights, "Play", "/games") : null,
+      others.length ? h("h2", { text: "Play with my events" }) : null, others.length ? groupRows(others, "Play", "/games") : null,
+      h("h2", { text: "The four games" }), window.HomfettiGames.shelf(h, img, function () { form.scrollIntoView({ behavior: "smooth", block: "center" }); me.focus({ preventScroll: true }); }), window.HomfettiGames.howTo(h), signinHint()));
+  }
+  function myStuff() {
+    var m = meGet(), n = Object.keys(window.HomfettiLetters.mine()).length, ev = mineIds(false).length, ga = mineIds(true).length;
+    title(m ? "My stuff" : "Sign in");
+    function go1(href, name, count, none) { return h("a", { class: "tile", href: href }, h("b", { text: name + (count ? " (" + count + ")" : "") }), h("span", { text: count ? "Open" : none })); }
+    render(h("div", { class: "wrap pad narrow stack" }, h("h1", { text: m ? "My stuff" : "Sign in" }), m ? null : signinCard(),
+      m ? null : h("h2", { text: "On this device" }),
+      h("div", { class: "tiles" }, go1("#/letters", "My letters", n, "None yet. Send the first one."), go1("#/events", "My events", ev, "None yet. Create one."), go1("#/games", "My games", ga, "None yet. Start playing.")),
+      m ? signinCard() : null,
+      h("p", { class: "small muted", text: "You can use everything without signing in. It's then remembered only on this device." })));
   }
 
   function privacy() {
@@ -540,8 +592,8 @@
       h("div", { class: "card stack" },
         h("p", { text: "Homfetti stores each group's name, date, budget and note, the first names people choose, their wish-list items, who marked what as bought, the secret draw, anonymous questions, and the latest game and family scores. That's it: no phone number or password, and no email address unless you choose to sign in." }),
         h("p", { text: "Each person gets a private link. Anyone who has your personal link can act as you in that group, so share only the group invitation link, never your personal one." }),
-        h("p", { text: "Signing in is optional. If you do, we use your email only to send your sign-in code, through an email service (Bird or Resend), which may keep a record that a code was sent to it. Homfetti keeps a scrambled version of your address and the list of your groups with your private links, so they show up wherever you sign in." }),
-        h("p", { text: "Letters, with their photos, videos and recordings, are kept for 90 days so they can be opened, and then deleted. Anyone with the link can open them. If a letter is read by a cloned voice, its words are sent to a voice service called ElevenLabs to make the recording. If you choose Pip, Flit, Spark or another natural voice, the words of the letter and the names are sent to Google Cloud to make the recording. The Story time voice is made on our own site, without an outside voice service. Whoever sent a letter can delete it at any time, and can see when it was opened and the reaction that was chosen." }),
+        h("p", { text: "Signing in is optional. If you do, we use your email only to send your sign-in code, through an email service (Bird or Resend), which may keep a record that a code was sent to it. Homfetti keeps a scrambled version of your address, and the list of your events, games and sent letters with their private links, so they show up wherever you sign in." }),
+        h("p", { text: "Letters, with their photos, videos and recordings, are kept for 90 days so they can be opened, and then deleted. Anyone with the link can open them. If a letter is read by a cloned voice, its words are sent to a voice service called ElevenLabs to make the recording. If you use the story quiz, your answers and photo captions (never the photos) are sent to an AI service (Claude, by Anthropic, through Netlify) to write the story. If you choose Pip, Flit, Spark or another natural voice, the words of the letter and the names are sent to Google Cloud to make the recording. The Story time voice is made on our own site, without an outside voice service. Whoever sent a letter can delete it at any time, and can see when it was opened and the reaction that was chosen." }),
         h("p", { text: "Your personal links are remembered in this browser so you don't have to sign in. Clearing your browser data forgets them, so keep a copy of your personal link." }),
         h("p", { text: "When you tap a store or idea link, you leave Homfetti; some links are affiliate links that may earn Hommely a small commission at no cost to you." }),
         h("p", null, "Want your group deleted? The organizer can remove people anytime, or ", h("a", { href: "https://hommely.co/contact", text: "contact us" }), " and we'll delete the whole group.")

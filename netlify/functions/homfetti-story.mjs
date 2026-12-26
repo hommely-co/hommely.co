@@ -3,7 +3,7 @@
 import { HttpError, hash } from "../lib/homfetti-core.mjs";
 import * as L from "../lib/homfetti-letters.mjs";
 import * as S from "../lib/homfetti-story.mjs";
-import { cleanText } from "../lib/homfetti-voice.mjs";
+import { cleanText, monthly } from "../lib/homfetti-voice.mjs";
 import { letterStore, read, change, count } from "../lib/homfetti-letter-store.mjs";
 export const config = { path: "/api/homfetti-story" };
 const HEAD = { "cache-control": "no-store", "x-robots-tag": "noindex", "x-content-type-options": "nosniff" };
@@ -25,7 +25,7 @@ async function speak(s, body, ip) {
       const k = `${h}-${i}`; let b = await s.get("tv/" + k, { type: "arrayBuffer" });
       if (!b) {
         if (done.fresh && Date.now() - t0 > HALF) return json(202, { more: true });
-        await change(s, "nv/story/" + d.slice(0, 7), () => ({ n: 0 }), (c) => { if (c.n + p.text.length > S.storyMonthly()) throw new HttpError(429, "The story voice has read all it can this month. Choose My own voice, or Music and words."); c.n += p.text.length; });
+        await change(s, (S.narrator() ? "nv/narrator/" : "nv/story/") + d.slice(0, 7), () => ({ n: 0 }), (c) => { if (c.n + p.text.length > (S.narrator() ? monthly() : S.storyMonthly())) throw new HttpError(429, "The story voice has read all it can this month. Choose My own voice, or Music and words."); c.n += p.text.length; });
         const pcm = await S.tell(p.text, body.lang); b = pcm.buffer; done.fresh = true;
         if (parts.length > 1) { await s.set("tv/" + k, b); await s.setJSON(`y/${end}/${k}`, 1); }
       }

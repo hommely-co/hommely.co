@@ -139,19 +139,19 @@ async function account(s, body, ip) {
     }
     if (out === "wrong") throw new HttpError(400, "That code isn't right. Check the newest email.");
     if (out !== "ok") throw new HttpError(400, "That code no longer works. Ask for a new one.");
-    const { d, out: token } = await change(s, "a/" + aid, acc.newAccount, (a) => { acc.merge(a, body); return acc.openSession(a); });
-    return { acct: aid, token, groups: d.groups };
+    const { d, out: token } = await change(s, "a/" + aid, acc.newAccount, (a) => { acc.merge(a, body); acc.mergeLetters(a, body); return acc.openSession(a); });
+    return { acct: aid, token, groups: d.groups, letters: d.letters };
   }
   const key = isAcct(body.acct);
   const cur = await s.getWithMetadata(key, { type: "json" });
   acc.checkSession(cur?.data, body.token);
   if (body.op === "signout") { await change(s, key, acc.newAccount, (a) => acc.closeSession(a, body.token)); return { ok: true }; }
   // "sync": save only when something changed
-  const before = JSON.stringify([cur.data.groups, cur.data.gone]);
-  acc.merge(cur.data, body);
-  if (JSON.stringify([cur.data.groups, cur.data.gone]) === before) return { groups: cur.data.groups };
-  const { d } = await change(s, key, acc.newAccount, (a) => { acc.checkSession(a, body.token); acc.merge(a, body); });
-  return { groups: d.groups };
+  const all = (x) => JSON.stringify([x.groups, x.gone, x.letters, x.lettersGone]), before = all(cur.data);
+  acc.merge(cur.data, body); acc.mergeLetters(cur.data, body);
+  if (all(cur.data) === before) return { groups: cur.data.groups, letters: cur.data.letters };
+  const { d } = await change(s, key, acc.newAccount, (a) => { acc.checkSession(a, body.token); acc.merge(a, body); acc.mergeLetters(a, body); });
+  return { groups: d.groups, letters: d.letters };
 }
 
 export default async (req, context) => {

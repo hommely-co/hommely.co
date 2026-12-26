@@ -1,0 +1,20 @@
+// Quick checks for the story quiz (the AI is replaced by canned answers): node scripts/homfetti-writer-test.mjs
+process.env.HOMFETTI_MEMORY = "1"; process.env.HOMFETTI_WRITER_FINE = "1"; process.env.HOMFETTI_WRITER_MONTHLY = "9";
+import assert from "node:assert/strict";
+const { default: api } = await import("../netlify/functions/homfetti-write.mjs"); console.error = () => {};
+let reply, calls = []; globalThis.fetch = async (u, o) => { calls.push([u, JSON.parse(o.body), o.headers]); return reply(calls.at(-1)[1]); };
+const post = async (b, ip = "1") => { const r = await api(new Request("http://l/", { method: "POST", body: JSON.stringify(b) }), { ip }); return { s: r.status, ...(await r.json()) }; };
+const Q = { to: "Leo", from: "Ana", say: "I love you", memory: "We flew a kite.", lang: "es", photos: ["the kite", "Leo laughing"], tone: "x", age: "little" };
+assert.equal((await post(Q)).s, 503, "off without the gateway"); process.env.ANTHROPIC_API_KEY = "k"; process.env.ANTHROPIC_BASE_URL = "https://gw/anthropic/";
+for (const b of [{ ...Q, to: " " }, { ...Q, from: "" }, { ...Q, say: "", memory: "" }]) assert.equal((await post(b)).s, 400); assert.equal(calls.length, 0);
+const say = (j, more) => () => Response.json({ stop_reason: "end_turn", content: [{ type: "thinking", thinking: "" }, { type: "text", text: "Here: " + JSON.stringify(j) }], ...more });
+const P = (x) => ({ title: "T", text: "Texto.", place: "Lima", spot: "park", photo: 1, ...x });
+reply = say({ book: "La cometa", last: "Te quiero.", pages: [P(), P({ spot: "volcano" }), P({ photo: 7 }), P({ text: "" }), P({ photo: 2, text: "a".repeat(2000) })] });
+const r = await post(Q); assert.equal(r.s, 200); assert.equal(calls[0][0], "https://gw/anthropic/v1/messages"); assert.equal(calls[0][2]["x-api-key"], "k"); assert.match(calls[0][1].messages[0].content, /Latin American[\s\S]*1\. the kite; 2\. Leo laughing/);
+assert.deepEqual(r.pages.map((p) => [p.spot, p.photo]), [["park", 1], ["house", 0], ["park", 0], ["park", 2]]); assert.equal(r.pages[3].text.length, 640); assert.match(calls[0][1].model, /sonnet/);
+await post(Q); assert.match(calls.at(-1)[1].model, /haiku/, "the light writer after the first ones");
+reply = say({ book: "", last: "", pages: [] }); assert.equal((await post(Q)).s, 422, "unkind requests"); reply = say({}, { stop_reason: "refusal" }); assert.equal((await post(Q)).s, 422);
+reply = (b) => (b.output_config ? new Response("{}", { status: 400 }) : say({ book: "B", last: "L", pages: [P()] })()); assert.equal((await post(Q)).s, 200, "without the strict format");
+reply = () => new Response("{}", { status: 529 }); assert.equal((await post(Q)).s, 503); reply = () => { throw new Error("slow"); }; assert.equal((await post(Q)).s, 502);
+let last; for (let i = 0; i < 4; i++) last = await post(Q, "z" + i); assert.equal(last.s, 429, "monthly limit");
+console.log("homfetti: story writer ok");
