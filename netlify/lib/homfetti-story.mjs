@@ -12,13 +12,13 @@ export const storyOn = () => process.env.HOMFETTI_STORY !== "off";
 export const storyMonthly = () => Number(process.env.HOMFETTI_STORY_MONTHLY) || 120000; // characters; about 30 of Netlify's credits
 const HOW = { en: ["en-us", "af_heart", 0.84], es: ["es-419", "ef_dora", 0.86], fr: ["fr-fr", "ff_siwis", 0.86] };
 const how = (lang) => HOW[lang] || HOW.en;
-export const storyKey = (lang) => "story2|" + how(lang).join("|");
+export const storyKey = (lang) => "story3|" + how(lang).join("|");
 
 // ---- Where to breathe ----
 // "One night, ..." -> [{ text, pause }], pause in seconds after that part.
 export function breaths(text) {
   const out = [];
-  for (const m of text.replace(/\s+/g, " ").matchAll(/([^.!?…]+)([.!?…]*["”»')]*)\s*/g)) {
+  for (const m of text.replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\u200d\ufe0f\u{1F1E6}-\u{1F1FF}]/gu, " ").replace(/\s+/g, " ").matchAll(/([^.!?…]+)([.!?…]*["”»')]*)\s*/g)) {
     const body = m[1].trim(), end = m[2]; if (!/[\p{L}\p{N}]/u.test(body)) continue;
     const parts = []; let rest = body;
     for (;;) { // breathe at a comma when there's enough on both sides
