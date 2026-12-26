@@ -248,14 +248,15 @@
           if (l.template === "reel") {
             return add("s-reel", [["pip", p.text || name].concat(sayOf(p))], [p.photo === null ? null : photo(p.photo, p.text || name), p.text || p.when ? h("div", { class: "cap" }, p.when ? h("small", { text: p.when }) : null, p.text ? h("p", { text: p.text }) : null) : null], { gap: 900 });
           }
-          var head = p.title || (l.template === "album" ? "" : name), said = [];
-          said.push(["pip", name + ". " + [p.when, p.title].filter(Boolean).join(". ")]);
+          var head = p.title, said = [];
+          said.push(["pip", name + ". " + [p.when, p.place, p.title].filter(Boolean).join(". ")]);
           if (sayOf(p).length) said = [["pip", p.text || name].concat(sayOf(p))];
           else if (p.text) said.push([l.template === "album" ? "flit" : "pip", p.text]);
           add(l.template === "album" ? "s-photo" : "s-chapter", said, [
-            l.template === "chronicle" ? h("small", { text: name + (p.when ? " · " + p.when : "") }) : null,
+            l.template === "chronicle" ? h("small", { text: [name, p.when, p.place].filter(Boolean).join(" · ") }) : null,
             head && l.template === "chronicle" ? h("h2", { text: head }) : null,
             p.photo !== null && p.photo !== undefined ? h("figure", null, photo(p.photo, p.text || p.title), l.template === "album" && (p.when || p.title) ? h("figcaption", { text: [p.title, p.when].filter(Boolean).join(" · ") }) : null) : null,
+            l.template === "chronicle" && (p.photo === null || p.photo === undefined) && p.spot ? window.HomfettiCards.place(p.spot) : null,
             p.text ? h("p", { text: p.text }) : null]);
         });
         if (l.message || (l.rec && l.rec.read)) paperPages(l.message);
@@ -293,11 +294,15 @@
     }
     function ctl() { pauseBtn.textContent = paused ? w.play : w.pause; root.classList.toggle("paused", paused); if (paused && tuneOn) { window.HomfettiCards.music(audio); tuneOn = false; } }
     function go(d) { var n = Math.max(0, Math.min(scenes.length - 1, at + d)); if (n !== at) { paused = false; scene(n); } }
+    var swap = null;
     function scene(n, resume) {
       var s = scenes[n]; if (!s) return;
       hush(); clearTimeout(wait); at = n; if (!resume) paused = false; ctl();
       if (clip) { clip.pause(); if (!resume && s.clip) try { clip.currentTime = 0; } catch (e) {} }
-      if (holder.firstChild !== s.node) { holder.replaceChildren(s.node); holder.scrollTop = 0; if (n) chime([659, 880]); }
+      // The old page fades away before the new one comes, and the voice waits until it's there.
+      clearTimeout(swap); var was = holder.firstChild, fresh = was !== s.node, calm = fresh && was && !s.clip && !s.card;
+      function put() { s.node.classList.remove("leaving"); holder.replaceChildren(s.node); holder.scrollTop = 0; }
+      if (calm) { was.classList.add("leaving"); swap = setTimeout(put, 560); } else if (fresh) put();
       [].forEach.call(dots.children, function (d, i) { d.classList.toggle("on", i <= n); });
       root.classList.toggle("last", !!s.last); if (s.last && !ended) { ended = true; pop(); }
       root.classList.toggle("reel", l.template === "reel" && /s-reel/.test(s.node.className)); if (l.template !== "card") music(l.template === "reel" && on && !s.last);
@@ -311,7 +316,7 @@
       drift(s, resume);
       if (s.card) return card(s, resume);
       if (s.clip) return playClip();
-      talk(s.lines, function () { if (!s.last) wait = setTimeout(function () { if (open === self && !paused) go(1); }, on ? s.gap || 1300 : 2200); });
+      wait = setTimeout(function () { if (open !== self) return; talk(s.lines, function () { if (!s.last) wait = setTimeout(function () { if (open === self && !paused) go(1); }, on ? s.gap || 2000 : 2200); }); }, calm ? 1500 : fresh ? 700 : 0);
     }
     // A page taller than the screen moves down by itself while it's read, until someone moves it with a finger or the wheel.
     var driftT = null;
@@ -367,7 +372,7 @@
     document.addEventListener("keydown", keys);
     function hide() { if (document.hidden && at >= 0 && !paused) { paused = true; ctl(); music(false); hush(); clearTimeout(wait); if (clip) clip.pause(); } }
     document.addEventListener("visibilitychange", hide);
-    var self = { end: function () { music(false); clearInterval(card.t); clearInterval(driftT); if (audio) window.HomfettiCards.music(audio); hush(); clearTimeout(nudge); clearTimeout(wait); if (clip) clip.pause(); document.removeEventListener("keydown", keys); document.removeEventListener("visibilitychange", hide); root.remove(); document.documentElement.classList.remove("lt-lock"); if (before && before.isConnected) before.focus({ preventScroll: true }); } };
+    var self = { end: function () { music(false); clearInterval(card.t); clearInterval(driftT); clearTimeout(swap); if (audio) window.HomfettiCards.music(audio); hush(); clearTimeout(nudge); clearTimeout(wait); if (clip) clip.pause(); document.removeEventListener("keydown", keys); document.removeEventListener("visibilitychange", hide); root.remove(); document.documentElement.classList.remove("lt-lock"); if (before && before.isConnected) before.focus({ preventScroll: true }); } };
     open = self; if (live) ahead();
     document.documentElement.classList.add("lt-lock"); document.body.append(root);
     door.focus({ preventScroll: true });
@@ -461,11 +466,12 @@
     var i = INFO[kind], old = {}; try { old = JSON.parse(localStorage.getItem(DRAFT)) || {}; } catch (e) {}
     var d = { to: X.replyTo || old.to || "", from: old.from || "", lang: old.lang || (W[(navigator.language || "en").slice(0, 2)] ? navigator.language.slice(0, 2) : "en"), color: old.color || (kind === "chronicle" ? "night" : "rose"), message: old.kind === kind ? old.message || "" : "", pages: [], clip: null, hello: null, read: null, reader: "own", picked: !!old.picked, scene: old.scene || "winter", greeting: old.kind === "card" && old.greeting || "" };
     X.replyTo = null;
-    if (kind === "chronicle") d.pages = (old.kind === kind && old.pages && old.pages.length ? old.pages : [{}, {}, {}]).map(function (p) { return { title: p.title || "", when: p.when || "", text: p.text || "", blob: null }; });
+    if (kind === "chronicle") d.pages = (old.kind === kind && old.pages && old.pages.length ? old.pages : [{}, {}, {}]).map(function (p) { return { title: p.title || "", when: p.when || "", text: p.text || "", place: p.place || "", spot: p.spot || "", intro: p.intro || "", blob: null }; });
+    d.begin = old.kind === kind && old.begin || {};
     d.rec = {};
     var err = h("p", { class: "err", role: "alert" }), f = {}, mic = null;
     X.title(i.name);
-    function remember() { try { localStorage.setItem(DRAFT, JSON.stringify({ kind: kind, to: d.to, from: d.from, lang: d.lang, color: d.color, message: d.message, scene: d.scene, reader: d.reader, picked: d.picked, greeting: d.greeting, pages: d.pages.map(function (p) { return { title: p.title, when: p.when, text: p.text }; }) })); } catch (e) {} }
+    function remember() { try { localStorage.setItem(DRAFT, JSON.stringify({ kind: kind, to: d.to, from: d.from, lang: d.lang, color: d.color, message: d.message, scene: d.scene, reader: d.reader, picked: d.picked, greeting: d.greeting, pages: d.pages.map(function (p) { return { title: p.title, when: p.when, text: p.text, place: p.place, spot: p.spot, intro: p.intro }; }), begin: d.begin })); } catch (e) {} }
     function bind(key, attrs, tag) { return h(tag || "input", Object.assign({ oninput: function (e) { d[key] = e.target.value; remember(); } }, attrs)); }
     function chips(name, opts, key) {
       var box = h("div", { class: "typepick", role: "group", "aria-label": name });
@@ -534,6 +540,34 @@
     }
     function thumb(p) { if (!p.url) p.url = URL.createObjectURL(p.blob); return h("img", { class: "lt-thumb", src: p.url, alt: "" }); }
     function field(p, key, label, attrs, tag) { var el = h(tag || "input", Object.assign({ oninput: function (e) { p[key] = e.target.value; remember(); } }, attrs)); el.value = p[key] || ""; return h("label", null, label, el); }
+    // ---- A beginning made from real memories: only what the person types, in a few gentle sentences ----
+    var SPOTS = { "": "No picture", house: "A house", apartment: "Apartment buildings", town: "A town", backyard: "A backyard", farm: "A farm", sea: "By the sea" };
+    function spotPick(p, label) { var s = h("select", { onchange: function (e) { p.spot = e.target.value; remember(); } }, Object.keys(SPOTS).map(function (k) { return h("option", { value: k }, SPOTS[k]); })); s.value = p.spot || ""; return h("label", null, label, s); }
+    function details(p) {
+      return h("div", { class: "lt-adds" }, [0, 1, 2, 3, 4].map(function (n) {
+        return h("button", { type: "button", class: "btn xs ghost", onclick: function (e) {
+          var t = e.target.closest(".ch").querySelector("textarea"), v = t.value.replace(/\s+$/, ""), add = TELL[d.lang].adds[n];
+          t.value = p.text = ((v ? v + (/[.!?…"]$/.test(v) ? " " : ". ") : "") + add).slice(0, 700); remember(); t.focus(); t.setSelectionRange(t.value.length, t.value.length);
+        } }, ["The place", "The smell", "The sounds", "The weather", "What you said"][n]);
+      }));
+    }
+    function beginning() {
+      var b = d.begin, turn = 0, note = h("p", { class: "small", role: "status" });
+      function inp(key, label, hint, max) { var i = h("input", { maxlength: max, placeholder: hint, autocomplete: "off", oninput: function (e) { b[key] = e.target.value; remember(); } }); i.value = b[key] || ""; return h("label", null, label, i); }
+      function pick1(key, label, opts) { var s = h("select", { onchange: function (e) { b[key] = e.target.value; remember(); } }, Object.keys(opts).map(function (k) { return h("option", { value: k }, opts[k]); })); s.value = b[key] || ""; return h("label", null, label, s); }
+      return h("div", { class: "lt-begin stack" }, h("h3", { text: "Where does your story begin?" }), h("p", { class: "small muted", text: "Fill in what you remember, and I'll write the first page. You can change every word." }),
+        h("div", { class: "grid2" }, inp("city", "City or town", "Toronto", 50), inp("people", "Who was there?", "Noah, Luan and Grandpa", 90)),
+        h("div", { class: "grid2" }, pick1("home", "What kind of place?", { "": "Choose...", house: "A house", apartment: "An apartment", town: "A small town", farm: "A farm", sea: "By the sea" }), pick1("spot", "Your favorite corner", { "": "Choose...", backyard: "The backyard", kitchen: "The kitchen", living: "The living room", porch: "The porch", street: "Our street", park: "The park" })),
+        h("div", { class: "grid2" }, pick1("season", "What time of year?", { "": "Choose...", winter: "Winter", spring: "Spring", summer: "Summer", fall: "Fall" }), inp("thing", "One little thing you remember", "the smell of warm bread", 110)),
+        h("div", { class: "row" }, h("button", { type: "button", class: "btn sm teal", onclick: function () {
+          var old1 = d.pages.filter(function (p) { return p.intro; })[0], text = begin(b, d.lang, turn++);
+          if (!text) { note.textContent = "Tell me at least one thing first, like the city or who was there."; return; }
+          if (old1 && old1.text.trim() && old1.text !== old1.intro) { note.textContent = "You changed the first page, so I left it as it is. Clear its words if you want a new one."; return; }
+          var p = old1 || d.pages[0]; if (!old1 && (!p || p.text.trim() || p.title.trim())) { p = { title: "", when: "", text: "", blob: null }; d.pages.unshift(p); }
+          p.text = p.intro = text; p.title = p.title || TELL[d.lang].title; p.place = (b.city || "").trim(); p.spot = b.spot === "backyard" ? "backyard" : b.home || "";
+          remember(); draw(); var first = content.querySelector(".ch"); if (first) first.scrollIntoView({ block: "center", behavior: "smooth" });
+        } }, d.pages.some(function (p) { return p.intro; }) ? "Try another beginning" : "Write my first page")), note);
+    }
     function tools(n) {
       return h("div", { class: "row" },
         n ? h("button", { type: "button", class: "btn xs ghost", onclick: function () { d.pages.splice(n - 1, 0, d.pages.splice(n, 1)[0]); remember(); draw(); } }, "Move up") : null,
@@ -581,13 +615,13 @@
       }
       if (kind === "chronicle") {
         var ideas = [["How it all began", "The day we met..."], ["The time we laughed the most", "Remember when..."], ["What I love about you", "You always..."], ["What comes next", "One day we will..."]];
-        content.append(h("h3", { text: "Your story, chapter by chapter" }), h("p", { class: "small muted", text: "Empty chapters are left out. Tap Record to read a chapter in your own voice." }));
+        content.append(h("h3", { text: "Your story, chapter by chapter" }), h("p", { class: "small muted", text: "Empty chapters are left out. Tap Record to read a chapter in your own voice." }), beginning());
         d.pages.forEach(function (p, n) {
           var idea = ideas[n] || ["Another moment", "And then..."];
-          content.append(h("div", { class: "lt-page ch" }, h("div", { class: "stack" }, h("b", { text: "Chapter " + (n + 1) }), field(p, "title", "Title", { maxlength: 80, placeholder: idea[0] }), field(p, "text", "What happened", { maxlength: 700, rows: 3, placeholder: idea[1] }, "textarea"), field(p, "when", "When? (optional)", { maxlength: 40, placeholder: "Christmas 2015" }), pageVoice(p),
+          content.append(h("div", { class: "lt-page ch" }, h("div", { class: "stack" }, h("b", { text: "Chapter " + (n + 1) }), field(p, "title", "Title", { maxlength: 80, placeholder: idea[0] }), field(p, "text", "What happened", { maxlength: 700, rows: 3, placeholder: idea[1] }, "textarea"), h("p", { class: "small muted", text: "Make it feel real. Tap one and finish the sentence:" }), details(p), h("div", { class: "grid2" }, field(p, "when", "When? (optional)", { maxlength: 40, placeholder: "Christmas 2015" }), field(p, "place", "Where? (optional)", { maxlength: 60, placeholder: "Our backyard, Toronto" })), p.blob ? null : spotPick(p, "Picture of the place"), pageVoice(p),
             p.blob ? thumb(p) : null, h("div", { class: "row" }, pick("image/*", p.blob ? "Change photo" : "Add a photo", function (fs) { photosOf(fs.slice(0, 1), function (b) { p.blob = b; p.url = null; }); }), tools(n)))));
         });
-        if (d.pages.length < 10) content.append(h("div", { class: "row" }, h("button", { type: "button", class: "btn ghost", onclick: function () { d.pages.push({ title: "", when: "", text: "", blob: null }); draw(); } }, "Add a chapter")));
+        if (d.pages.length < 10) content.append(h("div", { class: "row" }, h("button", { type: "button", class: "btn ghost", onclick: function () { d.pages.push({ title: "", when: "", text: "", place: "", spot: "", blob: null }); draw(); } }, "Add a chapter")));
       }
       if (kind === "video") {
         content.append(h("h3", { text: "Your video" }), h("p", { class: "small muted", text: "About a minute works best (up to 38 MB). Say their name at the start!" }));
@@ -619,7 +653,7 @@
       var told = kind === "voice" && !d.clip && !!d.message.trim();
       if (kind === "voice" && !d.clip && !told) { f.message.focus(); throw new Error("Record your voice, or write your words and the storyteller reads them."); }
       if (kind === "video" && !d.clip) throw new Error("Add a video first.");
-      var out = pages.map(function (p) { var q = { title: p.title.trim(), when: p.when.trim(), text: p.text.trim(), photo: null, say: null }; if (own && p.say) { q.say = k; files.push(["s" + k++, p.say.blob]); } if (p.blob) { q.photo = n; files.push(["p" + n++, p.blob]); } return q; });
+      var out = pages.map(function (p) { var q = { title: p.title.trim(), when: p.when.trim(), place: (p.place || "").trim(), spot: p.spot || "", text: p.text.trim(), photo: null, say: null }; if (own && p.say) { q.say = k; files.push(["s" + k++, p.say.blob]); } if (p.blob) { q.photo = n; files.push(["p" + n++, p.blob]); } return q; });
       var video = null;
       if (d.clip) { var c = Math.ceil(d.clip.blob.size / PART); for (var i = 0; i < c; i++) files.push(["v" + i, d.clip.blob.slice(i * PART, (i + 1) * PART)]); video = { parts: c, type: d.clip.type }; }
       return { files: files, letter: { template: told ? "classic" : kind, to: d.to.trim(), from: d.from.trim(), lang: d.lang, color: d.color, message: d.message.trim(), scene: d.scene, greeting: d.greeting.trim(), reader: d.reader, rec: { hello: !!hello, read: !!read, type: any ? any.type : "audio/mp4" }, pages: out, video: video } };
@@ -679,6 +713,36 @@
       h("div", { class: "row" }, h("a", { class: "btn ghost sm", href: "#/letters" }, "Choose another kind")));
     f.to.value = d.to; f.from.value = d.from; f.message.value = d.message;
     X.render(root);
+  }
+  // Sentences for the first page. Each one appears only when its fact was given.
+  var TELL = {
+    en: { title: "Where it all began", adds: ["We were in ", "It smelled like ", "We could hear ", "Outside, it was ", "You looked at me and said, \""],
+      season: { winter: "on a cold winter day", spring: "on a bright spring morning", summer: "on a warm summer evening", fall: "on a golden fall afternoon" },
+      both: ["Come with me to {city}, {season}.", "Let me take you back to {city}, {season}.", "Close your eyes. We're in {city}, {season}."], city: ["Come with me to {city}.", "Let me take you back to {city}.", "Close your eyes. We're in {city}."], when: ["This story begins {season}.", "It all started {season}.", "Close your eyes. We're going back, {season}."],
+      home: { house: "There's a house there that I will always remember.", apartment: "There's an apartment there that I will always remember.", town: "It's a small town, and I still know every corner of it.", farm: "There's a farm there that I will always remember.", sea: "The sea is so close that you can hear it." },
+      spot: { backyard: "The best place of all was the backyard.", kitchen: "The best place of all was the kitchen.", living: "The best place of all was the living room.", porch: "The best place of all was the porch.", street: "The best place of all was our street.", park: "The best place of all was the park." },
+      people: ["I can still see {people} there.", "I can still hear {people} laughing.", "And there, waiting for me, I see {people}."], thing: ["And I never forgot {thing}.", "I can still remember {thing}.", "Even today, I remember {thing}."], end: ["This is where our story begins.", "Are you ready? This is our story.", "Now, let me tell you what happened..."] },
+    es: { title: "Donde todo empezó", adds: ["Estábamos en ", "Olía a ", "Se oía ", "Afuera hacía ", "Me miraste y dijiste: \""],
+      season: { winter: "en un día frío de invierno", spring: "en una mañana clara de primavera", summer: "en una tarde tibia de verano", fall: "en una tarde dorada de otoño" },
+      both: ["Ven conmigo a {city}, {season}.", "Volvamos a {city}, {season}.", "Cierra los ojos. Estamos en {city}, {season}."], city: ["Ven conmigo a {city}.", "Volvamos a {city}.", "Cierra los ojos. Estamos en {city}."], when: ["Esta historia comienza {season}.", "Todo empezó {season}.", "Cierra los ojos. Volvemos atrás, {season}."],
+      home: { house: "Allí hay una casa que siempre voy a recordar.", apartment: "Allí hay un apartamento que siempre voy a recordar.", town: "Es un pueblo pequeño, y todavía conozco cada rincón.", farm: "Allí hay una finca que siempre voy a recordar.", sea: "El mar está tan cerca que se puede oír." },
+      spot: { backyard: "El mejor lugar de todos era el patio.", kitchen: "El mejor lugar de todos era la cocina.", living: "El mejor lugar de todos era la sala.", porch: "El mejor lugar de todos era el porche.", street: "El mejor lugar de todos era nuestra calle.", park: "El mejor lugar de todos era el parque." },
+      people: ["Todavía puedo ver allí a {people}.", "Todavía puedo oír la risa de {people}.", "Y allí, esperándome, veo a {people}."], thing: ["Y nunca olvidé {thing}.", "Todavía recuerdo {thing}.", "Hasta hoy recuerdo {thing}."], end: ["Aquí comienza nuestra historia.", "¿Listos? Esta es nuestra historia.", "Ahora te cuento lo que pasó..."] },
+    fr: { title: "Là où tout a commencé", adds: ["Nous étions dans ", "Ça sentait ", "On entendait ", "Dehors, il faisait ", "Tu m'as regardée et tu as dit : \""],
+      season: { winter: "par une froide journée d'hiver", spring: "par un clair matin de printemps", summer: "par une douce soirée d'été", fall: "par un après-midi doré d'automne" },
+      both: ["Viens avec moi à {city}, {season}.", "Retournons à {city}, {season}.", "Ferme les yeux. Nous sommes à {city}, {season}."], city: ["Viens avec moi à {city}.", "Retournons à {city}.", "Ferme les yeux. Nous sommes à {city}."], when: ["Cette histoire commence {season}.", "Tout a commencé {season}.", "Ferme les yeux. Nous revenons en arrière, {season}."],
+      home: { house: "Il y a là une maison que je n'oublierai jamais.", apartment: "Il y a là un appartement que je n'oublierai jamais.", town: "C'est une petite ville, et j'en connais encore chaque coin.", farm: "Il y a là une ferme que je n'oublierai jamais.", sea: "La mer est si proche qu'on peut l'entendre." },
+      spot: { backyard: "Le plus bel endroit, c'était la cour.", kitchen: "Le plus bel endroit, c'était la cuisine.", living: "Le plus bel endroit, c'était le salon.", porch: "Le plus bel endroit, c'était le perron.", street: "Le plus bel endroit, c'était notre rue.", park: "Le plus bel endroit, c'était le parc." },
+      people: ["J'y vois encore {people}.", "J'entends encore rire {people}.", "Et là, je vois {people} qui m'attend" ], thing: ["Et je n'ai jamais oublié {thing}.", "Je revois encore {thing}.", "Aujourd'hui encore, je n'oublie pas {thing}."], end: ["C'est ici que commence notre histoire.", "Prêts ? Voici notre histoire.", "Maintenant, je te raconte..."] }
+  };
+  TELL.fr.people[2] = "Et là, tout près, je vois {people}.";
+  function begin(b, lang, n) {
+    var T = TELL[lang] || TELL.en, v = { city: (b.city || "").trim(), people: (b.people || "").trim().replace(/[.!]+$/, ""), thing: (b.thing || "").trim().replace(/[.!]+$/, ""), season: T.season[b.season] || "" }, out = [], k = n % 3;
+    if (!(v.city || v.people || v.thing || v.season || b.home || b.spot)) return "";
+    if (v.city && v.season) out.push(T.both[k]); else if (v.city) out.push(T.city[k]); else if (v.season) out.push(T.when[k]);
+    if (T.home[b.home]) out.push(T.home[b.home]); if (T.spot[b.spot]) out.push(T.spot[b.spot]);
+    if (v.people) out.push(T.people[k]); if (v.thing) out.push(T.thing[k]); out.push(T.end[k]);
+    return fill(out.join(" "), v).slice(0, 700);
   }
   function sealed(l, s) {
     var url = linkOf(s.id, s.key), text = fill((W[l.lang] || W.en).share, l) + " " + url;

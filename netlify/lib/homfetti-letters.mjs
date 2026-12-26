@@ -5,6 +5,7 @@ import { HttpError, id, hash } from "./homfetti-core.mjs";
 export const TEMPLATES = ["card", "classic", "voice", "video", "reel", "album", "chronicle"];
 export const COLORS = ["rose", "night", "sunny", "lilac"];
 export const SCENES = ["winter", "garden"];
+export const SPOTS = ["house", "apartment", "town", "backyard", "farm", "sea"];
 export const READERS = ["quiet", "pip", "own", "flit", "spark", "woman", "man", "story", "me"];
 export const LANGS = ["en", "es", "fr"];
 export const REACTIONS = ["love", "laugh", "tears", "hug"];
@@ -51,7 +52,7 @@ export function seal(l, body, have, now = Date.now()) {
   const photo = (n) => { if (!Number.isInteger(n)) return null; if (!has.has("p" + n)) throw bad("A photo didn't finish uploading. Please try again."); needed.add("p" + n); return n; };
   const voice = (name, want) => { if (!want) return false; if (!has.has(name)) throw bad("A recording didn't finish uploading. Please try again."); return true; };
   const pages = (Array.isArray(body.pages) ? body.pages : []).slice(0, LIMIT.pages)
-    .map((p) => ({ title: line(p?.title, 80), when: line(p?.when, 40), text: long(p?.text, 700), photo: photo(p?.photo), say: Number.isInteger(p?.say) && voice("s" + p.say, true) ? p.say : null }))
+    .map((p) => ({ title: line(p?.title, 80), when: line(p?.when, 40), place: line(p?.place, 60), spot: SPOTS.includes(p?.spot) ? p.spot : "", text: long(p?.text, 700), photo: photo(p?.photo), say: Number.isInteger(p?.say) && voice("s" + p.say, true) ? p.say : null }))
     .filter((p) => p.title || p.text || p.photo !== null || p.say !== null);
   let video = null;
   if (t === "video" || t === "voice") {
