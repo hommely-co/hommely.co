@@ -19,13 +19,13 @@
   var W = {
     en: { label: "English", tag: "en-US", mail: "You've got a letter!", wake: "Tap anywhere to hear it", hi: "Hello, {to}. There's a letter for you.", from: "It's from {from}, with lots of love.", press: "Press the envelope!", ready: "Press the envelope to open it.", big: "Press the envelope", opening: "Here it comes...",
       classic: "I'll read it to you.", voice: "Listen. This is {from}'s own voice.", video: "{from} made a video for you.", reel: "{from} made a reel for you.", album: "These are your memories with {from}.", chronicle: "This is the chronicle of {to}.", greet: { winter: "Merry Christmas, {to}", garden: "Thinking of you, {to}" }, tale: { winter: ["Snow is falling on a quiet little village.", "One by one, the windows light up, and the church bell rings.", "Now the tree puts on its colours, and Spark lands on the very top."], garden: ["The sun is coming up over a quiet garden.", "One by one, the flowers open to say good morning.", "And here come the butterflies, just for you."] }, chapter: "Chapter {n}", memory: "Memory {n}", love: "With love, {from}", end: "The end.", feel: "How did your letter make you feel? Tap a picture.", thanks: "I'll tell {from} right away!", love_: "I love it", laugh: "It made me laugh", tears: "Happy tears", hug: "A big hug back",
-      back: "Back", next: "Next", pause: "Pause", play: "Play", again: "Hear it again", aloud: "Read aloud", aloudOff: "Stop reading", voiceOn: "Voices on", help: "No sound? Turn off silent mode and turn up the volume.", voiceOff: "Voices off", close: "Close", once: "Read it again", reply: "Send a letter back", tapPlay: "Tap to play", wait: "Flit is flying as fast as possible...", gone: "This letter can't be opened", share: "Letter for {to}! {from} sent you something special with Homfetti. Tap to open it (turn your sound on):" },
+      back: "Back", next: "Next", pause: "Pause", play: "Play", again: "Hear it again", aloud: "Read aloud", aloudOff: "Stop reading", tellWait: "The storyteller is getting ready...", tellNo: "The storyteller can't read right now. Here are the words.", voiceOn: "Voices on", help: "No sound? Turn off silent mode and turn up the volume.", voiceOff: "Voices off", close: "Close", once: "Read it again", reply: "Send a letter back", tapPlay: "Tap to play", wait: "Flit is flying as fast as possible...", gone: "This letter can't be opened", share: "Letter for {to}! {from} sent you something special with Homfetti. Tap to open it (turn your sound on):" },
     es: { label: "Español", tag: "es-MX", mail: "¡Tienes una carta!", wake: "Toca la pantalla para escucharla", hi: "Hola, {to}. Tengo una carta para ti.", from: "Es de {from}, con mucho cariño.", press: "¡Presiona el sobre!", ready: "Presiona el sobre para abrirla.", big: "Presiona el sobre", opening: "Aquí viene...",
       classic: "Te la voy a leer.", voice: "Escucha. Es la voz de {from}.", video: "{from} hizo un video para ti.", reel: "{from} hizo un reel para ti.", album: "Estos son tus recuerdos con {from}.", chronicle: "Esta es la crónica de {to}.", greet: { winter: "Feliz Navidad, {to}", garden: "Pienso en ti, {to}" }, tale: { winter: ["La nieve cae sobre un pueblito tranquilo.", "Una por una se encienden las ventanas, y suena la campana de la iglesia.", "Ahora el árbol se viste de colores, y Spark se posa en lo más alto."], garden: ["El sol sale sobre un jardín tranquilo.", "Una por una, las flores se abren para darte los buenos días.", "Y aquí vienen las mariposas, solo para ti."] }, chapter: "Capítulo {n}", memory: "Recuerdo {n}", love: "Con cariño, {from}", end: "Fin.", feel: "¿Cómo te hizo sentir tu carta? Toca un dibujo.", thanks: "¡Se lo cuento a {from} ahora mismo!", love_: "Me encanta", laugh: "Me hizo reír", tears: "Lágrimas de felicidad", hug: "Un abrazo grande",
-      back: "Atrás", next: "Siguiente", pause: "Pausa", play: "Seguir", again: "Escuchar otra vez", aloud: "Leer en voz alta", aloudOff: "No leer", voiceOn: "Voces encendidas", help: "¿No se oye? Quita el modo silencio y sube el volumen.", voiceOff: "Voces apagadas", close: "Cerrar", once: "Leerla otra vez", reply: "Responder con una carta", tapPlay: "Toca para reproducir", wait: "Flit viene volando a toda velocidad...", gone: "Esta carta no se puede abrir", share: "¡Carta para {to}! {from} te mandó algo especial con Homfetti. Toca para abrirla (con sonido):" },
+      back: "Atrás", next: "Siguiente", pause: "Pausa", play: "Seguir", again: "Escuchar otra vez", aloud: "Leer en voz alta", aloudOff: "No leer", tellWait: "La narradora se está preparando...", tellNo: "La narradora no puede leer ahora. Aquí están las palabras.", voiceOn: "Voces encendidas", help: "¿No se oye? Quita el modo silencio y sube el volumen.", voiceOff: "Voces apagadas", close: "Cerrar", once: "Leerla otra vez", reply: "Responder con una carta", tapPlay: "Toca para reproducir", wait: "Flit viene volando a toda velocidad...", gone: "Esta carta no se puede abrir", share: "¡Carta para {to}! {from} te mandó algo especial con Homfetti. Toca para abrirla (con sonido):" },
     fr: { label: "Français", tag: "fr-CA", mail: "Tu as une lettre !", wake: "Touche l'écran pour l'écouter", hi: "Bonjour, {to}. J'ai une lettre pour toi.", from: "Elle vient de {from}, avec beaucoup d'amour.", press: "Appuie sur l'enveloppe !", ready: "Appuie sur l'enveloppe pour l'ouvrir.", big: "Appuie sur l'enveloppe", opening: "La voici...",
       classic: "Je vais te la lire.", voice: "Écoute. C'est la voix de {from}.", video: "{from} a fait une vidéo pour toi.", reel: "{from} a fait un reel pour toi.", album: "Voici tes souvenirs avec {from}.", chronicle: "Voici la chronique de {to}.", greet: { winter: "Joyeux Noël, {to}", garden: "Je pense à toi, {to}" }, tale: { winter: ["La neige tombe sur un petit village tranquille.", "Une à une, les fenêtres s'allument, et la cloche de l'église sonne.", "Le sapin met ses couleurs, et Spark se pose tout en haut."], garden: ["Le soleil se lève sur un jardin tranquille.", "Une à une, les fleurs s'ouvrent pour te dire bonjour.", "Et voici les papillons, rien que pour toi."] }, chapter: "Chapitre {n}", memory: "Souvenir {n}", love: "Avec amour, {from}", end: "Fin.", feel: "Comment te sens-tu après ta lettre ? Touche une image.", thanks: "Je le dis à {from} tout de suite !", love_: "Je l'adore", laugh: "Ça m'a fait rire", tears: "Larmes de joie", hug: "Un gros câlin",
-      back: "Retour", next: "Suivant", pause: "Pause", play: "Continuer", again: "Réécouter", aloud: "Lire à voix haute", aloudOff: "Ne plus lire", voiceOn: "Voix activées", help: "Pas de son ? Désactive le mode silencieux et monte le volume.", voiceOff: "Voix coupées", close: "Fermer", once: "La relire", reply: "Répondre par une lettre", tapPlay: "Touche pour lire", wait: "Flit vole à toute vitesse...", gone: "Impossible d'ouvrir cette lettre", share: "Une lettre pour {to} ! {from} t'envoie quelque chose de spécial avec Homfetti. Touche pour l'ouvrir (avec le son) :" }
+      back: "Retour", next: "Suivant", pause: "Pause", play: "Continuer", again: "Réécouter", aloud: "Lire à voix haute", aloudOff: "Ne plus lire", tellWait: "La conteuse se prépare...", tellNo: "La conteuse ne peut pas lire maintenant. Voici les mots.", voiceOn: "Voix activées", help: "Pas de son ? Désactive le mode silencieux et monte le volume.", voiceOff: "Voix coupées", close: "Fermer", once: "La relire", reply: "Répondre par une lettre", tapPlay: "Touche pour lire", wait: "Flit vole à toute vitesse...", gone: "Impossible d'ouvrir cette lettre", share: "Une lettre pour {to} ! {from} t'envoie quelque chose de spécial avec Homfetti. Touche pour l'ouvrir (avec le son) :" }
   };
   var ICON = {
     love: '<path fill="#e8443a" d="M32 56C8 38 6 24 12 15c6-8 16-6 20 2 4-8 14-10 20-2 6 9 4 23-20 41z"/>',
@@ -49,23 +49,18 @@
   function api(body) { return fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then(answer, offline); }
   function linkOf(id, key) { return X.base() + "#/l/" + id + "." + key; }
 
-  // ---------- The phone's own voice: off unless someone turns it on, because it sounds like a machine. The softest one it has, almost untouched, because strong pitch changes sound robotic ----------
-  var synth = window.speechSynthesis, voices = [], audio = null;
-  function loadVoices() { try { voices = synth.getVoices() || []; } catch (e) {} }
-  if (synth) { loadVoices(); if (synth.addEventListener) synth.addEventListener("voiceschanged", loadVoices); }
-  var SOUND = { flit: { pitch: 1.22, rate: .97 }, pip: { pitch: 1.06, rate: .88 }, spark: { pitch: 1.14, rate: 1 }, woman: { pitch: 1, rate: .86 }, man: { pitch: .95, rate: .87 } };
-  var MEN = /\b(daniel|alex|aaron|arthur|gordon|rishi|tom|nathan|evan|oliver|guy|ryan|davis|david|mark|george|james|diego|jorge|juan|carlos|enrique|ra[uú]l|pablo|[aá]lvaro|thomas|nicolas|henri|claude|antoine|paul|jacques|male)\b/i, NOTMEN = /female|woman/i;
-  // Joke and old-computer voices that phones and Macs list next to the good ones
-  var ROBOT = /\b(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph|espeak)\b/i;
-  var SOFT = /\b(samantha|ava|allison|susan|zoe|joelle|jenny|aria|sonia|libby|clara|paulina|m[oó]nica|marisol|ang[eé]lica|francisca|soledad|dalia|elvira|sabina|helena|am[eé]lie|audrey|aur[eé]lie|marie|chantal|sylvie|denise|hortense)\b/i;
-  function grade(v, tag) { var n = v.name || ""; return (ROBOT.test(n + " " + v.voiceURI) ? -100 : 0) + (/natural|neural|premium/i.test(n + v.voiceURI) ? 40 : 0) + (/enhanced/i.test(n + v.voiceURI) ? 30 : 0) + (SOFT.test(n) ? 20 : 0) + (/google/i.test(n) ? 12 : 0) + (v.lang.replace("_", "-") === tag ? 8 : 0) + (v.default ? 1 : 0); }
-  function isMan(v) { return MEN.test(v.name) && !NOTMEN.test(v.name); }
-  function voiceFor(who, tag) {
-    var lang = tag.slice(0, 2), same = voices.filter(function (v) { return v.lang.slice(0, 2).toLowerCase() === lang; });
-    var man = who === "man" ? 60 : -60;
-    function score(v) { return grade(v, tag) + (isMan(v) ? man : 0); }
-    same.sort(function (a, b) { return score(b) - score(a); });
-    return same.length && grade(same[0], tag) > -50 ? same[0] : null; // null: the phone's own choice
+  // ---------- Sound. The phone's own voice is never used: it sounds like a machine. Voices are always recordings. ----------
+  var audio = null;
+  // The storyteller, line by line. A long part answers "more" (202) while it isn't finished, so ask again.
+  function tell(text, lang, more) {
+    var left = 14, slips = 2;
+    return (function ask() {
+      return fetch(STORY, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ op: "speak", lang: lang, text: text }, more)) }).then(function (r) {
+        if (r.status === 202 && left-- > 0) return ask();
+        if (r.status >= 500 && r.status !== 503 && slips-- > 0) return new Promise(function (ok) { setTimeout(ok, 1500); }).then(ask);
+        return r;
+      });
+    })().then(function (r) { if (r.status === 202) throw new Error("The story is taking too long. Try again, or choose another voice."); return r; }, offline);
   }
   function session(type) { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) {} } // iPhone: loudspeaker, also with the silent switch on
   // iPhones only allow speech that starts inside the tap itself, never a moment later, and they mute web speech when the
@@ -105,49 +100,25 @@
     });
     return out;
   }
-  // Says the lines one after another: [who, text]. done(true) when finished; returns a stop function.
-  function speakLines(lines, tag, on, each, done, reader) {
+  // Shows the lines one after another at reading pace, without a voice: [who, text]. Returns a stop function.
+  function showLines(lines, each, done) {
     var q = [], dead = false, timer = null, i = 0;
-    lines.forEach(function (l, n) { pieces(l[1]).forEach(function (p, k) { q.push({ who: l[0], as: reader === "woman" || reader === "man" ? reader : l[0], text: p, line: n, first: !k }); }); });
+    lines.forEach(function (l, n) { pieces(l[1]).forEach(function (p, k) { q.push({ who: l[0], text: p, line: n, first: !k }); }); });
     function next() {
       clearTimeout(timer); if (dead) return;
       var p = q[i++]; if (!p) { each(null); return done(); }
-      if (p.first) each(p.who, lines[p.line][1], p.line); else each(p.who);
-      var words = p.text.split(/\s+/).length, silent = 900 + words * 330, moved = false;
-      function on1() { if (!moved) { moved = true; next(); } }
-      var tried = false;
-      if (!on || !synth) { timer = setTimeout(on1, silent); return; }
-      (function utter(v) {
-        var u = new SpeechSynthesisUtterance(p.text), started = false, mine = true;
-        u.lang = tag; if (v) u.voice = v; u.pitch = p.as === "man" && !(v && isMan(v)) ? .72 : SOUND[p.as].pitch; // no man's voice on this phone: a deeper one
-        u.rate = SOUND[p.as].rate; u.volume = 1;
-        u.onstart = function () { if (!mine) return; started = true; clearTimeout(timer); timer = setTimeout(on1, 6000 + words * 900); };
-        u.onend = function () { if (mine) { clearTimeout(timer); timer = setTimeout(on1, 260); } };
-        u.onerror = function () { if (dead || !mine) return; clearTimeout(timer); if (!started) return again(); timer = setTimeout(on1, 100); };
-        function again() { // a phone that stays quiet gets a second chance with its own favourite voice
-          mine = false; if (dead || moved) return;
-          if (tried) { if (speakLines.mute) speakLines.mute(); timer = setTimeout(on1, silent); return; }
-          tried = true; try { synth.cancel(); synth.resume(); } catch (e) {}
-          timer = setTimeout(function () { utter(null); }, 120);
-        }
-        speakLines.keep = u; // some phones forget it otherwise
-        timer = setTimeout(function () { if (!started) again(); }, 1600);
-        try { synth.resume(); } catch (e) {}
-        synth.speak(u);
-      })(voiceFor(p.as, tag));
+      if (p.first) each(p.who, lines[p.line][1]); else each(p.who);
+      timer = setTimeout(next, 900 + p.text.split(/\s+/).length * 330);
     }
-    // Straight away when nothing is being said (see wakeVoice). Stopping and speaking in the same instant can lose the words.
-    if (!q.length) timer = setTimeout(next, 0);
-    else if (synth && (synth.speaking || synth.pending)) { try { synth.cancel(); } catch (e) {} timer = setTimeout(next, 130); }
-    else next();
-    return function () { dead = true; clearTimeout(timer); try { if (synth && (synth.speaking || synth.pending)) synth.cancel(); } catch (e) {} };
+    timer = setTimeout(next, 0);
+    return function () { dead = true; clearTimeout(timer); };
   }
 
   // ---------- Opening a letter ----------
   // l: the letter. media(name): promise of a blob URL. opts: { preview, onopen, onreact, onclose }
   function show(l, media, opts) {
     if (!opts.list) close();
-    var w = W[l.lang] || W.en, on = true, stop = null, at = -1, scenes = [], phone = false, paused = false, clip = null, ended = false, before = document.activeElement;
+    var w = W[l.lang] || W.en, on = true, stop = null, at = -1, scenes = [], paused = false, clip = null, ended = false, before = document.activeElement;
     var root = h("div", { class: "lt lt-" + l.color, role: "dialog", "aria-modal": "true", lang: w.tag, "aria-label": fill(w.share.split("!")[0], l) });
     function t(k, more) { return fill(w[k], Object.assign({}, l, more)); }
     function bird(who) { return h("div", { class: "bird b-" + who }, X.img(who)); }
@@ -155,6 +126,18 @@
     var words = h("p", { class: "words", "aria-hidden": "true" });
     var own = h("audio", { preload: "auto" }); // the sender's own voice; woken by the first tap so the phone lets it play later
     function hasOwn() { return !!(opts.lines || (l.said && l.said.length) || (l.rec && (l.rec.hello || l.rec.read)) || l.pages.some(function (p) { return p.say !== null && p.say !== undefined; })); }
+    // live: the storyteller reads what has no recording, asked for while the letter is open. Always, unless the sender chose words only.
+    var auto = l.reader !== "quiet", live = auto && !opts.list, told = {}, queued = false;
+    function voiceOf(text) {
+      return told[text] || (told[text] = tell(text, l.lang).then(function (r) { return r.ok ? r.blob() : answer(r); }).then(function (b) { return URL.createObjectURL(new Blob([b], { type: "audio/mpeg" })); })
+        .catch(function (e) { delete told[text]; if (live) { live = false; label(); if (open === self) tip.textContent = w.tellNo; } throw e; }));
+    }
+    function ahead() { // gets the next lines ready, two at a time
+      if (queued) return; queued = true;
+      var list = show(l, media, { list: true }).slice(0, -4).filter(function (x) { return !cloned[x.t]; }), i = 0;
+      function one() { if (i < list.length && live && open === self) voiceOf(list[i++].t).then(one, function () {}); }
+      one(); one();
+    }
     function flat(x) { return String(x || "").replace(/\s+/g, " ").trim(); }
     var cloned = opts.lines || {}; (l.said || []).forEach(function (x, n) { if (x) cloned[x] = "a" + n; });
     function who1(who, text) { ["flit", "pip", "spark"].forEach(function (k) { crew[k].classList.toggle("on", k === who); }); if (text) words.textContent = text; }
@@ -162,39 +145,42 @@
     function talk(lines, done) {
       if (stop) stop();
       if (l.reader === "flit" || l.reader === "spark") lines = lines.map(function (x) { return x[0] === "pip" ? [l.reader].concat(x.slice(1)) : x; });
-      lines = lines.map(function (x) { return x[2] || !cloned[flat(x[1])] ? x : [x[0], x[1], cloned[flat(x[1])]]; });
+      lines = lines.map(function (x) { var f = flat(x[1]); return x[2] || !f ? x : cloned[f] ? [x[0], x[1], cloned[f]] : live ? [x[0], x[1], "~" + f] : x; });
       var dead = false, halt = null, n = 0;
       stop = function () { dead = true; if (halt) halt(); };
       (function step() {
         if (dead) return; if (n >= lines.length) { stop = null; who1(null); return done && done(); }
         if (lines[n][2] && on) return mine(lines[n++], step);
         var some = []; do some.push(lines[n++]); while (n < lines.length && !(lines[n][2] && on));
-        halt = speakLines(some, w.tag, phone, who1, step, l.reader);
+        halt = showLines(some, who1, step);
       })();
       function mine(x, next) {
-        var moved = false, wd = setTimeout(function () { if (!moved && own.paused) crewSays(); }, 6000);
-        function end() { clearTimeout(wd); own.onended = own.onerror = null; own.pause(); root.classList.remove("hearing"); }
-        function crewSays() { if (moved || dead) return; moved = true; end(); if (!x[1]) return next(); halt = speakLines([x], w.tag, phone, who1, next, l.reader); }
+        var moved = false, asked = x[2].charAt(0) === "~", wd = setTimeout(late, asked ? 50000 : 6000), soon = asked ? setTimeout(function () { tip.textContent = w.tellWait; }, 900) : 0;
+        function late() { if (!moved && own.paused) wordsOnly(); }
+        function calm() { clearTimeout(soon); if (tip.textContent === w.tellWait) tip.textContent = ""; }
+        function end() { clearTimeout(wd); calm(); own.onended = own.onerror = null; own.pause(); root.classList.remove("hearing"); }
+        function wordsOnly() { if (moved || dead) return; moved = true; end(); if (!x[1]) return next(); halt = showLines([x], who1, next); }
         halt = function () { moved = true; end(); };
-        who1(x[0], x[1]); root.classList.add("hearing");
-        media(x[2]).then(function (u) {
+        who1(x[0], x[1]);
+        (asked ? voiceOf(x[2].slice(1)) : media(x[2])).then(function (u) {
           if (moved || dead) return;
+          clearTimeout(wd); wd = setTimeout(late, 6000); calm(); root.classList.add("hearing");
           own.onended = function () { if (moved) return; moved = true; end(); setTimeout(function () { if (!dead) next(); }, 350); };
-          own.onerror = crewSays; own.src = u; var p = own.play(); if (p) p.catch(crewSays);
-        }, crewSays);
+          own.onerror = wordsOnly; own.src = u; var p = own.play(); if (p) p.catch(wordsOnly);
+        }).catch(wordsOnly);
       }
     }
     function hush() { if (stop) stop(); stop = null; ["flit", "pip", "spark"].forEach(function (k) { crew[k].classList.remove("on"); }); }
-    var voiceBtn = h("button", { type: "button", class: "lt-small", onclick: function () { if (hasOwn()) on = !on; else { phone = !phone; if (phone) wakeVoice(); } label(); if (at >= 0) scene(at); else if (root.classList.contains("up")) call(); } });
-    function label() { var own1 = hasOwn(); voiceBtn.textContent = own1 ? (on ? w.voiceOn : w.voiceOff) : phone ? w.aloudOff : w.aloud; voiceBtn.setAttribute("aria-pressed", String(own1 ? on : phone)); }
+    var voiceBtn = h("button", { type: "button", class: "lt-small", onclick: function () { if (hasOwn() || (auto && live)) on = !on; else { live = !live; if (live) { wakeVoice(); unlock(); ahead(); } } label(); if (at >= 0) scene(at); else if (root.classList.contains("up")) call(); } });
+    function label() { var own1 = hasOwn() || (auto && live); voiceBtn.textContent = own1 ? (on ? w.voiceOn : w.voiceOff) : live ? w.aloudOff : w.aloud; voiceBtn.setAttribute("aria-pressed", String(own1 ? on : live)); }
+    function unlock() { try { own.src = SILENCE; var p = own.play(); if (p) p.catch(function () {}); } catch (e) {} } // inside a tap, so the phone lets it play later
     label();
     var top = h("div", { class: "lt-top" }, voiceBtn, h("button", { type: "button", class: "lt-small", onclick: function () { close(); if (opts.onclose) opts.onclose(); } }, w.close));
     var body = h("div", { class: "lt-body" }), tip = h("p", { class: "lt-tip", role: "status" });
     root.append(top, tip, body);
-    if (!opts.list) speakLines.mute = function () { if (open === self) tip.textContent = w.help; };
 
     // 1. The first tap wakes the crew (phones only allow sound after a tap).
-    var door = h("button", { type: "button", class: "lt-door", onclick: function () { wakeVoice(); if (hasOwn()) try { own.src = SILENCE; var p = own.play(); if (p) p.catch(function () {}); } catch (e) {} chime([523, 659, 784, 1047]); envelope(); } },
+    var door = h("button", { type: "button", class: "lt-door", onclick: function () { wakeVoice(); if (hasOwn() || live) unlock(); chime([523, 659, 784, 1047]); envelope(); } },
       h("span", { class: "lt-crew" }, X.img("pip"), X.img("flit"), X.img("spark")), h("b", { text: w.mail }), h("span", { text: w.wake }));
     body.append(door);
 
@@ -319,7 +305,7 @@
       if (l.template === "card") { if (!resume && s.card) s.fresh(); if (!resume || !tuneOn) { if (on) { if (s.card || !tuneOn) window.HomfettiCards.music(audio, l.scene, s.card ? .55 : .3); tuneOn = true; } else { window.HomfettiCards.music(audio); tuneOn = false; } } }
       // Letters without a voice get the soft music they were promised; it steps aside for a recorded part.
       if (/^(classic|album|chronicle)$/.test(l.template)) {
-        var tells = l.reader === "story" || (l.reader === "own" && Object.keys(cloned).length > 0), soft = on && !phone && !s.lines.some(function (x) { return (x[2] && l.reader !== "story") || (!tells && cloned[flat(x[1])]); });
+        var tells = live || l.reader === "story" || (l.reader === "own" && Object.keys(cloned).length > 0), soft = on && !s.lines.some(function (x) { return (x[2] && l.reader !== "story") || (!tells && cloned[flat(x[1])]); });
         if (soft !== tuneOn) { window.HomfettiCards.music(audio, soft ? "garden" : "", tells ? .13 : .4); tuneOn = soft; }
       }
       drift(s, resume);
@@ -382,7 +368,7 @@
     function hide() { if (document.hidden && at >= 0 && !paused) { paused = true; ctl(); music(false); hush(); clearTimeout(wait); if (clip) clip.pause(); } }
     document.addEventListener("visibilitychange", hide);
     var self = { end: function () { music(false); clearInterval(card.t); clearInterval(driftT); if (audio) window.HomfettiCards.music(audio); hush(); clearTimeout(nudge); clearTimeout(wait); if (clip) clip.pause(); document.removeEventListener("keydown", keys); document.removeEventListener("visibilitychange", hide); root.remove(); document.documentElement.classList.remove("lt-lock"); if (before && before.isConnected) before.focus({ preventScroll: true }); } };
-    open = self;
+    open = self; if (live) ahead();
     document.documentElement.classList.add("lt-lock"); document.body.append(root);
     door.focus({ preventScroll: true });
   }
@@ -529,16 +515,9 @@
       } }, "Use this voice");
       readers.append(h("label", null, "Secret words", i = h("input", { id: "l-voicecode", type: "password", autocomplete: "off", placeholder: "Only for the owner of this voice" })), h("div", { class: "row" }, go), bad);
     }
-    // Asks for one line. The storyteller answers "more" while a long part isn't finished, so ask again.
     function voice1(x, more) {
-      var story = x.as === "story", left = 14, slips = 2;
-      return (function ask() {
-        return fetch(story ? STORY : API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ op: "speak", as: x.as, lang: d.lang, code: x.as === "me" ? vcode() : "", text: x.t }, more)) }).then(function (r) {
-          if (story && r.status === 202 && left-- > 0) return ask();
-          if (story && r.status >= 500 && r.status !== 503 && slips-- > 0) return new Promise(function (ok) { setTimeout(ok, 1500); }).then(ask);
-          return r;
-        });
-      })().then(function (r) { if (r.status === 202) throw new Error("The story is taking too long. Try again, or choose another voice."); return r; }, offline);
+      if (x.as === "story") return tell(x.t, d.lang, more);
+      return fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ op: "speak", as: x.as, lang: d.lang, code: x.as === "me" ? vcode() : "", text: x.t }, more)) }).then(null, offline);
     }
     function say1(x) { return voice1(x).then(function (r) { return r.ok ? r.blob() : answer(r); }).then(function (b) { return new Blob([b], { type: "audio/mpeg" }); }); }
     var readBox = h("div", { class: "stack", style: "gap:6px" });
