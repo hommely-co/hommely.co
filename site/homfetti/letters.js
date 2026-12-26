@@ -38,7 +38,7 @@
   function fill(t, l) { return t.replace(/\{(\w+)\}/g, function (_, k) { return l[k] === undefined ? "" : l[k]; }); }
   function svg(k) { var s = h("span", { class: "ic", "aria-hidden": "true" }); s.innerHTML = '<svg viewBox="0 0 64 64">' + ICON[k] + "</svg>"; return s; }
   function sentList() { try { return JSON.parse(localStorage.getItem(STORE)) || []; } catch (e) { return []; } }
-  function keep(list) { try { localStorage.setItem(STORE, JSON.stringify(list.slice(0, 40))); } catch (e) {} }
+  function keep(list) { try { localStorage.setItem(STORE, JSON.stringify(list.slice(0, 100))); } catch (e) {} }
   function answer(r) {
     return r.json().catch(function () { return {}; }).then(function (j) {
       if (!r.ok) { var e = new Error(j.error || "Something went wrong. Please try again."); e.status = r.status; throw e; }
@@ -419,19 +419,19 @@
     var FEEL = { love: "loves it", laugh: "laughed a lot", tears: "cried happy tears", hug: "sent you a big hug" };
     function rows(st) {
       box.replaceChildren(); if (!list.length) return;
-      box.append(h("h2", { text: "Letters you sent" }), h("ul", { class: "people" }, list.map(function (s) {
+      box.append(h("h2", { text: "My letters" }), h("ul", { class: "people" }, list.map(function (s) {
         var q = st && st[s.id], state = !st ? "Checking..." : !q || q.gone ? "No longer available" : q.reaction ? s.to + " " + FEEL[q.reaction] : q.opened ? "Opened on " + new Date(q.opened).toLocaleDateString("en", { month: "long", day: "numeric" }) : "Not opened yet";
         var sure = false;
         return h("li", { class: "person" }, h("div", null, h("span", { class: "nm", text: "For " + s.to }), h("div", { class: "small muted", text: INFO[s.template].name + " · " + state })),
           h("div", { class: "row end" }, q && q.gone ? null : h("button", { type: "button", class: "btn sm", onclick: function () { X.copy(linkOf(s.id, s.key), "Link copied!"); } }, "Copy link"),
             h("button", { type: "button", class: "btn sm ghost", onclick: function (e) {
               if (!sure && !(q && q.gone)) { sure = true; e.currentTarget.textContent = "Delete for both?"; return; }
-              api({ op: "delete", id: s.id, owner: s.owner }).catch(function (x) { if (x.status !== 404) { X.toast(x.message); throw x; } }).then(function () { list = list.filter(function (z) { return z.id !== s.id; }); keep(list); rows(st); }, function () {});
+              api({ op: "delete", id: s.id, owner: s.owner }).catch(function (x) { if (x.status !== 404) { X.toast(x.message); throw x; } }).then(function () { X.letterGone(s.id); list = list.filter(function (z) { return z.id !== s.id; }); keep(list); rows(st); }, function () {});
             } }, q && q.gone ? "Remove" : "Delete")));
       })));
     }
     X.render(h("div", { class: "wrap pad stack" }, h("h1", { text: X.replyTo ? "Send a letter to " + X.replyTo : "Send a letter" }),
-      X.say("flit", "I'll fly it over with their name on it, and Spark brings back how they felt. Record your voice and nobody needs to know how to read. Pick a letter:"), shelf(X), box));
+      box, X.say("flit", "I'll fly it over with their name on it, and Spark brings back how they felt. Record your voice and nobody needs to know how to read. Pick a letter:"), shelf(X), X.signinHint()));
     rows();
     if (list.length) api({ op: "status", letters: list.map(function (s) { return { id: s.id, owner: s.owner }; }) }).then(function (r) { rows(r.letters); }, function () { rows({}); });
   }
@@ -556,7 +556,7 @@
       function inp(key, label, hint, max) { var i = h("input", { maxlength: max, placeholder: hint, autocomplete: "off", oninput: function (e) { b[key] = e.target.value; remember(); } }); i.value = b[key] || ""; return h("label", null, label, i); }
       function pick1(key, label, opts) { var s = h("select", { onchange: function (e) { b[key] = e.target.value; remember(); } }, Object.keys(opts).map(function (k) { return h("option", { value: k }, opts[k]); })); s.value = b[key] || ""; return h("label", null, label, s); }
       return h("div", { class: "lt-begin stack" }, h("h3", { text: "Where does your story begin?" }), h("p", { class: "small muted", text: "Fill in what you remember, and I'll write the first page. You can change every word." }),
-        h("div", { class: "grid2" }, inp("city", "City or town", "Toronto", 50), inp("people", "Who was there?", "Noah, Luan and Grandpa", 90)),
+        h("div", { class: "grid2" }, inp("city", "City or town", "Toronto", 50), inp("people", "Who was there?", "Maya, Leo and Grandpa", 90)),
         h("div", { class: "grid2" }, pick1("home", "What kind of place?", { "": "Choose...", house: "A house", apartment: "An apartment", town: "A small town", farm: "A farm", sea: "By the sea" }), pick1("spot", "Your favorite corner", { "": "Choose...", backyard: "The backyard", kitchen: "The kitchen", living: "The living room", porch: "The porch", street: "Our street", park: "The park" })),
         h("div", { class: "grid2" }, pick1("season", "What time of year?", { "": "Choose...", winter: "Winter", spring: "Spring", summer: "Summer", fall: "Fall" }), inp("thing", "One little thing you remember", "the smell of warm bread", 110)),
         h("div", { class: "row" }, h("button", { type: "button", class: "btn sm teal", onclick: function () {
@@ -693,7 +693,7 @@
         return each(spoken, function (x, n) { return voice1(x, { id: s.id, owner: s.owner, n: n }).then(answer).then(function () { prog.textContent = "Recording the voices: " + (++made) + " of " + spoken.length; }); });
       }).then(function () { prog.textContent = "Sealing it..."; return api(Object.assign({ op: "seal", id: s.id, owner: s.owner }, g.letter)); })
         .then(function () {
-          keep([{ id: s.id, key: s.key, owner: s.owner, to: g.letter.to, template: g.letter.template, at: Date.now() }].concat(sentList()));
+          keep([{ id: s.id, key: s.key, owner: s.owner, to: g.letter.to, template: g.letter.template, at: Date.now() }].concat(sentList())); X.letterSent();
           try { localStorage.setItem(DRAFT, JSON.stringify({ from: d.from, lang: d.lang })); } catch (e) {}
           if (root.isConnected) sealed(g.letter, s); else X.toast("Your letter for " + g.letter.to + " is ready. Find it in Letters.");
         }).catch(voiceFail);
@@ -755,6 +755,14 @@
 
   window.HomfettiLetters = {
     shelf: shelf, close: close,
+    // The account: what was sent from here, and what came back from the other devices.
+    mine: function () { var o = {}; sentList().forEach(function (s) { o[s.id] = { key: s.key, owner: s.owner, to: s.to, template: s.template, at: s.at }; }); return o; },
+    take: function (all, sent) {
+      if (!all) return false; var now = sentList(), ids = {};
+      var list = Object.keys(all).filter(function (k) { return INFO[all[k].template]; }).map(function (k) { return Object.assign({ id: k }, all[k]); }); list.forEach(function (s) { ids[s.id] = 1; });
+      now.forEach(function (s) { if (!ids[s.id] && !sent[s.id]) list.push(s); }); list.sort(function (a, b) { return b.at - a.at; });
+      var key = function (l) { return l.map(function (s) { return s.id; }).sort().join(); }, changed = key(list) !== key(now); if (changed) keep(list); return changed;
+    },
     route: function (p, x) { X = Object.assign(X || {}, x); if (p[0] === "l") receive(p[1]); else if (p[0] === "letter") write(p[1]); else letters(); }
   };
 })();

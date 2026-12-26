@@ -9,7 +9,7 @@ const tell = ask(api), post = async (b) => (await ask(letters)(b)).json();
 assert.deepEqual(breaths("Hi, Leo! Once upon a time...").map((x) => x.text), ["Hi, Leo!", "Once upon a time."]);
 for (const t of ["word ".repeat(150), "x".repeat(700), "a, ".repeat(200)]) for (const p of breaths(t)) assert.ok(p.text.length <= 100, "short breaths");
 assert.equal(breaths("... !!").length, 0); assert.equal(breaths("💙 🎁").length, 0);
-assert.deepEqual(breaths("Hello, Luan! 💙 It is Grandma! 👨‍👩‍👧").map((x) => x.text), ["Hello, Luan!", "It is Grandma!"], "emojis are not read");
+assert.deepEqual(breaths("Hello, Leo! 💙 It is Grandma! 👨‍👩‍👧").map((x) => x.text), ["Hello, Leo!", "It is Grandma!"], "emojis are not read");
 assert.ok((await sounds("I have a letter for you.", "en")).length > 10); assert.ok((await sounds("Tengo una carta", "es")).length > 8);
 let r = await tell({ op: "speak", lang: "en", text: "One night it snowed. Leo saw a bird!" }); assert.equal(r.status, 202, "keeps going later");
 r = await tell({ op: "speak", lang: "en", text: "One night it snowed. Leo saw a bird!" }); assert.equal(r.status, 200); assert.ok((await r.arrayBuffer()).byteLength > 500);

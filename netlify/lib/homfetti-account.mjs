@@ -86,6 +86,20 @@ export function merge(a, { groups, gone, back } = {}) {
   return a.groups;
 }
 
+// The letters this person sent: { id: { key, owner, to, template, at } }. lettersGone: ids deleted on one of their devices.
+export function mergeLetters(a, { letters, lettersGone } = {}, now = Date.now()) {
+  a.letters ||= {}; a.lettersGone ||= [];
+  const isL = (k) => /^[a-z0-9]{10}$/.test(k);
+  for (const id of (Array.isArray(lettersGone) ? lettersGone : []).filter((k) => typeof k === "string" && isL(k)).slice(0, 100)) { delete a.letters[id]; if (!a.lettersGone.includes(id)) a.lettersGone.push(id); }
+  for (const [id, x] of (letters && typeof letters === "object" ? Object.entries(letters) : []).slice(0, 100)) {
+    if (!isL(id) || a.letters[id] || a.lettersGone.includes(id) || !x || !/^[a-z0-9]{20}$/.test(x.key) || !/^[a-z0-9]{24}$/.test(x.owner)) continue;
+    a.letters[id] = { key: x.key, owner: x.owner, to: s(x.to, 40), template: s(x.template, 12), at: Math.min(Number(x.at) || now, now) };
+  }
+  a.letters = Object.fromEntries(Object.entries(a.letters).filter(([, x]) => now - x.at < 91 * DAY).sort((p, q) => q[1].at - p[1].at).slice(0, 100));
+  a.lettersGone = a.lettersGone.slice(-200);
+  return a.letters;
+}
+
 export function codeEmail(code) {
   return {
     subject: `${code} is your Homfetti code`,
