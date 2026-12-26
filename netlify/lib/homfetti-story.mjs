@@ -1,0 +1,127 @@
+// "Story time": a storyteller voice that runs inside our own function. No key and no outside voice service.
+// Kokoro-82M v1.0 (Apache-2.0) with ONNX Runtime; espeak-ng turns words into sounds. The files are downloaded once
+// per running copy from the project's public release, and checked. Slow pace, with real pauses between sentences.
+import fs from "node:fs/promises";
+import { createWriteStream, existsSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { inflateRawSync } from "node:zlib";
+import path from "node:path";
+import os from "node:os";
+
+export const storyOn = () => process.env.HOMFETTI_STORY !== "off";
+export const storyMonthly = () => Number(process.env.HOMFETTI_STORY_MONTHLY) || 120000; // characters; about 30 of Netlify's credits
+const HOW = { en: ["en-us", "af_heart", 0.84], es: ["es-419", "ef_dora", 0.86], fr: ["fr-fr", "ff_siwis", 0.86] };
+const how = (lang) => HOW[lang] || HOW.en;
+export const storyKey = (lang) => "story2|" + how(lang).join("|");
+
+// ---- Where to breathe ----
+// "One night, ..." -> [{ text, pause }], pause in seconds after that part.
+export function breaths(text) {
+  const out = [];
+  for (const m of text.replace(/\s+/g, " ").matchAll(/([^.!?…]+)([.!?…]*["”»')]*)\s*/g)) {
+    const body = m[1].trim(), end = m[2]; if (!/[\p{L}\p{N}]/u.test(body)) continue;
+    const parts = []; let rest = body;
+    for (;;) { // breathe at a comma when there's enough on both sides
+      let cut = -1;
+      for (const c of rest.matchAll(/[,;:]\s/g)) if (c.index >= 16 && rest.length - c.index > 16) { cut = c.index; break; }
+      if (cut < 0) { if (rest.length <= 84) break; cut = rest.lastIndexOf(" ", 76); if (cut < 30) cut = Math.min(rest.length, 76); }
+      const soft = /[,;:]/.test(rest[cut]);
+      parts.push({ text: rest.slice(0, cut + (soft ? 1 : 0)).trim(), pause: soft ? 0.42 : 0.12 }); rest = rest.slice(cut + 1).trim();
+      if (!rest) break;
+    }
+    if (rest) parts.push({ text: rest + (end.replace(/[^.!?…]/g, "").slice(0, 1) || "."), pause: /\.\.|…/.test(end) ? 1.05 : /[!?]/.test(end) ? 0.85 : 0.75 });
+    out.push(...parts);
+  }
+  if (out.length) out.at(-1).pause = 0.35;
+  return out;
+}
+
+// ---- Words to sounds, in the alphabet the voice learned ----
+const ALPHA = new Map([..."$;:,.!?¡¿—…\"«»“” ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzɑɐɒæɓʙβɔɕçɗɖðʤəɘɚɛɜɝɞɟʄɡɠɢʛɦɧħɥʜɨɪʝɭɬɫɮʟɱɯɰŋɳɲɴøɵɸθœɶʘɹɺɾɻʀʁɽʂʃʈʧʉʊʋⱱʌɣɤʍχʎʏʑʐʒʔʡʕʢǀǁǂǃˈˌːˑʼʴʰʱʲʷˠˤ˞↓↑→↗↘'̩'ᵻ"].map((c, i) => [c, i]));
+const J = "\u200d", PAIRS = [["a" + J + "ɪ", "I"], ["a" + J + "ʊ", "W"], ["e" + J + "ɪ", "A"], ["o" + J + "ʊ", "O"], ["ə" + J + "ʊ", "Q"], ["ɔ" + J + "ɪ", "Y"], ["d" + J + "ʒ", "ʤ"], ["t" + J + "ʃ", "ʧ"], ["ə" + J + "l", "ᵊl"]];
+const EN = [["ʲ", ""], ["ɜːɹ", "ɜɹ"], ["ɜː", "ɜɹ"], ["ɚ", "əɹ"], ["ɪə", "iə"], ["ː", ""], ["ɾ", "T"], ["ʔ", "t"], ["ɐ", "ə"], ["ɬ", "l"], ["r", "ɹ"], ["x", "k"], ["ç", "k"], ["e", "A"], ["̃", ""]];
+export async function sounds(text, lang) {
+  const { default: Espeak } = await import("espeak-ng");
+  const mark = /[,;:.!?…]$/.exec(text)?.[0] || "";
+  const m = await Espeak({ arguments: ["--phonout", "o", "-q", "-b=1", "--ipa=3", "-v", how(lang)[0], " " + text.replace(/[<>&|]/g, " ")] });
+  let p = m.FS.readFile("o", { encoding: "utf8" }).replace(/\([a-z-]+\)/g, "").replace(/\s+/g, " ").trim();
+  p = p.replace(/\u0361/g, J).replace(/dʒ/g, "ʤ").replace(/tʃ/g, "ʧ");
+  for (const [a, b] of PAIRS) p = p.replaceAll(a, b);
+  if (how(lang) === HOW.en) for (const [a, b] of EN) p = p.replaceAll(a, b);
+  p = p.replaceAll(J, "").replace(/-/g, "") + mark;
+  return [...p].map((c) => ALPHA.get(c)).filter((n) => n !== undefined).slice(0, 500);
+}
+
+// ---- The voice ----
+const BASE = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/";
+const FILES = {
+  model: ["kokoro-v1.0.fp16.onnx", "c1610a859f3bdea01107e73e50100685af38fff88f5cd8e5c56df109ec880204"],
+  voices: ["voices-v1.0.bin", "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d"],
+};
+async function file([name, sum]) {
+  const to = path.join(process.env.HOMFETTI_STORY_DIR || os.tmpdir(), name);
+  if (existsSync(to)) return to;
+  const r = await fetch(BASE + name, { signal: AbortSignal.timeout(40000) });
+  if (!r.ok) throw new Error("story file " + name + " " + r.status);
+  const h = createHash("sha256"), part = to + "." + process.pid + Math.random(), w = createWriteStream(part);
+  for await (const c of r.body) { h.update(c); if (!w.write(c)) await new Promise((ok) => w.once("drain", ok)); }
+  await new Promise((ok, no) => w.end((e) => (e ? no(e) : ok())));
+  if (h.digest("hex") !== sum) { await fs.rm(part, { force: true }); throw new Error("story file " + name + " doesn't match"); }
+  await fs.rename(part, to);
+  return to;
+}
+// One voice out of the voices file (a zip of .npy tables).
+async function table(name) {
+  const f = await fs.open(await file(FILES.voices));
+  try {
+    const size = (await f.stat()).size, tail = Buffer.alloc(Math.min(size, 65557)); await f.read(tail, 0, tail.length, size - tail.length);
+    const e = tail.lastIndexOf(Buffer.from("PK\x05\x06", "latin1")), dir = Buffer.alloc(tail.readUInt32LE(e + 12)); await f.read(dir, 0, dir.length, tail.readUInt32LE(e + 16));
+    for (let at = 0; at < dir.length;) {
+      const nl = dir.readUInt16LE(at + 28), n = dir.toString("utf8", at + 46, at + 46 + nl);
+      if (n === name + ".npy") {
+        const start = dir.readUInt32LE(at + 42), head = Buffer.alloc(30); await f.read(head, 0, 30, start);
+        let raw = Buffer.alloc(dir.readUInt32LE(at + 20)); await f.read(raw, 0, raw.length, start + 30 + head.readUInt16LE(26) + head.readUInt16LE(28));
+        if (dir.readUInt16LE(at + 10) === 8) raw = inflateRawSync(raw);
+        const b = raw.subarray(raw[6] === 1 ? 10 + raw.readUInt16LE(8) : 12 + raw.readUInt32LE(8));
+        return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
+      }
+      at += 46 + nl + dir.readUInt16LE(at + 30) + dir.readUInt16LE(at + 32);
+    }
+  } finally { await f.close(); }
+  throw new Error("no voice " + name);
+}
+let engine = null; const tables = {};
+async function wake() {
+  const { default: ort } = await import("onnxruntime-node");
+  // Small memory use matters more than speed here: the function has 1 GB.
+  return { ort, s: await ort.InferenceSession.create(await file(FILES.model), { intraOpNumThreads: 1, interOpNumThreads: 1, enableCpuMemArena: false, enableMemPattern: false }) };
+}
+// One breath of the story as 16-bit sound, 24,000 a second.
+export async function tell(text, lang) {
+  if (process.env.HOMFETTI_MEMORY && !process.env.HOMFETTI_STORY_DIR) return new Int16Array(2400).map((_, i) => Math.sin(i / 9) * 8000); // tests
+  engine ||= wake(); let e; try { e = await engine; } catch (x) { engine = null; throw x; }
+  const [, voice, speed] = how(lang), t = (tables[voice] ||= await table(voice)), ids = await sounds(text, lang);
+  if (!ids.length) return new Int16Array(0);
+  const row = Math.min(ids.length, 509) * 256, { ort, s } = e;
+  const out = (await s.run({
+    [s.inputNames[0]]: new ort.Tensor("int64", BigInt64Array.from([0, ...ids, 0], BigInt), [1, ids.length + 2]),
+    style: new ort.Tensor("float32", t.slice(row, row + 256), [1, 256]), speed: new ort.Tensor("float32", [speed], [1]),
+  }))[s.outputNames[0]].data;
+  let a = 0, b = out.length; while (a < b && Math.abs(out[a]) < 0.006) a++; while (b > a && Math.abs(out[b - 1]) < 0.006) b--;
+  a = Math.max(0, a - 700); b = Math.min(out.length, b + 1600);
+  const pcm = new Int16Array(b - a), fade = 500;
+  for (let i = 0; i < pcm.length; i++) pcm[i] = Math.max(-1, Math.min(1, out[a + i] * Math.min(1, i / fade, (pcm.length - 1 - i) / fade))) * 32000;
+  return pcm;
+}
+// All the breaths, with their pauses, as one MP3.
+export async function mp3(parts) {
+  const { Mp3Encoder } = await import("@breezystack/lamejs");
+  const n = parts.reduce((s, p) => s + p.pcm.length + Math.round(p.pause * 24000), 0), all = new Int16Array(n);
+  let at = 0, top = 1; for (const p of parts) { all.set(p.pcm, at); at += p.pcm.length + Math.round(p.pause * 24000); }
+  for (const v of all) top = Math.max(top, Math.abs(v));
+  const gain = Math.min(2.5, 27000 / top), enc = new Mp3Encoder(1, 24000, 64), out = [];
+  for (let i = 0; i < n; i++) all[i] = all[i] * gain;
+  for (let i = 0; i < n; i += 1152) out.push(Buffer.from(enc.encodeBuffer(all.subarray(i, i + 1152))));
+  out.push(Buffer.from(enc.flush()));
+  const b = Buffer.concat(out); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length);
+}

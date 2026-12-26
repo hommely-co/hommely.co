@@ -1,0 +1,22 @@
+// Quick checks for the story voice (with a test tone instead of the real voice): node scripts/homfetti-story-test.mjs
+process.env.HOMFETTI_MEMORY = "1"; process.env.HOMFETTI_STORY_MONTHLY = "400"; process.env.HOMFETTI_STORY_MS = "-1";
+import assert from "node:assert/strict";
+import { breaths, sounds } from "../netlify/lib/homfetti-story.mjs";
+const { default: api } = await import("../netlify/functions/homfetti-story.mjs");
+const { default: letters } = await import("../netlify/functions/homfetti-letters.mjs");
+const ask = (f) => async (b) => f(new Request("http://l/", { method: "POST", body: JSON.stringify(b) }), { ip: "1" });
+const tell = ask(api), post = async (b) => (await ask(letters)(b)).json();
+assert.deepEqual(breaths("Hi, Leo! Once upon a time...").map((x) => x.text), ["Hi, Leo!", "Once upon a time."]);
+for (const t of ["word ".repeat(150), "x".repeat(700), "a, ".repeat(200)]) for (const p of breaths(t)) assert.ok(p.text.length <= 100, "short breaths");
+assert.equal(breaths("... !!").length, 0);
+assert.ok((await sounds("I have a letter for you.", "en")).length > 10); assert.ok((await sounds("Tengo una carta", "es")).length > 8);
+let r = await tell({ op: "speak", lang: "en", text: "One night it snowed. Leo saw a bird!" }); assert.equal(r.status, 202, "keeps going later");
+r = await tell({ op: "speak", lang: "en", text: "One night it snowed. Leo saw a bird!" }); assert.equal(r.status, 200); assert.ok((await r.arrayBuffer()).byteLength > 500);
+assert.equal((await tell({ op: "speak", text: "..." })).status, 400); assert.equal((await tell({ op: "x" })).status, 400);
+const a = await post({ op: "start" });
+assert.equal((await tell({ op: "speak", text: "Hello.", id: a.id, owner: a.key, n: 0 })).status, 404, "only the sender");
+assert.equal((await tell({ op: "speak", text: "Hello.", id: a.id, owner: a.owner, n: 0 })).status, 200);
+const sealed = { op: "seal", id: a.id, owner: a.owner, template: "chronicle", to: "Leo", from: "Ana", lang: "en", color: "night", reader: "story", said: ["Hello."], pages: [{ text: "Hi" }] };
+await post(sealed); const o = await post({ op: "open", id: a.id, key: a.key }); assert.equal(o.letter.reader, "story"); assert.deepEqual(o.letter.said, ["Hello."]);
+let last; for (let i = 0; i < 12; i++) last = await tell({ op: "speak", text: "Number " + i + " " + "word ".repeat(12) }); assert.equal(last.status, 429, "monthly limit");
+console.log("homfetti: story voice ok");

@@ -6,3 +6,17 @@
 
 [functions]
   node_bundler = "esbuild"
+
+[build.environment]
+  # Only the small processor version of the story voice's engine is needed, not the graphics-card files.
+  ONNXRUNTIME_NODE_INSTALL = "skip"
+
+# The story voice (netlify/lib/homfetti-story.mjs) uses native files, so it's packed as it is, without other systems' copies.
+[functions.homfetti-story]
+  external_node_modules = ["onnxruntime-node", "espeak-ng"]
+  included_files = [
+    "node_modules/onnxruntime-node/bin/napi-v6/linux/x64/**",
+    "!node_modules/onnxruntime-node/bin/napi-v6/darwin/**",
+    "!node_modules/onnxruntime-node/bin/napi-v6/win32/**",
+    "!node_modules/onnxruntime-node/bin/napi-v6/linux/arm64/**"
+  ]
