@@ -5,7 +5,7 @@ import { HttpError, id, hash } from "./homfetti-core.mjs";
 export const TEMPLATES = ["card", "classic", "voice", "video", "reel", "album", "chronicle"];
 export const COLORS = ["rose", "night", "sunny", "lilac"];
 export const SCENES = ["winter", "garden"];
-export const SPOTS = ["house", "apartment", "town", "backyard", "farm", "sea"];
+export const SPOTS = ["house", "apartment", "town", "backyard", "farm", "sea", "kitchen", "park", "night", "snow", "party"];
 export const READERS = ["quiet", "pip", "own", "flit", "spark", "woman", "man", "story", "me"];
 export const LANGS = ["en", "es", "fr"];
 export const REACTIONS = ["love", "laugh", "tears", "hug"];
@@ -67,11 +67,11 @@ export function seal(l, body, have, now = Date.now()) {
   if (t === "chronicle" && !pages.length) throw bad("Write at least one chapter.");
   Object.assign(l, {
     state: "sealed", template: t, lang: LANGS.includes(body.lang) ? body.lang : "en", color: COLORS.includes(body.color) ? body.color : "rose",
-    to, from, message, rec, reader: READERS.includes(body.reader) ? body.reader : "quiet", said: (Array.isArray(body.said) ? body.said : []).slice(0, 99).map((q, n) => (has.has("a" + n) ? long(q, 800) : "")), scene: t === "card" ? (SCENES.includes(body.scene) ? body.scene : "winter") : "", greeting: t === "card" ? line(body.greeting, 60) : "", pages: ["reel", "album", "chronicle"].includes(t) ? pages : [], video, at: now, exp: now + LIMIT.days * 864e5,
+    to, from, message, rec, reader: READERS.includes(body.reader) ? body.reader : "quiet", said: (Array.isArray(body.said) ? body.said : []).slice(0, 99).map((q, n) => (has.has("a" + n) ? long(q, 800) : "")), scene: t === "card" ? (SCENES.includes(body.scene) ? body.scene : "winter") : "", greeting: t === "card" ? line(body.greeting, 60) : "", book: t === "chronicle" ? line(body.book, 60) : "", pages: ["reel", "album", "chronicle"].includes(t) ? pages : [], video, at: now, exp: now + LIMIT.days * 864e5,
   });
   return l;
 }
 export function letterView(l) {
-  const { id, template, lang, color, to, from, message, rec, reader, said, scene, greeting, pages, video, at, exp } = l;
-  return { id, template, lang, color, to, from, message, rec: rec || {}, reader: reader || "quiet", said: said || [], scene, greeting, pages, video, at, exp };
+  const { id, template, lang, color, to, from, message, rec, reader, said, scene, greeting, book, pages, video, at, exp } = l;
+  return { id, template, lang, color, to, from, message, rec: rec || {}, reader: reader || "quiet", said: said || [], scene, greeting, book: book || "", pages, video, at, exp };
 }

@@ -299,7 +299,7 @@
   function route() {
     clearInterval(poll); poll = null; window.HomfettiLetters.close();
     var p = (location.hash || "#/").slice(1).split("/").filter(Boolean);
-    var here = !p.length ? "home" : /^(letters|letter|l)$/.test(p[0]) ? "letters" : p[0] === "games" || (p[0] === "g" && p[2] === "games") || p[1] === "game-night" ? "games" : /^(mine|events|new|g)$/.test(p[0]) ? "events" : p[0] === "me" ? "me" : "";
+    var here = !p.length ? "home" : /^(letters|letter|l|story)$/.test(p[0]) ? "letters" : p[0] === "games" || (p[0] === "g" && p[2] === "games") || p[1] === "game-night" ? "games" : /^(mine|events|new|g)$/.test(p[0]) ? "events" : p[0] === "me" ? "me" : "";
     [].forEach.call(document.querySelectorAll("[data-nav]"), function (a) { if (a.getAttribute("data-nav") === here) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     document.getElementById("nav-me").textContent = meGet() ? "My stuff" : "Sign in";
     window.scrollTo(0, 0);
@@ -309,7 +309,7 @@
     if (p[0] === "games") return gameTime();
     if (p[0] === "me") return myStuff();
     if (p[0] === "privacy") return privacy();
-    if (p[0] === "letters" || p[0] === "letter" || p[0] === "l") return window.HomfettiLetters.route(p, LX());
+    if (p[0] === "letters" || p[0] === "letter" || p[0] === "l" || p[0] === "story") return window.HomfettiLetters.route(p, LX());
     if (p[0] === "g" && p[1]) {
       var gid = p[1].toLowerCase();
       if (p[2] === "k" && p[3]) {
@@ -593,7 +593,7 @@
         h("p", { text: "Homfetti stores each group's name, date, budget and note, the first names people choose, their wish-list items, who marked what as bought, the secret draw, anonymous questions, and the latest game and family scores. That's it: no phone number or password, and no email address unless you choose to sign in." }),
         h("p", { text: "Each person gets a private link. Anyone who has your personal link can act as you in that group, so share only the group invitation link, never your personal one." }),
         h("p", { text: "Signing in is optional. If you do, we use your email only to send your sign-in code, through an email service (Bird or Resend), which may keep a record that a code was sent to it. Homfetti keeps a scrambled version of your address, and the list of your events, games and sent letters with their private links, so they show up wherever you sign in." }),
-        h("p", { text: "Letters, with their photos, videos and recordings, are kept for 90 days so they can be opened, and then deleted. Anyone with the link can open them. If a letter is read by a cloned voice, its words are sent to a voice service called ElevenLabs to make the recording. If you choose Pip, Flit, Spark or another natural voice, the words of the letter and the names are sent to Google Cloud to make the recording. The Story time voice is made on our own site, without an outside voice service. Whoever sent a letter can delete it at any time, and can see when it was opened and the reaction that was chosen." }),
+        h("p", { text: "Letters, with their photos, videos and recordings, are kept for 90 days so they can be opened, and then deleted. Anyone with the link can open them. If a letter is read by a cloned voice, its words are sent to a voice service called ElevenLabs to make the recording. If you use the story quiz, your answers and photo captions (never the photos) are sent to an AI service (Claude, by Anthropic, through Netlify) to write the story. If you choose Pip, Flit, Spark or another natural voice, the words of the letter and the names are sent to Google Cloud to make the recording. The Story time voice is made on our own site, without an outside voice service. Whoever sent a letter can delete it at any time, and can see when it was opened and the reaction that was chosen." }),
         h("p", { text: "Your personal links are remembered in this browser so you don't have to sign in. Clearing your browser data forgets them, so keep a copy of your personal link." }),
         h("p", { text: "When you tap a store or idea link, you leave Homfetti; some links are affiliate links that may earn Hommely a small commission at no cost to you." }),
         h("p", null, "Want your group deleted? The organizer can remove people anytime, or ", h("a", { href: "https://hommely.co/contact", text: "contact us" }), " and we'll delete the whole group.")
