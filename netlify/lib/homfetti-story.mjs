@@ -104,7 +104,7 @@ async function wake() {
 export async function tell(text, lang) {
   if (process.env.HOMFETTI_MEMORY && !process.env.HOMFETTI_STORY_DIR) return new Int16Array(2400).map((_, i) => Math.sin(i / 9) * 8000); // tests
   if (narrator()) return narrate(text, narrator());
-  if (warm()) { try { return await narrateWarm(text, lang); } catch (e) { if (e.status === 429) throw e; console.error("homfetti story: back to the free voice", e.message); } }
+  if (warm()) return narrateWarm(text, lang); // a wrong key shows its message, instead of quietly mixing two voices
   engine ||= wake(); let e; try { e = await engine; } catch (x) { engine = null; throw x; }
   const [, voice, speed] = how(lang), t = (tables[voice] ||= await table(voice)), ids = await sounds(text, lang);
   if (!ids.length) return new Int16Array(0);
