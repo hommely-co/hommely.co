@@ -39,6 +39,14 @@ export async function read(text, voice) {
   return r.arrayBuffer();
 }
 
+// One sentence by the premium narrator, as 16-bit sound, 24,000 a second (the story voice adds the pauses).
+export async function narrate(text, voice) {
+  const r = await call(`/v1/text-to-speech/${encodeURIComponent(voice)}?output_format=pcm_24000`, {
+    method: "POST", body: JSON.stringify({ text, model_id: "eleven_multilingual_v2", voice_settings: { stability: 0.45, similarity_boost: 0.8, style: 0.25, use_speaker_boost: true, speed: 0.95 } }),
+  });
+  const b = await r.arrayBuffer(); return new Int16Array(b.slice(0, b.byteLength - (b.byteLength % 2)));
+}
+
 // ---- Natural voices for the crew (Google Chirp 3 HD). On when GOOGLE_TTS_KEY is set. ----
 // Stays below Google's free million characters a month unless HOMFETTI_GOOGLE_MONTHLY says otherwise.
 export const natural = () => !!env("GOOGLE_TTS_KEY");

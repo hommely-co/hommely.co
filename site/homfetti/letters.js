@@ -314,7 +314,7 @@
       // Letters without a voice get the soft music they were promised; it steps aside for a recorded part.
       if (/^(classic|album|chronicle)$/.test(l.template)) {
         var tells = live || l.reader === "story" || (l.reader === "own" && Object.keys(cloned).length > 0), soft = on && !s.lines.some(function (x) { return (x[2] && l.reader !== "story") || (!tells && cloned[flat(x[1])]); });
-        if (soft !== tuneOn) { window.HomfettiCards.music(audio, soft ? "garden" : "", tells ? .13 : .4); tuneOn = soft; }
+        if (soft !== tuneOn) { window.HomfettiCards.music(audio, soft ? (l.template === "chronicle" ? "film" : "garden") : "", l.template === "chronicle" ? (tells ? .32 : .6) : tells ? .13 : .4); tuneOn = soft; }
       }
       drift(s, resume);
       if (s.card) return card(s, resume);
@@ -778,7 +778,7 @@
     }
     // Without the AI writer: the sender's own words, with a gentle beginning.
     function plain() {
-      var T = TELL[q.lang], words = (q.memory || "").trim(), first = begin({ city: q.place, people: q.people }, q.lang, 0), pages = [], bits = [];
+      var T = TELL[q.lang], words = (q.memory || "").trim(), first = begin({ people: q.people }, q.lang, 0), pages = [], bits = [];
       if (first) pages.push({ title: T.title, text: first, place: q.place || "", spot: "house", photo: 0 });
       (words.match(/[^.!?\n]+[.!?]*\s*/g) || []).forEach(function (s) { if (bits.length && (bits[bits.length - 1] + s).length < 380) bits[bits.length - 1] += s; else bits.push(s); });
       bits.slice(0, 8).forEach(function (b, n) { pages.push({ title: "", text: b.trim(), place: "", spot: ["backyard", "town", "park", "night"][n % 4], photo: 0 }); });

@@ -11,8 +11,27 @@
     garden: { beat: .5, bar: 3, lead: 1, notes: "E4 .5 E4 .5 G4 2 E4 .5 E4 .5 G4 2 E4 .5 G4 .5 C5 1 B4 1 A4 1 A4 1 G4 1 D4 .5 E4 .5 F4 1 D4 1 D4 .5 E4 .5 F4 2 D4 .5 F4 .5 B4 .5 A4 .5 G4 1 B4 1 C5 2 C4 .5 C4 .5 C5 2 A4 .5 F4 .5 G4 2 E4 .5 C4 .5 F4 1 G4 1 A4 1 G4 2 C4 .5 C4 .5 C5 2 A4 .5 F4 .5 G4 2 E4 .5 C4 .5 F4 1 E4 1 D4 1 C4 2", chords: "C C C C G G G C F C F C F C G C" }
   };
   var playing = null;
+  // Soft film music: slow, warm chords that breathe under the voice.
+  function film(ac, quiet) {
+    var out = ac.createGain(), low = ac.createBiquadFilter(), me = { out: out, t: 0 }, n = 0, C = [[130.81, 196, 261.63, 329.63], [110, 164.81, 261.63, 329.63], [87.31, 174.61, 220, 349.23], [98, 146.83, 246.94, 293.66]];
+    low.type = "lowpass"; low.frequency.value = 900; out.gain.value = 0; out.gain.setTargetAtTime(quiet || .3, ac.currentTime, 1.2); low.connect(out); out.connect(ac.destination); playing = me;
+    var next = ac.currentTime + .05;
+    (function feed() {
+      if (playing !== me) return;
+      while (next < ac.currentTime + 2) {
+        C[n++ % 4].forEach(function (f, i) { [-3, 3].forEach(function (d) {
+          var o = ac.createOscillator(), g = ac.createGain(); o.type = i ? "triangle" : "sine"; o.frequency.value = f; o.detune.value = d;
+          g.gain.setValueAtTime(0, next); g.gain.linearRampToValueAtTime(.12 / (1 + i * .35), next + 2.6); g.gain.setValueAtTime(.12 / (1 + i * .35), next + 5); g.gain.linearRampToValueAtTime(0, next + 8.6);
+          o.connect(g); g.connect(low); o.start(next); o.stop(next + 8.7);
+        }); });
+        next += 6;
+      }
+      me.t = setTimeout(feed, 500);
+    })();
+  }
   function music(ac, name, quiet) {
     if (playing) { var old = playing; playing = null; clearTimeout(old.t); try { old.out.gain.setTargetAtTime(0, ac.currentTime, .15); } catch (e) {} setTimeout(function () { try { old.out.disconnect(); } catch (e) {} }, 900); }
+    if (name === "film" && ac) return film(ac, quiet);
     var T = TUNES[name]; if (!T || !ac) return;
     var out = ac.createGain(), echo = ac.createDelay(1), back = ac.createGain(), me = { out: out, t: 0 };
     out.gain.value = quiet || .5; echo.delayTime.value = .31; back.gain.value = .26;
