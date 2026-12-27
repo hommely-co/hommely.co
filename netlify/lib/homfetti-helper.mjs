@@ -99,7 +99,7 @@ export async function help(q, fine) {
   let r = await ask(fine ? FINE : QUICK, askFor(q));
   if (!r.ok && fine && r.status !== 429) r = await ask(QUICK, askFor(q));
   const words = async (x) => {
-    if (!x.ok) { console.error("homfetti helper", x.status, (await x.text()).slice(0, 300)); throw bad("The helper is busy right now. Please try again in a minute.", "El ayudante está ocupado. Inténtalo en un minuto.", 503); }
+    if (!x.ok) { const why = x.status + " " + (await x.text()).slice(0, 300); console.error("homfetti helper", why); throw Object.assign(bad("The helper is busy right now. Please try again in a minute.", "El ayudante está ocupado. Inténtalo en un minuto.", 503), { why }); }
     const j = await x.json(); if (j.stop_reason === "refusal") return { kind: "no", message: q.lang === "es" ? "Con eso no puedo ayudarte, pero sí a decir algo amable y sincero." : "I can't help with that one, but I can help you say something kind and true.", tip: "" };
     return readAnswer((j.content || []).filter((c) => c.type === "text").map((c) => c.text).join(""));
   };

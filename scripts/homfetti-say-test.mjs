@@ -24,4 +24,8 @@ reply = ok; for (let i = 0; i < 9; i++) r = await post(Q, "z" + i); assert.equal
 const page = fs.readFileSync(new URL("../site/homfetti/say.js", import.meta.url), "utf8"); for (const m of [...Object.keys(MOMENTS), ...Object.keys(STYLES)]) assert.ok(page.match(new RegExp("\\b" + m + ": \"", "g"))?.length >= 2, m + " in both languages");
 // Simple listening travels with the letter
 const { letter } = L.newLetter(); L.seal(letter, { template: "classic", to: "Rosa", from: "Ana", message: "Hi", easy: true }, []); assert.equal(L.letterView(letter).easy, true);
+// Netlify's shared names work too, wherever the gateway keeps Claude
+const W = await import("../netlify/lib/homfetti-writer.mjs"), went = []; delete process.env.ANTHROPIC_API_KEY; delete process.env.ANTHROPIC_BASE_URL; assert.equal(W.writerOn(), false); process.env.NETLIFY_AI_GATEWAY_KEY = "g"; process.env.NETLIFY_AI_GATEWAY_URL = "https://site/ai/"; assert.equal(W.writerOn(), true);
+globalThis.fetch = async (u, o) => { went.push(u + " " + o.headers["x-api-key"]); return new Response("{}", { status: u.includes("/anthropic/") ? 200 : 404 }); }; await W.call("m", { messages: [] }); await W.call("m", { messages: [] });
+assert.deepEqual(went, ["https://site/ai/v1/messages g", "https://site/ai/anthropic/v1/messages g", "https://site/ai/anthropic/v1/messages g"]);
 console.log("homfetti: expression helper ok");
