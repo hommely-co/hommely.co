@@ -100,6 +100,20 @@ export function mergeLetters(a, { letters, lettersGone } = {}, now = Date.now())
   return a.letters;
 }
 
+// The celebration books this person started: { id: { owner, to, at } }. The owner secret brings back both links.
+export function mergeBooks(a, { books, booksGone } = {}, now = Date.now()) {
+  a.books ||= {}; a.booksGone ||= [];
+  const isB = (k) => typeof k === "string" && /^[a-z0-9]{12}$/.test(k);
+  for (const id of (Array.isArray(booksGone) ? booksGone : []).filter(isB).slice(0, 100)) { delete a.books[id]; if (!a.booksGone.includes(id)) a.booksGone.push(id); }
+  for (const [id, x] of (books && typeof books === "object" ? Object.entries(books) : []).slice(0, 100)) {
+    if (!isB(id) || a.books[id] || a.booksGone.includes(id) || !x || !/^[a-z0-9]{28}$/.test(x.owner)) continue;
+    a.books[id] = { owner: x.owner, to: s(x.to, 40), at: Math.min(Number(x.at) || now, now) };
+  }
+  a.books = Object.fromEntries(Object.entries(a.books).filter(([, x]) => now - x.at < 1100 * DAY).sort((p, q) => q[1].at - p[1].at).slice(0, 100));
+  a.booksGone = a.booksGone.slice(-200);
+  return a.books;
+}
+
 export function codeEmail(code) {
   return {
     subject: `${code} is your Homfetti code`,

@@ -124,7 +124,7 @@
   // l: the letter. media(name): promise of a blob URL. opts: { preview, onopen, onreact, onclose }
   function show(l, media, opts) {
     if (!opts.list) close();
-    var w = W[l.lang] || W.en, on = true, stop = null, at = -1, scenes = [], paused = false, clip = null, ended = false, before = document.activeElement;
+    var w = Object.assign({}, W[l.lang] || W.en, opts.words), on = true, stop = null, at = -1, scenes = [], paused = false, clip = null, ended = false, before = document.activeElement;
     var root = h("div", { class: "lt lt-" + l.color, role: "dialog", "aria-modal": "true", lang: w.tag, "aria-label": fill(w.share.split("!")[0], l) });
     function t(k, more) { return fill(w[k], Object.assign({}, l, more)); }
     function bird(who) { return h("div", { class: "bird b-" + who }, X.img(who)); }
@@ -140,7 +140,7 @@
     }
     function ahead() { // gets the next lines ready, two at a time
       if (queued) return; queued = true;
-      var list = show(l, media, { list: true }).slice(0, -4).filter(function (x) { return !cloned[x.t]; }), i = 0;
+      var list = show(l, media, { list: true, pages: opts.pages, words: opts.words }).slice(0, -4).filter(function (x) { return !cloned[x.t]; }), i = 0;
       function one() { if (i < list.length && live && open === self) voiceOf(list[i++].t).then(one, function () {}); }
       one(); one();
     }
@@ -251,7 +251,8 @@
         } else add("s-title", [["pip", lead]], [h("small", { text: l.from }), h("h2", { text: lead })]);
         if (clip) add("s-clip", [], [l.template === "voice" ? h("div", { class: "wave", "aria-hidden": "true" }, [1, 2, 3, 4, 5, 6, 7].map(function () { return h("i"); })) : null, clip,
           h("button", { type: "button", class: "lt-play", onclick: function () { playClip(); } }, w.tapPlay)], { clip: true });
-        l.pages.forEach(function (p, i) {
+        if (opts.pages) opts.pages({ add: add, photo: photo, chime: chime, pop: pop, next: function () { go(1); }, talk: function (lines) { talk(lines); }, h: X.h, img: X.img }); // a celebration book brings its own pages
+        else l.pages.forEach(function (p, i) {
           function sayOf(q) { return q.say === null || q.say === undefined ? [] : ["s" + q.say]; }
           var name = pics ? t("memory", { n: i + 1 }) : t("chapter", { n: i + 1 });
           if (l.template === "reel") {
@@ -276,7 +277,7 @@
         })),
         h("div", { class: "row lt-after" },
           h("button", { type: "button", class: "btn sm", onclick: function () { scene(0); } }, w.once),
-          opts.preview ? null : h("a", { class: "btn sm", href: "#/letters", onclick: function () { X.replyTo = l.from; } }, w.reply))], { last: true });
+          opts.preview ? null : opts.after ? h("a", { class: "btn sm", href: opts.after }, w.reply) : h("a", { class: "btn sm", href: "#/letters", onclick: function () { X.replyTo = l.from; } }, w.reply))], { last: true });
     }
     function react(k, b) {
       chime([784, 988, 1319]); pop();
@@ -325,7 +326,7 @@
       drift(s, resume);
       if (s.card) return card(s, resume);
       if (s.clip) return playClip();
-      wait = setTimeout(function () { if (open !== self) return; talk(s.lines, function () { if (!s.last) wait = setTimeout(function () { if (open === self && !paused) go(1); }, on ? s.gap || 2000 : 2200); }); }, calm ? 1500 : fresh ? 700 : 0);
+      wait = setTimeout(function () { if (open !== self) return; talk(s.lines, function () { if (!s.last && !s.stay) wait = setTimeout(function () { if (open === self && !paused) go(1); }, on ? s.gap || 2000 : 2200); }); }, calm ? 1500 : fresh ? 700 : 0);
     }
     // A page taller than the screen moves down by itself while it's read, until someone moves it with a finger or the wheel.
     var driftT = null;
@@ -847,7 +848,9 @@
   }
 
   window.HomfettiLetters = {
-    shelf: shelf, close: close,
+    shelf: shelf, close: close, shrink: shrink, session: session,
+    // Celebration books open with the same envelope, crew and voices.
+    play: function (l, media, opts, x) { X = Object.assign(X || {}, x); show(l, media, opts); },
     // The account: what was sent from here, and what came back from the other devices.
     mine: function () { var o = {}; sentList().forEach(function (s) { o[s.id] = { key: s.key, owner: s.owner, to: s.to, template: s.template, at: s.at }; }); return o; },
     take: function (all, sent) {
