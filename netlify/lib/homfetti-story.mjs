@@ -100,6 +100,12 @@ async function wake() {
   // Small memory use matters more than speed here: the function has 1 GB.
   return { ort, s: await ort.InferenceSession.create(await file(FILES.model), { intraOpNumThreads: 1, interOpNumThreads: 1, enableCpuMemArena: false, enableMemPattern: false }) };
 }
+// Everything downloaded and loaded, so the first sentence doesn't have to wait.
+export async function ready() {
+  if ((process.env.HOMFETTI_MEMORY && !process.env.HOMFETTI_STORY_DIR) || narrator() || warm()) return;
+  engine ||= wake(); try { await engine; } catch (x) { engine = null; throw x; }
+  await tell("Hello.", "en");
+}
 // One breath of the story as 16-bit sound, 24,000 a second.
 export async function tell(text, lang) {
   if (process.env.HOMFETTI_MEMORY && !process.env.HOMFETTI_STORY_DIR) return new Int16Array(2400).map((_, i) => Math.sin(i / 9) * 8000); // tests

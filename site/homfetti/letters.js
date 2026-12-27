@@ -51,9 +51,15 @@
 
   // ---------- Sound. The phone's own voice is never used: it sounds like a machine. Voices are always recordings. ----------
   var audio = null;
+  // Gets the storyteller out of bed while the letter is being written, once per visit.
+  var awake = false;
+  function wakeTeller() {
+    if (awake) return; awake = true; var left = 5;
+    (function ask() { fetch(STORY, { method: "POST", headers: { "content-type": "application/json" }, body: '{"op":"wake"}' }).then(function (r) { if (r.status === 202 && left-- > 0) ask(); }).catch(function () { awake = false; }); })();
+  }
   // The storyteller, line by line. A long part answers "more" (202) while it isn't finished, so ask again.
   function tell(text, lang, more) {
-    var left = 14, slips = 2;
+    var left = 20, slips = 2;
     return (function ask() {
       return fetch(STORY, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ op: "speak", lang: lang, text: text }, more)) }).then(function (r) {
         if (r.status === 202 && left-- > 0) return ask();
@@ -506,6 +512,7 @@
     }
     function drawReaders() {
       var list = choices(); if (!list.some(function (q) { return q[0] === d.reader; })) d.reader = tale() ? "story" : nat() ? "pip" : list[0][0];
+      if (d.reader === "story") wakeTeller();
       readers.hidden = list.length < 2; readBox.hidden = d.reader !== "own";
       readers.replaceChildren(h("h3", { text: kind === "voice" ? "Who delivers it?" : "Whose voice reads it?" }),
         h("div", { class: "typepick", role: "group", "aria-label": "Whose voice reads it" }, list.map(function (q) {

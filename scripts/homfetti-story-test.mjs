@@ -14,6 +14,7 @@ assert.ok((await sounds("I have a letter for you.", "en")).length > 10); assert.
 let r = await tell({ op: "speak", lang: "en", text: "One night it snowed. Leo saw a bird!" }); assert.equal(r.status, 202, "keeps going later");
 r = await tell({ op: "speak", lang: "en", text: "One night it snowed. Leo saw a bird!" }); assert.equal(r.status, 200); assert.ok((await r.arrayBuffer()).byteLength > 500);
 assert.equal((await tell({ op: "speak", text: "..." })).status, 400); assert.equal((await tell({ op: "x" })).status, 400);
+assert.equal((await tell({ op: "wake" })).status, 200, "wakes up");
 const a = await post({ op: "start" });
 assert.equal((await tell({ op: "speak", text: "Hello.", id: a.id, owner: a.key, n: 0 })).status, 404, "only the sender");
 assert.equal((await tell({ op: "speak", text: "Hello.", id: a.id, owner: a.owner, n: 0 })).status, 200);
