@@ -12,6 +12,8 @@ export default async (req, context) => {
     const text = await req.text(); if (text.length > 12000) throw new HttpError(413, "That's too much text.");
     let body; try { body = JSON.parse(text); } catch { throw new HttpError(400, "Bad request."); }
     ui = body?.ui; const q = H.cleanAsk(body || {});
+    // On previews only: which of Netlify's AI settings reached this function (names, never values).
+    if (!H.helperOn() && context?.deploy?.context && context.deploy.context !== "production") return json(503, { error: "The helper isn't ready yet.", sees: { process: Object.keys(process.env).filter((k) => /ANTHROPIC|AI_GATEWAY|OPENAI|GEMINI/.test(k)), netlify: globalThis.Netlify?.env ? ["ANTHROPIC_API_KEY", "ANTHROPIC_BASE_URL", "NETLIFY_AI_GATEWAY_KEY", "NETLIFY_AI_GATEWAY_URL"].filter((k) => Netlify.env.has(k)) : null } });
     if (!H.helperOn()) throw H.bad("The helper isn't ready yet.", "El ayudante todavía no está listo.", 503);
     const s = letterStore(), d = day(Date.now());
     try { await count(s, `n/${d}/say1/${hash("say1:" + d + (context?.ip || "")).slice(0, 24)}`, 40); } catch (e) { if (e.status === 429) throw H.bad("That's a lot of messages for one day. Please try again tomorrow.", "Son muchos mensajes para un día. Inténtalo mañana.", 429); throw e; }
