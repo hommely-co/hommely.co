@@ -73,7 +73,7 @@ export function readStory(text, q) {
   if (!pages.length) throw new HttpError(422, "I can only write kind, personal stories. Please change your answers and try again.");
   return { book: line(j.book, 60), pages, last: line(j.last, 500) };
 }
-async function call(model, body) {
+export async function call(model, body) {
   return fetch(process.env.ANTHROPIC_BASE_URL.replace(/\/$/, "") + "/v1/messages", {
     method: "POST", headers: { "content-type": "application/json", "x-api-key": process.env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
     body: JSON.stringify({ model, max_tokens: 6000, system: SYSTEM, ...body }), signal: AbortSignal.timeout(50000),

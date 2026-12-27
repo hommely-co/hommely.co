@@ -66,12 +66,12 @@ export function seal(l, body, have, now = Date.now()) {
   if ((t === "album" || t === "reel") && !pages.some((p) => p.photo !== null)) throw bad("Add at least one photo.");
   if (t === "chronicle" && !pages.length) throw bad("Write at least one chapter.");
   Object.assign(l, {
-    state: "sealed", template: t, lang: LANGS.includes(body.lang) ? body.lang : "en", color: COLORS.includes(body.color) ? body.color : "rose",
+    state: "sealed", easy: body.easy === true && t !== "card", template: t, lang: LANGS.includes(body.lang) ? body.lang : "en", color: COLORS.includes(body.color) ? body.color : "rose",
     to, from, message, rec, reader: READERS.includes(body.reader) ? body.reader : "quiet", said: (Array.isArray(body.said) ? body.said : []).slice(0, 99).map((q, n) => (has.has("a" + n) ? long(q, 800) : "")), scene: t === "card" ? (SCENES.includes(body.scene) ? body.scene : "winter") : "", greeting: t === "card" ? line(body.greeting, 60) : "", book: t === "chronicle" ? line(body.book, 60) : "", pages: ["reel", "album", "chronicle"].includes(t) ? pages : [], video, at: now, exp: now + LIMIT.days * 864e5,
   });
   return l;
 }
 export function letterView(l) {
-  const { id, template, lang, color, to, from, message, rec, reader, said, scene, greeting, book, pages, video, at, exp } = l;
-  return { id, template, lang, color, to, from, message, rec: rec || {}, reader: reader || "quiet", said: said || [], scene, greeting, book: book || "", pages, video, at, exp };
+  const { id, easy, template, lang, color, to, from, message, rec, reader, said, scene, greeting, book, pages, video, at, exp } = l;
+  return { id, easy: !!easy, template, lang, color, to, from, message, rec: rec || {}, reader: reader || "quiet", said: said || [], scene, greeting, book: book || "", pages, video, at, exp };
 }

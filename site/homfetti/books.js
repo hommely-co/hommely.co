@@ -125,7 +125,7 @@
 
   // ---------- Starting one ----------
   function create() {
-    var d = { occasion: "birthday", to: "", from: "", lang: ui(), color: "rose" };
+    var pre = window.HomfettiSay.last || {}, d = { occasion: pre.occasion || "birthday", to: pre.to || "", from: "", lang: ui(), color: "rose" };
     page(t("newT"), function () {
       var err = h("p", { class: "err", role: "alert" }), b;
       X.render(top([h("h1", { text: t("newT") }), h("form", { class: "card stack", onsubmit: function (e) {
@@ -228,7 +228,7 @@
 
   // ---------- Writing a page ----------
   function pageForm(who, b, done) {
-    var d = { by: store("homfetti:myname") || "", text: "" }, photo = null, voice = null, err = h("p", { class: "err", role: "alert" }), pic = h("div", { class: "stack" }), rec = h("div", { class: "stack" }), go, live = null;
+    var pre = who.owner && window.HomfettiSay.last, d = { by: store("homfetti:myname") || "", text: pre ? pre.text.slice(0, 600) : "" }, photo = null, voice = null, err = h("p", { class: "err", role: "alert" }), pic = h("div", { class: "stack" }), rec = h("div", { class: "stack" }), go, live = null;
     function drawPic() {
       pic.replaceChildren(photo ? h("div", { class: "stack" }, h("img", { class: "lt-thumb", alt: "", src: URL.createObjectURL(photo) }), h("div", null, btn("xs ghost", t("photoR"), function () { photo = null; drawPic(); }))) :
         h("label", { class: "btn sm ghost lt-file" }, t("photo"), h("input", { type: "file", accept: "image/*", onchange: function (e) { var f = e.target.files[0]; if (f) window.HomfettiLetters.shrink(f).then(function (z) { photo = z; drawPic(); }, function (x) { err.textContent = x.message; }); } })));
@@ -253,8 +253,8 @@
       e.preventDefault(); err.textContent = ""; go.disabled = true; go.textContent = t("putting"); var got;
       function up(part, blob, tries) { return fetch(API + "?ui=" + ui() + "&id=" + who.id + "&page=" + got.page + "&part=" + part, { method: "PUT", headers: { "x-book-key": got.secret, "content-type": "application/octet-stream" }, body: blob }).then(answer, function () { throw new Error(t("offline")); }).catch(function (x) { if (tries && !(x.status < 500)) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return up(part, blob, tries - 1); }); throw x; }); }
       api(Object.assign({ op: "add" }, who, { by: d.by, text: d.text, photo: !!photo, voice: voice ? voice.type : "" })).then(function (r) { got = r; return photo && up("photo", photo, 2); }).then(function () { return voice && up("voice", voice.blob, 2); }).then(function () { return api({ op: "done", id: who.id, page: got.page, secret: got.secret }); })
-        .then(function () { store("homfetti:myname", d.by); var all = store(PAGES) || []; all.unshift({ id: who.id, page: got.page, secret: got.secret, by: d.by }); store(PAGES, all.slice(0, 60)); done(got); }).catch(function (x) { err.textContent = x.message; go.disabled = false; go.textContent = t("put"); });
-    } }, input(d, "by", t("yn"), { id: "bk-by", maxlength: 40, required: true, autocomplete: "name" }), input(d, "text", t("words"), { id: "bk-text", maxlength: 600, rows: 5, placeholder: t("wordsP") }, "textarea"), pic, rec, h("p", { class: "small muted", text: t("kids", b) }), err, h("div", { class: "row" }, go = h("button", { class: "btn spark", type: "submit" }, t("put"))));
+        .then(function () { if (pre) window.HomfettiSay.last = null; store("homfetti:myname", d.by); var all = store(PAGES) || []; all.unshift({ id: who.id, page: got.page, secret: got.secret, by: d.by }); store(PAGES, all.slice(0, 60)); done(got); }).catch(function (x) { err.textContent = x.message; go.disabled = false; go.textContent = t("put"); });
+    } }, input(d, "by", t("yn"), { id: "bk-by", maxlength: 40, required: true, autocomplete: "name" }), input(d, "text", t("words"), { id: "bk-text", maxlength: 600, rows: 5, placeholder: t("wordsP") }, "textarea"), h("div", null, btn("xs ghost", window.HomfettiSay.name(), function () { window.HomfettiSay.open(X, { to: b.to, lang: b.lang, done: function (z) { var q = f.querySelector("#bk-text"); q.value = d.text = z.slice(0, 600); q.focus(); } }); })), pic, rec, h("p", { class: "small muted", text: t("kids", b) }), err, h("div", { class: "row" }, go = h("button", { class: "btn spark", type: "submit" }, t("put"))));
     drawPic(); drawRec(); return f;
   }
   function guest(code) {
