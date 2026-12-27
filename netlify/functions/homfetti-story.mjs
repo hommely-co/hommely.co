@@ -6,7 +6,7 @@ import * as L from "../lib/homfetti-letters.mjs";
 import * as S from "../lib/homfetti-story.mjs";
 import { cleanText, monthly, monthlyGoogle, warm } from "../lib/homfetti-voice.mjs";
 import { letterStore, read, change, count } from "../lib/homfetti-letter-store.mjs";
-export const config = { path: "/api/homfetti-story", memory: 2048 }; // twice the memory is twice the speed
+export const config = { path: "/api/homfetti-story" };
 const HEAD = { "cache-control": "no-store", "x-robots-tag": "noindex", "x-content-type-options": "nosniff" };
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { ...HEAD, "content-type": "application/json; charset=utf-8" } });
 const HALF = Number(process.env.HOMFETTI_STORY_MS) || 15000; // one sentence can add 10 seconds more
