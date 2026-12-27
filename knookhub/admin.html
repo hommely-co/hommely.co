@@ -26,6 +26,7 @@
 <p>Each customer request, with the closest providers Google Maps found for that job. Tap <b>Send invite</b> to message a provider about the job, with a link to sign up.</p>
 <div id="login" class="keybox" hidden><input id="key" type="password" placeholder="Admin key" autocomplete="current-password"><button id="go">Open</button></div>
 <div id="out"></div>
+<div id="market-admin"></div>
 </main>
 <script>
 (function(){
@@ -80,4 +81,5 @@ keyIn.addEventListener('keydown',function(e){if(e.key==='Enter'){LS.set(keyIn.va
 load();
 })();
 </script>
+<script src="/market-admin.js" defer></script>
 </body></html>
