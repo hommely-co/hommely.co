@@ -126,10 +126,11 @@ function campaign(now){var y=now.getFullYear(),t=new Date(y,now.getMonth(),now.g
  if(t>CM&&t<=new Date(y,11,17))return{id:'xm'+y,cat:'gifts',msg:dd(X)+' days until Christmas. Gifts they’ll actually use.',cta:'Open the Gift Guide',href:'/christmas-gifts'};
  if(t>new Date(y,11,17)&&t<new Date(y,11,22))return{id:'lm'+y,cat:'gifts',msg:'Last-minute? Check delivery dates on each listing before you order.',cta:'Stocking stuffers under $25',href:'/stocking-stuffers-under-25'};
  if(t>=new Date(y,11,22)&&t<=X)return{id:'meal'+y,cat:'kitchen',msg:'Christmas dinner, sorted: easy menus, a timeline and the spices that help.',cta:'Get Christmas meal ideas',href:'/christmas-meals'};
- if(t>X&&t<=new Date(y,11,31))return{id:'bxd'+y,cat:'smart',msg:'Boxing Day is here. The most-wanted deals, and which ones are worth it.',cta:'See the Boxing Day picks',href:'/boxing-day'};
- if(t.getMonth()===0&&t.getDate()>=15)return{id:'skin'+y,cat:'love',msg:'Furnace-season skin? Here’s what actually helps.',cta:'Read the dry-skin guide',href:'/dry-winter-skin'};
- if(t>=X||t.getMonth()===0)return{id:'ny'+y,cat:'organize',msg:'New year, calmer home. Start with one drawer.',cta:'Get organized',href:'/organize-everything'};
- if(t.getMonth()===1&&t.getDate()<=14)return{id:'vd'+y,cat:'love',msg:'Valentine’s Day is coming. Little luxuries under $50.',cta:'See the gifts',href:'/gifts-for-her-under-50'};
+ if(+t===+new Date(y,11,26))return{id:'bxd'+y,cat:'smart',msg:'Boxing Day is here. The most-wanted deals, and which ones are worth it.',cta:'See the Boxing Day picks',href:'/boxing-day'};
+ if(t.getMonth()===0&&t.getDate()>=15&&t.getDate()<25)return{id:'skin'+y,cat:'love',msg:'Furnace-season skin? Here’s what actually helps.',cta:'Read the dry-skin guide',href:'/dry-winter-skin'};
+ if(t>=X||(t.getMonth()===0&&t.getDate()<25))return{id:'ny'+y,cat:'organize',msg:'New year, calmer home. Start with one drawer.',cta:'Get organized',href:'/organize-everything'};
+ if((t.getMonth()===0&&t.getDate()>=25)||(t.getMonth()===1&&t.getDate()<=14))return{id:'vd'+y,cat:'love',msg:'Valentine’s Day is coming. Little gifts that say it nicely.',cta:'See the gifts',href:'/valentines-gifts'};
+ if(t>=new Date(y,1,15)&&t<=new Date(y,3,30))return{id:'spr'+y,cat:'organize',msg:'Time for a spring reset. Lighter closets, clearer counters.',cta:'Get organized',href:'/organize-everything'};
  return{id:'qz'+y+t.getMonth(),cat:'cozy',msg:'What’s your home personality? Find out in one minute.',cta:'Take the quiz',href:'/quiz'};}
 var C=campaign(new Date());window.hommelyCampaign=C;
 var closed=S.get('barx',[]);

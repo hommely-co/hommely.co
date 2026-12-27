@@ -119,8 +119,9 @@ function campaign(now){var y=now.getFullYear(),t=new Date(y,now.getMonth(),now.g
  if(t>=B&&t<=CM)return{id:'bfw'+y,cat:'smart',msg:'Es el fin de semana de Black Friday. Cinco preguntas antes de comprar.',cta:'Leer la lista (en inglés)',href:'/black-friday-without-regret'};
  if(t>CM&&t<=new Date(y,11,17))return{id:'xm'+y,cat:'gifts',msg:'Faltan '+dd(X)+' días para Navidad. Regalos que de verdad van a usar.',cta:'Abrir la guía de regalos',href:'/es/christmas-gifts'};
  if(t>new Date(y,11,17)&&t<X)return{id:'lm'+y,cat:'gifts',msg:'¿Último minuto? Revisa las fechas de entrega de cada producto antes de pedir.',cta:'Regalos por menos de $25 (en inglés)',href:'/stocking-stuffers-under-25'};
- if(t>=X||t.getMonth()===0)return{id:'ny'+y,cat:'organize',msg:'Año nuevo, hogar más tranquilo. Empieza por un cajón.',cta:'Organízate (en inglés)',href:'/declutter-before-the-holidays'};
- if(t.getMonth()===1&&t.getDate()<=14)return{id:'vd'+y,cat:'love',msg:'Se acerca San Valentín. Pequeños lujos por menos de $50.',cta:'Ver los regalos (en inglés)',href:'/gifts-for-her-under-50'};
+ if(t>=X||(t.getMonth()===0&&t.getDate()<25))return{id:'ny'+y,cat:'organize',msg:'Año nuevo, hogar más tranquilo. Empieza por un cajón.',cta:'Organízate (en inglés)',href:'/declutter-before-the-holidays'};
+ if((t.getMonth()===0&&t.getDate()>=25)||(t.getMonth()===1&&t.getDate()<=14))return{id:'vd'+y,cat:'love',msg:'Se acerca San Valentín. Regalos para alguien especial.',cta:'Ver los regalos (en inglés)',href:'/valentines-gifts'};
+ if(t>=new Date(y,1,15)&&t<=new Date(y,3,30))return{id:'spr'+y,cat:'organize',msg:'Hogar más ligero para la nueva temporada. Empieza por un cajón.',cta:'Organízate (en inglés)',href:'/organize-everything'};
  return{id:'qz'+y+t.getMonth(),cat:'cozy',msg:'¿Cuál es tu personalidad de hogar? Descúbrela en un minuto.',cta:'Hacer el test (en inglés)',href:'/quiz'};}
 var C=campaign(new Date());window.hommelyCampaign=C;
 var closed=S.get('barx',[]);

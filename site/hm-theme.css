@@ -1,7 +1,11 @@
-/* Hommely — Christmas luxury theme: light ivory, champagne gold, evergreen and berry. */
+/* Hommely — seasonal theme: light ivory and champagne gold, with winter blue and clay.
+   --evergreen (headings, buttons) and --berry (accents, top bar) are the two seasonal colours; hm-season.js sets data-season. */
 html:root{--cream:#fdf9f1;--paper:#f8f1e3;--card:#fffefa;--ink:#2b2621;--muted:#6b625a;--line:#ecdfc6;--rule:#e3d3b4;
-  --slate:#1f4033;--slate-d:#1d3b2f;--olive:#7a6235;--olive-d:#1d3b2f;--olive-soft:#f3ecdd;
-  --gold:#b8955a;--gold-l:#e9d6a8;--gold-t:#8a6a35;--berry:#8e1f2e;--evergreen:#1d3b2f}
+  --slate:#2f5166;--slate-d:#1f3a4d;--olive:#7a6235;--olive-d:#1f3a4d;--olive-soft:#f3ecdd;
+  --gold:#b8955a;--gold-l:#e9d6a8;--gold-t:#8a6a35;--berry:#a4492f;--evergreen:#1f3a4d;--bar:linear-gradient(90deg,#1f3a4d,#2f5166 50%,#1f3a4d)}
+html:root[data-season=valentine]{--berry:#b03a56;--bar:linear-gradient(90deg,#8f2c46,#b03a56 50%,#8f2c46)}
+html:root[data-season=spring]{--slate:#3f5c43;--slate-d:#2f4a36;--olive-d:#2f4a36;--evergreen:#2f4a36;--bar:linear-gradient(90deg,#2f4a36,#4b6b50 50%,#2f4a36)}
+html:root[data-season=christmas]{--slate:#1f4033;--slate-d:#1d3b2f;--olive-d:#1d3b2f;--evergreen:#1d3b2f;--berry:#8e1f2e;--bar:linear-gradient(90deg,#7e1a28,#9b2536 50%,#7e1a28)}
 html body{background:#fdf9f1 radial-gradient(1200px 520px at 50% -180px,#f6e8cc 0%,rgba(246,232,204,0) 70%) no-repeat}
 html h1,html h2{color:var(--evergreen)}
 html .eyebrow{color:var(--gold-t);letter-spacing:.2em}
@@ -16,14 +20,14 @@ html .hm-util{background:#f4ead6;color:var(--ink);border-bottom:1px solid #e8d8b
 html .hm-mk{color:#4a4138}
 html .hm-lang{color:var(--berry)!important}
 html #hms-btn{background:#fffdf8;border:1px solid var(--gold);color:var(--evergreen)}
-html #hbar{background:linear-gradient(90deg,#7e1a28,#9b2536 50%,#7e1a28);color:#fff7ea;letter-spacing:.02em}
+html #hbar{background:var(--bar);color:#fff7ea;letter-spacing:.02em}
 html #hbar a{color:#f3dfae}
 html #hbar button{color:#fff7ea}
 html .mag-issue{background:transparent;color:var(--gold-t);border-bottom:1px solid var(--line)}
 
 /* Buttons */
 html .btn{background:var(--evergreen);border-color:var(--evergreen);color:#fbf3df}
-html .btn.gold{background:linear-gradient(180deg,#dcc28c,#b8955a);border-color:#b8955a;color:#1d2a22;box-shadow:0 6px 16px -10px rgba(140,100,40,.7)}
+html .btn.gold{background:linear-gradient(180deg,#dcc28c,#b8955a);border-color:#b8955a;color:#1f2a33;box-shadow:0 6px 16px -10px rgba(140,100,40,.7)}
 html .btn.ghost{background:transparent;color:var(--evergreen);border-color:var(--evergreen)}
 
 /* Dark blocks become light, gold-edged cards */
