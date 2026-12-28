@@ -70,3 +70,19 @@ html :is(.rc,.band,.finder,.surprise,.giftq,.xmas-ground,.board,footer) [style*=
 /* photo-backed heroes and cards keep white type */
 html :is(.hero,.cat,.col,.qz-hero) :is(h1,h2,h3){color:#fff}
 html [style*="background:var(--slate-d)"]:is(.giftq,.band,.finder,.surprise){background:linear-gradient(180deg,#fffcf5,#f8efdd)!important}
+
+/* Homfetti: first in every menu, and a door at the top of the home page */
+html .nav a.hf{display:inline-flex;align-items:center;gap:6px;background:#53379a;color:#fff;font-weight:700;padding:4px 14px 4px 6px}
+html .nav a.hf:hover,html .nav a.hf:focus-visible{background:#3f2880;color:#fff}
+.nav a.hf img{width:24px;height:24px;border-radius:50%;background:#fff8ea}
+.hf-door{background:#fff3d6;border-bottom:1px solid #ecd9a8}
+.hf-door .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px 24px;flex-wrap:wrap;padding-block:14px}
+.hf-id{display:flex;align-items:center;gap:14px;text-decoration:none;color:#2d2433;min-width:0}
+.hf-id img{width:72px;height:72px;flex:none}
+.hf-id b{display:block;font-family:var(--display);font-size:2rem;line-height:1.05}
+.hf-id small{display:block;font-size:.95rem;color:#54495c;margin-top:2px}
+.hf-go{display:flex;gap:8px;flex-wrap:wrap}
+.hf-go a{color:#fff;text-decoration:none;font-weight:700;font-size:.95rem;padding:12px 18px;border-radius:999px;text-align:center}
+.hf-go a:nth-child(1){background:#53379a}.hf-go a:nth-child(2){background:#b5402c}.hf-go a:nth-child(3){background:#1f7067}
+.hf-go a:hover{filter:brightness(.88)}.hf-go a:focus-visible,.hf-id:focus-visible{outline:3px solid #2d2433;outline-offset:3px;border-radius:999px}
+@media(max-width:720px){.hf-id img{width:56px;height:56px}.hf-id b{font-size:1.7rem}.hf-go{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}.hf-go a{padding:11px 6px;font-size:.84rem;line-height:1.2;display:grid;place-items:center}}
