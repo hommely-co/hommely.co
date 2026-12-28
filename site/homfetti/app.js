@@ -230,22 +230,24 @@
   }
   function sync() {
     var m = meGet(); if (!m) return Promise.resolve();
-    var groups = saved(), gone = m.gone || {}, back = m.back || {}, letters = window.HomfettiLetters.mine(), lgone = m.lgone || [];
-    return api({ op: "sync", acct: m.acct, token: m.token, groups: groups, gone: gone, back: back, letters: letters, lettersGone: lgone }).then(function (r) {
+    var groups = saved(), gone = m.gone || {}, back = m.back || {}, letters = window.HomfettiLetters.mine(), lgone = m.lgone || [], books = window.HomfettiBooks.mine(), bgone = m.bgone || [];
+    return api({ op: "sync", acct: m.acct, token: m.token, groups: groups, gone: gone, back: back, letters: letters, lettersGone: lgone, books: books, booksGone: bgone }).then(function (r) {
       var now = meGet(); if (!now || now.token !== m.token) return;
       Object.keys(gone).forEach(function (k) { if (now.gone && now.gone[k] === gone[k]) delete now.gone[k]; });
       Object.keys(back).forEach(function (k) { if (now.back) delete now.back[k]; });
       if (now.lgone) now.lgone = now.lgone.filter(function (k) { return lgone.indexOf(k) < 0; });
+      if (now.bgone) now.bgone = now.bgone.filter(function (k) { return bgone.indexOf(k) < 0; });
       meSet(now);
-      var newLetters = window.HomfettiLetters.take(r.letters, letters);
+      var newLetters = window.HomfettiLetters.take(r.letters, letters), newBooks = window.HomfettiBooks.take(r.books, books);
       var a = document.activeElement, typing = a && /INPUT|TEXTAREA|SELECT/.test(a.tagName);
-      if ((takeGroups(r.groups, groups) || newLetters) && !typing && /^(#\/(mine|events|games|letters|me)?)?$/.test(location.hash)) route();
+      if ((takeGroups(r.groups, groups) || newLetters || newBooks) && !typing && /^(#\/(mine|events|games|letters|books|me)?)?$/.test(location.hash)) route();
     }, function (e) { if (e.status === 401) { meSet(null); if (location.hash === "#/me") route(); } });
   }
   document.addEventListener("visibilitychange", function () { if (!document.hidden) sync(); });
 
   // Letters tell the account when one is sent or deleted.
   function letterGone(id) { var m = meGet(); if (!m) return; m.lgone = (m.lgone || []).concat(id); meSet(m); clearTimeout(syncSoon); syncSoon = setTimeout(sync, 400); }
+  function bookGone(id) { var m = meGet(); if (!m) return; m.bgone = (m.bgone || []).concat(id); meSet(m); letterSent(); }
   function letterSent() { if (meGet()) { clearTimeout(syncSoon); syncSoon = setTimeout(sync, 400); } }
 
   function signinCard() {
@@ -276,9 +278,9 @@
       show(h("h3", { text: "Check your email" }), h("p", { text: "We sent a 6-digit code to " + email + "." + (from ? " The email comes from " + from + "." : "") + " If you don't see it, look in your spam folder." }),
         form("Sign in", "Signing in...", function () {
           var groups = saved(), back = {}; Object.keys(groups).forEach(function (k) { back[k] = 1; });
-          var letters = window.HomfettiLetters.mine();
-          return api({ op: "signinCheck", email: email, code: i.value, groups: groups, back: back, letters: letters }).then(function (r) {
-            meSet({ acct: r.acct, token: r.token, email: email }); takeGroups(r.groups, groups); window.HomfettiLetters.take(r.letters, letters);
+          var letters = window.HomfettiLetters.mine(), books = window.HomfettiBooks.mine();
+          return api({ op: "signinCheck", email: email, code: i.value, groups: groups, back: back, letters: letters, books: books }).then(function (r) {
+            meSet({ acct: r.acct, token: r.token, email: email }); takeGroups(r.groups, groups); window.HomfettiLetters.take(r.letters, letters); window.HomfettiBooks.take(r.books, books);
             toast("You're signed in!"); route();
           });
         }, err, h("label", null, "Your code", i = h("input", { id: "me-code", required: true, inputmode: "numeric", autocomplete: "one-time-code", maxlength: 9, placeholder: "123456" }))),
@@ -299,7 +301,7 @@
   function route() {
     clearInterval(poll); poll = null; window.HomfettiLetters.close();
     var p = (location.hash || "#/").slice(1).split("/").filter(Boolean);
-    var here = !p.length ? "home" : /^(letters|letter|l|story)$/.test(p[0]) ? "letters" : p[0] === "games" || (p[0] === "g" && p[2] === "games") || p[1] === "game-night" ? "games" : /^(mine|events|new|g)$/.test(p[0]) ? "events" : p[0] === "me" ? "me" : "";
+    var here = !p.length ? "home" : /^(say|voice-from-home|letters|letter|l|story|books|book|b|add|plans)$/.test(p[0]) ? "letters" : p[0] === "games" || (p[0] === "g" && p[2] === "games") || p[1] === "game-night" ? "games" : /^(mine|events|new|g)$/.test(p[0]) ? "events" : p[0] === "me" ? "me" : "";
     [].forEach.call(document.querySelectorAll("[data-nav]"), function (a) { if (a.getAttribute("data-nav") === here) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     document.getElementById("nav-me").textContent = meGet() ? "My stuff" : "Sign in";
     window.scrollTo(0, 0);
@@ -309,7 +311,9 @@
     if (p[0] === "games") return gameTime();
     if (p[0] === "me") return myStuff();
     if (p[0] === "privacy") return privacy();
-    if (p[0] === "letters" || p[0] === "letter" || p[0] === "l" || p[0] === "story") return window.HomfettiLetters.route(p, LX());
+    if (p[0] === "letters" || p[0] === "letter" || p[0] === "l" || p[0] === "story" || p[0] === "voice-from-home") return window.HomfettiLetters.route(p, LX());
+    if (p[0] === "say") return window.HomfettiSay.route(LX());
+    if (/^(books|book|b|add|plans|pay|owner)$/.test(p[0])) return window.HomfettiBooks.route(p, LX());
     if (p[0] === "g" && p[1]) {
       var gid = p[1].toLowerCase();
       if (p[2] === "k" && p[3]) {
@@ -323,7 +327,7 @@
     }
     home();
   }
-  function LX() { return { h: h, img: img, say: say, toast: toast, copy: copy, sendButtons: sendButtons, render: render, go: go, title: title, base: base, letterGone: letterGone, letterSent: letterSent, signinHint: signinHint }; } // for letters.js
+  function LX() { return { h: h, img: img, say: say, toast: toast, copy: copy, sendButtons: sendButtons, render: render, go: go, title: title, base: base, letterGone: letterGone, letterSent: letterSent, bookGone: bookGone, signinHint: signinHint }; } // for letters.js
   window.addEventListener("hashchange", route);
   window.addEventListener("unhandledrejection", function (e) { if (e.reason && e.reason.handled) e.preventDefault(); });
   function go(hash) { if (location.hash === hash) route(); else location.hash = hash; }
@@ -345,6 +349,8 @@
           h("a", { class: "bigdoor", href: "#/letters", style: "--d:var(--flit-d)" }, img("flit"), h("b", { text: "Send a letter" }), h("span", { text: "Your memories, told like a story that opens with a press." })),
           h("a", { class: "bigdoor", href: "#/new", style: "--d:var(--spark-d)" }, img("spark"), h("b", { text: "Create an event" }), h("span", { text: "Invitations, wish lists and gift draws for any celebration." })),
           h("a", { class: "bigdoor", href: "#/games", style: "--d:var(--teal-d)" }, img("pip"), h("b", { text: "Play a game" }), h("span", { text: "Family games, everyone on their own phone." }))),
+        window.HomfettiSay.door(LX()),
+        window.HomfettiBooks.door(LX()),
         h("div", { class: "row" }, mineList.length ? h("a", { class: "btn ghost sm", href: "#/events" }, "My events (" + mineList.length + ")") : null, Object.keys(window.HomfettiLetters.mine()).length ? h("a", { class: "btn ghost sm", href: "#/letters" }, "My letters (" + Object.keys(window.HomfettiLetters.mine()).length + ")") : null, h("a", { class: "btn ghost sm", href: "#/me" }, meGet() ? "My stuff" : "Sign in"))
       ),
       h("section", { class: "wrap hero" },
@@ -579,7 +585,7 @@
     function go1(href, name, count, none) { return h("a", { class: "tile", href: href }, h("b", { text: name + (count ? " (" + count + ")" : "") }), h("span", { text: count ? "Open" : none })); }
     render(h("div", { class: "wrap pad narrow stack" }, h("h1", { text: m ? "My stuff" : "Sign in" }), m ? null : signinCard(),
       m ? null : h("h2", { text: "On this device" }),
-      h("div", { class: "tiles" }, go1("#/letters", "My letters", n, "None yet. Send the first one."), go1("#/events", "My events", ev, "None yet. Create one."), go1("#/games", "My games", ga, "None yet. Start playing.")),
+      h("div", { class: "tiles" }, go1("#/letters", "My letters", n, "None yet. Send the first one."), go1("#/books", "My celebration books", Object.keys(window.HomfettiBooks.mine()).length, "None yet. Start one."), go1("#/events", "My events", ev, "None yet. Create one."), go1("#/games", "My games", ga, "None yet. Start playing.")),
       m ? signinCard() : null,
       h("p", { class: "small muted", text: "You can use everything without signing in. It's then remembered only on this device." })));
   }
@@ -594,6 +600,8 @@
         h("p", { text: "Each person gets a private link. Anyone who has your personal link can act as you in that group, so share only the group invitation link, never your personal one." }),
         h("p", { text: "Signing in is optional. If you do, we use your email only to send your sign-in code, through an email service (Bird or Resend), which may keep a record that a code was sent to it. Homfetti keeps a scrambled version of your address, and the list of your events, games and sent letters with their private links, so they show up wherever you sign in." }),
         h("p", { text: "Letters, with their photos, videos and recordings, are kept for 90 days so they can be opened, and then deleted. Anyone with the link can open them. If a letter is read by a cloned voice, its words are sent to a voice service called ElevenLabs to make the recording. If you use the story quiz, your answers and photo captions (never the photos) are sent to an AI service (Claude, by Anthropic, through Netlify) to write the story. If you choose Pip, Flit, Spark or another natural voice, the words of the letter and the names are sent to Google Cloud to make the recording. The Story time voice is made on our own site, without an outside voice service. Whoever sent a letter can delete it at any time, and can see when it was opened and the reaction that was chosen." }),
+        h("p", { text: "When you use Help me say something, your answers and the message are sent to an AI service (Claude, by Anthropic, through Netlify) to write it. Homfetti doesn't keep them. If you speak instead of typing, your browser turns your voice into words, and it may use its maker's service (such as Google or Apple) to do it." }),
+        h("p", { text: "Celebration books keep the pages, photos and recordings that guests add. Only the organizer and the person with the book's link can open them. A free book is deleted 90 days after it's sent, a paid one after 1 or 2 years, and one that's never sent after 60 days (1 year if it was paid for). Guests can take their own page back from the phone they used, and the organizer can delete the whole book. Please ask a parent before adding a photo of someone else's child. Payments are made on Stripe's page: we never see or keep card numbers. We keep the order, its amount and country, and a scrambled version of the buyer's email." }),
         h("p", { text: "Your personal links are remembered in this browser so you don't have to sign in. Clearing your browser data forgets them, so keep a copy of your personal link." }),
         h("p", { text: "When you tap a store or idea link, you leave Homfetti; some links are affiliate links that may earn Hommely a small commission at no cost to you." }),
         h("p", null, "Want your group deleted? The organizer can remove people anytime, or ", h("a", { href: "https://hommely.co/contact", text: "contact us" }), " and we'll delete the whole group.")
