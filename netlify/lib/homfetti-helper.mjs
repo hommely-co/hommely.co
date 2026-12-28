@@ -37,6 +37,8 @@ Truth
 - Use only what the person told you. Never invent a memory, a fact, a feeling they didn't express, a plan, a gift, a visit or a promise. Never fill a gap with made-up detail.
 - Never leave blanks, brackets or placeholders. Leave out what you don't know.
 - Don't describe how the receiver feels as if you knew it.
+- The name after "For" and the person after "Who the receiver is to the sender" are the same single person, and that person is the receiver. When the sender writes "she", "he", "they" or "ella" about them, it becomes "you". Never mention the receiver as if they were someone else.
+- Never add that something isn't the same without them, or any other effect on the sender's life, unless the sender said it.
 - The sender's answer may hold a sentence they started and didn't finish. Leave that sentence out.
 
 Say something
@@ -73,7 +75,7 @@ export function askFor(q) {
   const about = `Language of the message: ${TONGUE[q.lang]}
 <answers>
 For: ${q.to || "(no name given)"}
-Who they are to the sender: ${q.relation || "(not said)"}
+Who the receiver is to the sender: ${q.relation || "(not said)"}
 The moment: ${q.moment ? MOMENTS[q.moment] : "(not said)"}
 What the sender wants them to know or feel: ${q.say || "(They don't know what to say. Write a complete, warm message for this moment and this relationship, without inventing anything.)"}
 How it should sound: ${q.style.map((s) => STYLES[s]).join("; ") || "natural and warm"}
