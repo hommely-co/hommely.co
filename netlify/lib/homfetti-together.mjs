@@ -220,6 +220,6 @@ export function plan(b, body, now = Date.now()) {
   const secs = segs.reduce((n, s) => n + s.secs, 0), most = PLANS[planOf(b)].minutes;
   if (secs > most * 60) throw bad(`The film can be up to ${most} minutes long. Trim or leave out some messages.`, `La película puede durar hasta ${most} minutos. Recorta o quita algunos mensajes.`);
   const base = { bg: art(a.bg), bits: art(a.bits) };
-  for (const s of segs) s.key = hash(JSON.stringify([2, base, s])).slice(0, 20); // the same part is never made twice
+  for (const s of segs) s.key = hash(JSON.stringify([3, base, s])).slice(0, 20); // the same part is never made twice
   return { ...base, segs, secs: Math.round(secs), tune: b.tune === "own" ? "song" : b.tune ? art(a.tune) : "", sig: looks(b), has: list.map((p) => p.id) };
 }

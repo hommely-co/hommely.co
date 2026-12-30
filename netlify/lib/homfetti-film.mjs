@@ -95,7 +95,7 @@ export function segment(q, spec, f) { // the ffmpeg command for one part; f says
     if (q.voice) { const n = args.filter((z) => z === "-i").length; args.push("-ss", String(q.cut[0]), "-t", String(q.cut[1] - q.cut[0]), "-protocol_whitelist", "file", "-f", "mov", "-i", f.media); sound = `[${n}:a]asetpts=PTS-STARTPTS,adelay=700:all=1,`; }
     if (q.top) { const n = still(f.top); g.push(`[a3][${n}:v]overlay=x=0:y='9*sin(t*2.6)':eval=frame[a4]`); last = "a4"; }
   }
-  g.push(`[${last}]fade=t=in:d=0.45,fade=t=out:st=${Math.max(0, q.secs - .45).toFixed(2)}:d=0.45,format=yuv420p[out]`);
+  g.push(`[${last}]${q.kind === "open" ? "" : "fade=t=in:d=0.45,"}fade=t=out:st=${Math.max(0, q.secs - .45).toFixed(2)}:d=0.45,format=yuv420p[out]`);
   if (!sound) { const n = args.filter((z) => z === "-i").length; args.push("-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo"); sound = `[${n}:a]`; }
   g.push(`${sound}apad,atrim=0:${d},afade=t=in:d=0.08,afade=t=out:st=${Math.max(0, q.secs - .3).toFixed(2)}:d=0.3,aresample=48000[snd]`);
   return [...args, "-filter_complex", g.join(";"), "-map", "[out]", "-map", "[snd]", "-t", d, ...X264, "-crf", "23", "-maxrate", "2400k", "-bufsize", "4800k", ...AAC, "-video_track_timescale", "15360", "-f", "mp4", f.out];

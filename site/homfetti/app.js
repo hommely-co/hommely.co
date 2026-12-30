@@ -301,7 +301,7 @@
   function route() {
     clearInterval(poll); poll = null; window.HomfettiLetters.close();
     var p = (location.hash || "#/").slice(1).split("/").filter(Boolean);
-    var here = !p.length ? "home" : /^(say|voice-from-home|letters|letter|l|story|books|book|b|add|plans)$/.test(p[0]) ? "letters" : p[0] === "games" || (p[0] === "g" && p[2] === "games") || p[1] === "game-night" ? "games" : /^(mine|events|new|g)$/.test(p[0]) ? "events" : p[0] === "me" ? "me" : "";
+    var here = !p.length ? "home" : /^(together|say|voice-from-home|letters|letter|l|story|books|book|b|add|plans)$/.test(p[0]) ? "letters" : p[0] === "games" || (p[0] === "g" && p[2] === "games") || p[1] === "game-night" ? "games" : /^(mine|events|new|g)$/.test(p[0]) ? "events" : p[0] === "me" ? "me" : "";
     [].forEach.call(document.querySelectorAll("[data-nav]"), function (a) { if (a.getAttribute("data-nav") === here) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     document.getElementById("nav-me").textContent = meGet() ? "My stuff" : "Sign in";
     window.scrollTo(0, 0);
@@ -313,6 +313,7 @@
     if (p[0] === "privacy") return privacy();
     if (p[0] === "letters" || p[0] === "letter" || p[0] === "l" || p[0] === "story" || p[0] === "voice-from-home") return window.HomfettiLetters.route(p, LX());
     if (p[0] === "say") return window.HomfettiSay.route(LX());
+    if (p[0] === "together") return window.HomfettiTogether.route(p, LX());
     if (/^(books|book|b|add|plans|pay|owner)$/.test(p[0])) return window.HomfettiBooks.route(p, LX());
     if (p[0] === "g" && p[1]) {
       var gid = p[1].toLowerCase();
@@ -351,6 +352,7 @@
           h("a", { class: "bigdoor", href: "#/games", style: "--d:var(--teal-d)" }, img("pip"), h("b", { text: "Play a game" }), h("span", { text: "Family games, everyone on their own phone." }))),
         window.HomfettiSay.door(LX()),
         window.HomfettiBooks.door(LX()),
+        window.HomfettiTogether.door(LX()),
         h("div", { class: "row" }, mineList.length ? h("a", { class: "btn ghost sm", href: "#/events" }, "My events (" + mineList.length + ")") : null, Object.keys(window.HomfettiLetters.mine()).length ? h("a", { class: "btn ghost sm", href: "#/letters" }, "My letters (" + Object.keys(window.HomfettiLetters.mine()).length + ")") : null, h("a", { class: "btn ghost sm", href: "#/me" }, meGet() ? "My stuff" : "Sign in"))
       ),
       h("section", { class: "wrap hero" },
@@ -602,6 +604,7 @@
         h("p", { text: "Letters, with their photos, videos and recordings, are kept for 90 days so they can be opened, and then deleted. Anyone with the link can open them. If a letter is read by a cloned voice, its words are sent to a voice service called ElevenLabs to make the recording. If you use the story quiz, your answers and photo captions (never the photos) are sent to an AI service (Claude, by Anthropic, through Netlify) to write the story. If you choose Pip, Flit, Spark or another natural voice, the words of the letter and the names are sent to Google Cloud to make the recording. The Story time voice is made on our own site, without an outside voice service. Whoever sent a letter can delete it at any time, and can see when it was opened and the reaction that was chosen." }),
         h("p", { text: "When you use Help me say something, your answers and the message are sent to an AI service (Claude, by Anthropic, through Netlify) to write it. Homfetti doesn't keep them. If you speak instead of typing, your browser turns your voice into words, and it may use its maker's service (such as Google or Apple) to do it." }),
         h("p", { text: "Celebration books keep the pages, photos and recordings that guests add. Only the organizer and the person with the book's link can open them. A free book is deleted 90 days after it's sent, a paid one after 1 or 2 years, and one that's never sent after 60 days (1 year if it was paid for). Guests can take their own page back from the phone they used, and the organizer can delete the whole book. Please ask a parent before adding a photo of someone else's child. Payments are made on Stripe's page: we never see or keep card numbers. We keep the order, its amount and country, and a scrambled version of the buyer's email." }),
+        h("p", { text: "Together, Anywhere keeps the videos, voices, photos and words that relatives send. Nobody can see them without the private link, and the organizer approves each one before it's shared. We make a lighter copy of every video and delete the original, together with the hidden location a phone writes in it. Written words are translated or read aloud by AI only if the person who wrote them said yes. Faces and voices are never copied or changed. Whoever sent a message can take it back at any time from the phone they used, and a film that had it inside is deleted too. A child may only appear with the permission of a parent or guardian. Something that's never sent is deleted after 90 days (1 year if it was paid for), a free one 90 days after it's sent or opens, and a paid one after 1 or 2 years." }),
         h("p", { text: "Your personal links are remembered in this browser so you don't have to sign in. Clearing your browser data forgets them, so keep a copy of your personal link." }),
         h("p", { text: "When you tap a store or idea link, you leave Homfetti; some links are affiliate links that may earn Hommely a small commission at no cost to you." }),
         h("p", null, "Want your group deleted? The organizer can remove people anytime, or ", h("a", { href: "https://hommely.co/contact", text: "contact us" }), " and we'll delete the whole group.")
