@@ -13,12 +13,14 @@ export const DESIGNS = {
   bear: { kind: "shower" }, bloom: { kind: "shower" },
   romance: { kind: "wedding" }, modern: { kind: "wedding" },
   years: { kind: "anniversary" }, golden: { kind: "anniversary" },
+  // A gift card presents something bought elsewhere. Homfetti sells nothing here and holds no money.
+  present: { kind: "gift", news: true, gift: true },
 };
 export const FONTS = ["playful", "elegant", "script", "modern", "classic", "hand"];
 export const TUNES = ["", "party", "birthday", "canon", "garden", "film"];
 export const EXTRAS = ["wishes", "photos", "voices", "films"];
 // The offers. all: every design (free has the ones in FREE). photos: the organizer's. guests: people who can reply.
-export const FREE = ["adventure"];
+export const FREE = ["adventure", "present"];
 export const PLANS = {
   free: { all: false, guests: 25, photos: 2, voice: false, music: false, two: false, questions: 1, extras: [], games: false, album: false, days: 90 },
   ipremium: { all: true, guests: 100, photos: 8, voice: true, music: true, two: true, questions: 6, extras: [], games: false, album: false, days: 365 },
@@ -68,7 +70,9 @@ export function edit(v, b, now = Date.now()) {
   if (!host) throw bad("Who is inviting? Add the host's name.", "¿Quién invita? Escribe el nombre.");
   Object.assign(v, { names, host });
   v.pal = int(b.pal, 0, 3); v.accent = colour(b.accent); v.font = one(b.font, ["", ...FONTS]); v.tune = one(b.tune, TUNES);
-  v.gather = b.gather !== false || !DESIGNS[v.design].news;
+  const gift = !!DESIGNS[v.design].gift, g = (gift && b.present && typeof b.present === "object" && b.present) || {};
+  v.gather = !gift && (b.gather !== false || !DESIGNS[v.design].news);
+  v.present = { what: line(g.what, 120), code: line(g.code, 80), pin: line(g.pin, 40), link: web(g.link), until: date(g.until), note: long(g.note, 240) };
   Object.assign(v, { date: date(b.date), time: time(b.time), end: time(b.end), zone: zone(b.zone) || "UTC", venue: line(b.venue, 120), address: line(b.address, 240), online: web(b.online) });
   const f = b.facts || {}; v.facts = { born: date(f.born), hour: time(f.hour), weight: line(f.weight, 30), length: line(f.length, 30) };
   const r = b.rsvp && typeof b.rsvp === "object" ? b.rsvp : { on: b.rsvp !== false };
@@ -80,6 +84,7 @@ export function edit(v, b, now = Date.now()) {
   v.narr = b.narr ? { ...pieces(b.narr, AUDIO, MAX.narration), ai: b.narr.ai === true, lang: one(b.narr.lang, LANGS) } : null;
   v.extras = EXTRAS.filter((k) => Array.isArray(b.extras) && b.extras.includes(k));
   v.parent = b.parent === true ? (v.parent || now) : null;
+  if (gift) Object.assign(v, { questions: [], moments: [], extras: [] });
   if (v.live) { ready(v); keep(v, now); } // nothing is saved when this refuses
   return v;
 }
@@ -116,12 +121,13 @@ export const needs = (v) => ORDER.find((k) => !whys(v, k).length);
 export const fits = (v) => ORDER.indexOf(planOf(v)) >= ORDER.indexOf(needs(v));
 export function ready(v) {
   if (!v.words[v.lang || v.langs[0]].title) throw bad("Add a title for the invitation.", "Escribe un título para la invitación.");
+  if (DESIGNS[v.design].gift && !v.present?.what) throw bad("Write what the gift is.", "Escribe cuál es el regalo.");
   if (v.gather && !v.date) throw bad("Add the date of the celebration.", "Agrega la fecha de la celebración.");
   if (DESIGNS[v.design].kids && !v.parent) throw bad("Please confirm that you're the baby's parent or guardian, or have their OK.", "Confirma que eres mamá, papá o tutor del bebé, o que tienes su permiso.");
   if (!fits(v)) throw Object.assign(bad("This needs a bigger plan. Nothing changed for your guests.", "Esto necesita un plan más grande. Nada cambió para tus invitados.", 402), { need: { needs: needs(v), why: whys(v, planOf(v)) } });
 }
 // Kept until the plan's time is over, and never less than two months after the party.
-function keep(v, now) { const party = v.date ? Date.parse(v.date + "T00:00:00Z") + 60 * DAY : 0; v.exp = Math.max(v.exp, now + PLANS[planOf(v)].days * DAY, Math.min(party, now + 800 * DAY)); }
+function keep(v, now) { const party = v.date ? Date.parse(v.date + "T00:00:00Z") + 60 * DAY : 0; v.exp = Math.max(v.exp, now + Math.max(PLANS[planOf(v)].days, DESIGNS[v.design].gift ? 365 : 0) * DAY, Math.min(party, now + 800 * DAY)); }
 export const paid = (v, now = Date.now()) => { v.exp = Math.max(v.exp, now + PLANS[planOf(v)].days * DAY); };
 export function live(v, on, now = Date.now()) { if (!on) { v.live = false; return; } ready(v); v.live = true; keep(v, now); }
 // After the party the same link opens the memory collection.
@@ -188,7 +194,7 @@ export function tell(v, text, now = Date.now()) { const t = long(text, 500); if 
 export const untell = (v, nid) => { v.news = v.news.filter((n) => n.id !== nid); };
 
 // ---- What each person can see ----
-const card = (v) => Object.fromEntries(["id", "design", "langs", "words", "names", "host", "pal", "accent", "font", "tune", "gather", "date", "time", "end", "zone", "venue", "address", "online", "facts", "rsvp", "questions", "moments", "photos", "narr", "extras", "album", "news"].map((k) => [k, v[k]]).concat([["lang", v.langs[0]], ["group", v.group || ""], ["kind", DESIGNS[v.design].kind], ["kids", !!DESIGNS[v.design].kids]]));
+const card = (v) => Object.fromEntries(["id", "design", "langs", "words", "names", "host", "pal", "accent", "font", "tune", "gather", "date", "time", "end", "zone", "venue", "address", "online", "facts", "rsvp", "questions", "moments", "photos", "narr", "extras", "album", "news", "present"].map((k) => [k, v[k]]).concat([["lang", v.langs[0]], ["group", v.group || ""], ["kind", DESIGNS[v.design].kind], ["kids", !!DESIGNS[v.design].kids]]));
 const face = (m) => ({ id: m.id, by: m.by, text: m.text, photo: m.photo, voice: m.voice, film: m.film, look: m.look, when: m.when, at: m.at });
 export const shown = (v) => v.adds.filter((m) => m.ok && m.on);
 export const ownerView = (v, owner) => ({ ...card(v), key: guestKey(owner, v.n), open: v.open, live: v.live, at: v.at, exp: v.exp, opens: v.opens, parent: !!v.parent, plan: planOf(v), needs: needs(v), fits: fits(v), why: whys(v, planOf(v)), heads: heads(v), room: PLANS[planOf(v)].guests,

@@ -54,6 +54,14 @@ assert.equal((await post({ op: "group", ...own(c), group: "abcdef12" })).st, 200
 assert.equal((await post({ op: "undo", id: c.id, add: w.add, secret: "y".repeat(20) })).st, 404); assert.equal((await post({ op: "undo", id: c.id, add: w.add, secret: w.secret })).st, 200); assert.equal(await get(c.id, w.add, "p0", c.owner), 404, "really gone");
 await post({ op: "edit", ...own(c), ...c.f, photos: [] }); assert.equal(await get(c.id, "host", "p0", c.owner), 404, "a removed photo is deleted");
 
+// Gift cards: free, need a gift, keep the code for whoever has the link, and never ask for a date or a reply
+{ const g = await make("present", { extras: ["wishes"], moments: [{ title: "x" }], questions: [{ q: "x" }], present: { code: "ABC 123", link: "javascript:alert(1)" } });
+  assert.deepEqual([g.v.gather, g.v.rsvp.on, g.v.extras, g.v.moments, g.v.questions, g.v.present.link], [false, false, [], [], [], ""]);
+  assert.equal((await post({ op: "live", ...own(g), on: true })).st, 400, "a gift is needed");
+  g.f.present = { what: "Dinner for two", code: "ABC 123", pin: "9", link: "shop.example.com/redeem", until: "2030-01-31", note: "Ask for the terrace" };
+  await post({ op: "edit", ...own(g), ...g.f }); const up = await post({ op: "live", ...own(g), on: true }); assert.equal(up.st, 200); assert.ok(up.invite.exp > Date.now() + 360 * 864e5);
+  const seen = await post({ op: "open", id: g.id, key: g.key }); assert.deepEqual([seen.invite.present.code, seen.invite.present.link, seen.invite.kind], ["ABC 123", "https://shop.example.com/redeem", "gift"]);
+  assert.equal((await post({ op: "open", id: g.id, key: "x".repeat(24) })).st, 404); assert.equal((await post({ op: "reply", id: g.id, key: g.key, answer: "yes", name: "N" })).st, 400); assert.equal((await post({ op: "add", id: g.id, key: g.key, by: "N", text: "x", agreed: true })).st, 400); }
 // Everything in the ten designs saves, and unsafe values don't
 for (const k of Object.keys(I.DESIGNS)) assert.equal((await make(k)).v.design, k);
 let d = await make("modern", { online: "javascript:alert(1)", accent: "red;}", zone: "Nowhere/City", font: "x", pal: 99, date: "2030-02-31" }); assert.deepEqual([d.v.online, d.v.accent, d.v.zone, d.v.font, d.v.pal, d.v.date], ["", "", "UTC", "", 3, ""]);

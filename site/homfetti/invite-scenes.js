@@ -15,7 +15,8 @@
     romance: { kind: "wedding", grown: true, font: "script", tune: "canon", pals: [pal("#4a1c26", "#d9cec2", "#742636", "#a98a55", "#fbf8f1", "#33201f"), pal("#23352d", "#cdd1c4", "#3d5a4a", "#a98f5a", "#fbfaf4", "#1f2d27"), pal("#1f2b42", "#c9ced8", "#2f4467", "#a99462", "#fafafa", "#1d2739"), pal("#4b3f35", "#dcd3c6", "#7a6149", "#a5875a", "#fcfaf5", "#3a3028")] },
     modern: { kind: "wedding", grown: true, font: "modern", tune: "film", pals: [pal("#16171a", "#e4e1db", "#16171a", "#c9bfae", "#ffffff", "#16171a"), pal("#18261f", "#dfe3dc", "#2c4a3b", "#c4bfa4", "#ffffff", "#18261f"), pal("#1b2436", "#dfe3ea", "#2a3b5c", "#bcc3cf", "#ffffff", "#1b2436"), pal("#3a1d1f", "#e8dfda", "#7a3436", "#d0b8ac", "#ffffff", "#331a1c")] },
     years: { kind: "anniversary", grown: true, font: "classic", tune: "film", pals: [pal("#1f1a17", "#d6c8b6", "#80602f", "#cfae72", "#fbf8f2", "#2b231d"), pal("#13262b", "#bfcccb", "#3f6167", "#cdb07a", "#fafbf9", "#1b2d32"), pal("#2b1519", "#d8c2ba", "#7c3b41", "#d3b07f", "#fcf8f4", "#351d21"), pal("#1c2135", "#c3c8d6", "#495780", "#ccb688", "#fafafb", "#20263b")] },
-    golden: { kind: "anniversary", grown: true, font: "classic", tune: "canon", pals: [pal("#2b2621", "#cbbda9", "#86652f", "#cba964", "#faf6ec", "#2f261c"), pal("#1c2b26", "#b7c2b4", "#6d6a34", "#cba964", "#fafaf0", "#1f2e28"), pal("#321b20", "#d0b7b0", "#8a5b3a", "#cba964", "#fbf6ef", "#371f24"), pal("#1e2536", "#b9c0cf", "#6f653f", "#cba964", "#fafaf7", "#222a3c")] }
+    golden: { kind: "anniversary", grown: true, font: "classic", tune: "canon", pals: [pal("#2b2621", "#cbbda9", "#86652f", "#cba964", "#faf6ec", "#2f261c"), pal("#1c2b26", "#b7c2b4", "#6d6a34", "#cba964", "#fafaf0", "#1f2e28"), pal("#321b20", "#d0b7b0", "#8a5b3a", "#cba964", "#fbf6ef", "#371f24"), pal("#1e2536", "#b9c0cf", "#6f653f", "#cba964", "#fafaf7", "#222a3c")] },
+    present: { kind: "gift", grown: true, font: "classic", tune: "canon", pals: [pal("#1f3b33", "#dad3c6", "#2f5a4d", "#d8c49a", "#fbf8f2", "#22302b"), pal("#232c45", "#d5d6da", "#38476e", "#d9ccb4", "#fafafa", "#1f2739"), pal("#5a1f2b", "#dfd3cb", "#7a2e3c", "#e3cdbd", "#fcf8f4", "#38201f"), pal("#e9e2d5", "#cfc5b7", "#4a4038", "#2b2724", "#fdfbf7", "#2b2622")] }
   };
   function r(a, b) { return a + Math.random() * (b - a); }
   function svg(inner, box, cls) { return '<svg viewBox="' + (box || "0 0 400 600") + '" class="' + (cls || "") + '" aria-hidden="true" focusable="false">' + inner + "</svg>"; }
@@ -264,6 +265,27 @@
     return box;
   };
 
+  // ---------- A gift card: pull the satin ribbon, the lid lifts, fold back the tissue and the card is there ----------
+  S.present = function (c) {
+    var box = c.h("div", { class: "iv-in iv-present" }), tell = say(c, c.w("present1")), v = c.v;
+    var satin = '<defs><linearGradient id="p-v"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset=".18" stop-color="#fff" stop-opacity=".3"/><stop offset=".45" stop-color="#fff" stop-opacity=".05"/><stop offset=".72" stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient><linearGradient id="p-h" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".12"/><stop offset=".2" stop-color="#fff" stop-opacity=".4"/><stop offset=".5" stop-color="#fff" stop-opacity=".05"/><stop offset=".78" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient><linearGradient id="p-l" x1="1" x2="0"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset=".3" stop-color="#fff" stop-opacity=".1"/><stop offset=".6" stop-color="#fff" stop-opacity=".46"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient><radialGradient id="p-k" cx=".4" cy=".3"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></radialGradient></defs>';
+    function both(p, g) { return '<path d="' + p + '" fill="var(--lo)"/><path d="' + p + '" fill="url(#' + g + ')"/>'; }
+    var loop = "M150 150C128 118 84 92 58 104 34 116 38 158 62 168 92 178 128 164 150 150z", inner = "M140 148C116 128 88 116 72 124 60 132 64 148 78 152 100 158 122 154 140 148z", tail = "M146 154C132 182 112 204 100 236L112 232 122 244C134 212 148 186 156 158z";
+    var half = both(tail, "p-l") + both(loop, "p-l") + '<path d="' + inner + '" fill="#000" opacity=".3"/><path d="M70 110C96 112 124 128 146 146" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.6"/>';
+    var bow = '<g class="bow"><g style="filter:drop-shadow(0 5px 5px rgba(0,0,0,.4))">' + half + '<g transform="matrix(-1 0 0 1 300 0)">' + half + '</g></g><path d="M137 139q13-7 26 0 5 11 0 23-13 7-26 0-5-12 0-23z" fill="var(--lo)"/><path d="M137 139q13-7 26 0 5 11 0 23-13 7-26 0-5-12 0-23z" fill="url(#p-k)"/></g>';
+    var card = c.h("div", { class: "p-card g-grain" }, c.h("small", { text: c.w("presentFor") }), c.h("b", { class: v.names.length > 14 ? "long" : null, text: v.names }), c.h("i", { class: "g-rule", "aria-hidden": "true" }), c.h("em", { text: v.host }));
+    var base = c.h("div", { class: "p-base" }, c.h("div", { class: "p-in" }, card, c.h("i", { class: "p-t one", "aria-hidden": "true" }), c.h("i", { class: "p-t two", "aria-hidden": "true" }))), lid = c.h("div", { class: "p-lid g-grain", "aria-hidden": "true" });
+    var tissue = c.h("button", { type: "button", class: "iv-hit p-fold", "aria-label": c.w("tissue"), hidden: true, tabindex: c.cover ? "-1" : null, onclick: function () {
+      tissue.hidden = true; box.classList.add("folded"); tell.textContent = v.names;
+      later(c, 1700, function () { tell.textContent = ""; var g = next(c, c.w("presentGo"), c.done); box.append(g); g.focus({ preventScroll: true }); });
+    } });
+    var ribbon = hit(c, 11, 24, 78, satin + '<g class="r1">' + both("M136 0h28v300h-28z", "p-v") + '</g><g class="r2">' + both("M0 136h300v28H0z", "p-h") + "</g>" + bow, c.w("ribbon"), function (b) {
+      off(b); box.classList.add("untied"); tell.textContent = "";
+      later(c, 1100, function () { box.classList.add("lifted"); }); later(c, 2500, function () { tell.textContent = c.w("present2"); tissue.hidden = false; tissue.focus({ preventScroll: true }); });
+    }, "p-ribbon", "0 0 300 300");
+    box.append(c.h("i", { class: "g-light", "aria-hidden": "true" }), base, lid, ribbon, tissue, tell); return box;
+  };
+
   // ---------- Words the scenes say ----------
   var W = {
     en: {
@@ -276,7 +298,8 @@
       romance1: "Press the wax seal", seal: "Break the seal", romance2: "Something beautiful is inside...", romanceGo: "Read the invitation",
       modern1: "Swipe through our story", modern2: "One thing is still hidden", story: "Our story", before: "Previous photo", after: "Next photo", oneMore: "One more thing...", saveDate: "Save the date", scratch: "Scratch here", reveal: "Show me", modernGo: "See the invitation",
       years1: "Slide to turn the years", yearsL: "Turn the years", years2: "And here we are, still together", together: "Still together", yearsGo: "Celebrate with us",
-      golden1: "Tap each picture to light it", light: "Switch on light {n}", yours: "Your memory here", goldenYours: "This frame is waiting for your memory", goldenGo: "Come in"
+      golden1: "Tap each picture to light it", light: "Switch on light {n}", yours: "Your memory here", goldenYours: "This frame is waiting for your memory", goldenGo: "Come in",
+      present1: "Pull the ribbon", ribbon: "Pull the ribbon", present2: "Fold back the paper", tissue: "Fold back the paper", presentFor: "For", presentGo: "Open the card", presentSkip: "Skip the opening"
     },
     es: {
       skip: "Ir directo a la invitación", clues: "Pistas encontradas", c_what: "Quién", c_when: "Cuándo", c_where: "Dónde", adventure1: "¡Revienta los globos! Tres esconden una pista.", balloon: "Reventar el globo {n}", found: "¡Una pista!", star: "En este solo había una estrella. ¡Prueba otro!", adventure2: "¡Pip encontró el tesoro!", treasure: "Abrir el tesoro",
@@ -288,7 +311,8 @@
       romance1: "Presiona el sello de cera", seal: "Romper el sello", romance2: "Hay algo hermoso adentro...", romanceGo: "Leer la invitación",
       modern1: "Desliza para ver nuestra historia", modern2: "Falta descubrir una cosa", story: "Nuestra historia", before: "Foto anterior", after: "Foto siguiente", oneMore: "Una cosa más...", saveDate: "Reserva la fecha", scratch: "Raspa aquí", reveal: "Mostrar", modernGo: "Ver la invitación",
       years1: "Desliza para recorrer los años", yearsL: "Recorrer los años", years2: "Y aquí seguimos, juntos", together: "Siempre juntos", yearsGo: "Celebra con nosotros",
-      golden1: "Toca cada cuadro para iluminarlo", light: "Encender la luz {n}", yours: "Aquí va tu recuerdo", goldenYours: "Este marco espera tu recuerdo", goldenGo: "Pasar"
+      golden1: "Toca cada cuadro para iluminarlo", light: "Encender la luz {n}", yours: "Aquí va tu recuerdo", goldenYours: "Este marco espera tu recuerdo", goldenGo: "Pasar",
+      present1: "Tira de la cinta", ribbon: "Tirar de la cinta", present2: "Abre el papel de seda", tissue: "Abrir el papel de seda", presentFor: "Para", presentGo: "Abrir la tarjeta", presentSkip: "Saltar la apertura"
     }
   };
 
