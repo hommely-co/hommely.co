@@ -5,6 +5,8 @@ import { createHmac, timingSafeEqual, randomBytes } from "node:crypto";
 import { HttpError, id, hash } from "./homfetti-core.mjs";
 import { ORDER, bad } from "./homfetti-books.mjs";
 import * as H from "./homfetti-home.mjs";
+import * as M from "./homfetti-memory.mjs";
+import * as TG from "./homfetti-together.mjs";
 import * as I from "./homfetti-invites.mjs";
 
 const env = (k) => (process.env[k] || "").trim().replace(/^["']|["']$/g, "");
@@ -22,6 +24,8 @@ export const KINDS = {
   book: { order: ORDER, at: "b/", due: "x/", cfg: "cfg/prices", prices: DEFAULTS, back: "book", names: { en: { card: "Premium card", party: "Interactive celebration", group: "Group celebration" }, es: { card: "Tarjeta premium", party: "Celebración interactiva", group: "Celebración en grupo" } },
     paid: (b, now) => { if (b.state === "draft") b.exp = Math.max(b.exp, now + 365 * 864e5); } },
   home: { order: H.ORDER, at: "h/", due: "xh/", cfg: "cfg/home-prices", prices: H.PRICES, back: "home", names: H.NAMES, paid: H.paid },
+  memory: { store: "homfetti-memory", order: M.ORDER, at: "f/", due: "x/", cfg: "cfg/memory-prices", prices: M.PRICES, back: "family", names: M.NAMES, paid: M.paid },
+  tg: { order: TG.ORDER, at: "b/", due: "x/", cfg: "cfg/tg-prices", prices: TG.PRICES, back: "together/m", names: TG.NAMES, paid: TG.paid, store: "homfetti-together" },
   invite: { store: "homfetti-invites", order: I.ORDER, at: "i/", due: "x/", cfg: "cfg/invite-prices", prices: I.PRICES, back: "invite", names: I.NAMES, paid: I.paid },
 };
 export const kindOf = (o) => (Object.hasOwn(KINDS, o?.kind || "") ? KINDS[o.kind] : KINDS.book);

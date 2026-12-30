@@ -4,11 +4,13 @@
   "use strict";
   var INFO = {
     draw: { name: "Draw It!", who: "flit", blurb: "One person draws, everyone races to guess.", min: 2, steps: ["One person gets a secret word and draws it on their phone.", "Everyone else types what they think it is.", "The first to guess gets the most points. Then the next person draws."] },
-    wrote: { name: "Who Wrote That?", who: "nook", blurb: "Secret answers. Guess who said what.", min: 3, steps: ["Everyone answers the same question in secret.", "The answers appear one by one, with no name.", "Tap who you think wrote it. A right guess is 100 points."] },
+    wrote: { name: "Who Wrote That?", who: "nook", blurb: "Everyone answers the same question. Guess who wrote which.", min: 3, steps: ["Everyone answers the same question in secret.", "The answers appear one by one, with no name.", "Tap who you think wrote it. A right guess is 100 points."] },
     likely: { name: "Most Likely To...", who: "spark", blurb: "Vote for the family member who fits.", min: 3, steps: ["Read the question, like \"Who is most likely to fall asleep in a movie?\"", "Tap the person who fits best.", "If you pick the same person as most of the family, you get points."] },
-    quiz: { name: "Pip's Quiz Show", who: "pip", blurb: "Quick questions for all ages.", min: 2, steps: ["A question appears on every phone at the same time.", "Tap the answer you think is right. You get one try.", "Right answers get points, and fast ones get extra."] }
+    quiz: { name: "Pip's Quiz Show", who: "pip", blurb: "Quick questions for all ages.", min: 2, steps: ["A question appears on every phone at the same time.", "Tap the answer you think is right. You get one try.", "Right answers get points, and fast ones get extra."] },
+    said: { name: "Guess Who Said It?", who: "pip", blurb: "Share funny memories in secret, then guess whose they are.", min: 3, steps: ["Everyone sends funny memories or short messages. No names are shown.", "They appear one by one, all mixed up.", "Tap who you think sent it. A right guess is 100 points, and fooling people earns points too."] },
+    that: { name: "This or That?", who: "spark", blurb: "Two choices, one tap. See who agrees with you.", min: 2, steps: ["Two choices appear, like \"Beach\" or \"Mountains\".", "Tap the one you like best. There's no wrong answer.", "See who picked the same. You get 20 points for each person who agrees with you."] }
   };
-  var KINDS = ["draw", "wrote", "likely", "quiz"];
+  var KINDS = ["said", "that", "draw", "wrote", "likely", "quiz"];
   var INK = ["#2c2433", "#e8443a", "#f28c28", "#f7c531", "#2f9e5b", "#2f7de1", "#7b5cc4", "#ffffff"];
   var INKNAMES = ["Black", "Red", "Orange", "Yellow", "Green", "Blue", "Purple", "Eraser"];
   var WIDTH = [7, 18, 44];
@@ -18,7 +20,7 @@
       var i = INFO[k];
       return h("button", { type: "button", class: "gcard g-" + k, onclick: function () { pick(k); } },
         img(i.who), h("div", null, h("b", { text: i.name }), h("span", { text: i.blurb })), h("em", { text: i.min + " or more players" }));
-    }));
+    }), window.HomfettiMemory ? window.HomfettiMemory.cards(h, img) : null);
   }
 
   function steps(h, k) { return h("ol", { class: "gsteps" }, INFO[k].steps.map(function (t) { return h("li", { text: t }); })); }
@@ -164,11 +166,13 @@
       var list = q.players.slice().sort(function (a, b) { return b.pts - a.pts; }), best = list.length ? list[0].pts : 0;
       var champs = list.filter(function (p) { return best && p.pts === best; });
       if (champs.length) confetti();
-      var i = INFO[q.kind];
+      var i = INFO[q.kind], title = champs.length ? champs.map(function (p) { return p.name; }).join(" and ") + (champs.length > 1 ? " win!" : " wins!") : "Good game, everyone!";
+      if (q.pair) title = q.pair.names.join(" and ") + " agree the most!";
       return [
         h("section", { class: "stage g-" + q.kind },
           h("div", { class: "sthead" }, h("span", { text: i.name }), h("span", { text: "Final scores" })),
-          h("h2", { class: "ask", text: champs.length ? champs.map(function (p) { return p.name; }).join(" and ") + (champs.length > 1 ? " win!" : " wins!") : "Good game, everyone!" }),
+          h("h2", { class: "ask", text: title }),
+          q.pair ? h("p", { class: "hint", text: "They picked the same " + q.pair.n + " out of " + q.pair.of + " times." + (q.match ? " Your best match is " + q.match.name + ", with " + q.match.n + " out of " + q.match.of + "." : "") }) : null,
           h("ol", { class: "podium" }, list.map(function (p) { return h("li", { class: best && p.pts === best ? "win" : null }, h("span", { text: p.name }), h("span", { text: p.pts })); })),
           h("div", { class: "row" }, button("Play again", function () { return { action: "open", kind: q.kind, theme: q.theme }; }))),
         h("h3", { text: "Or try another one" }),
@@ -187,7 +191,7 @@
       var clock = h("span", { class: "clock", role: "timer" }), fill = h("i"), people = h("div");
       var body = h("div", { class: "stack" });
       var over = q.phase === "reveal", spectator = !q.playing;
-      var part = ({ quiz: quiz, likely: likely, wrote: wrote, draw: draw })[q.kind](q, body, over) || function () {};
+      var part = ({ quiz: quiz, likely: likely, wrote: wrote, draw: draw, said: said, that: that })[q.kind](q, body, over) || function () {};
       patch = function (q) { people.replaceChildren(crowd(q, true)); part(q); };
       var myKey = screenKey, total = q.endsAt - q.opensAt;
       (function beat() {
@@ -200,7 +204,7 @@
       var turn = q.turn;
       return [
         h("section", { class: "stage g-" + q.kind },
-          h("div", { class: "sthead" }, h("span", { text: INFO[q.kind].name + " · round " + q.round + " of " + q.rounds }), clock),
+          h("div", { class: "sthead" }, h("span", { text: INFO[q.kind].name + (q.phase === "gather" ? "" : q.kind === "said" ? " · memory " + q.round + " of " + q.rounds : " · round " + q.round + " of " + q.rounds) }), clock),
           h("div", { class: "bar", "aria-hidden": "true" }, fill),
           spectator ? h("div", { class: "row" }, h("p", { class: "hint", text: "You're watching." }), button("Join in", function () { return { action: "join" }; }, "sm")) : null,
           body, people),
@@ -272,6 +276,61 @@
         body.append(h("h2", { class: "ask", text: "It was " + q.author + "!" }), h("p", { class: "hint", role: "status", text: q.fooled ? q.author + " fooled " + q.fooled + (q.fooled === 1 ? " person." : " people.") : "Nobody was fooled." }));
       } else if (q.isMine) body.append(h("p", { class: "hint", text: "This one's yours. Shh, keep a straight face!" }));
       else body.append(h("p", { class: "hint", text: "Who wrote it? Tap a name." }), pickGrid(q, q.people, true, answer(q)));
+    }
+
+    function said(q, body, over) {
+      if (q.phase === "gather") return gather(q, body);
+      body.append(h("p", { class: "hint", text: "Who said it?" }), h("div", { class: "quote", text: q.text }));
+      if (over) {
+        body.append(h("h2", { class: "ask", text: "It was " + q.author + "!" }), h("p", { class: "hint", role: "status", text: q.right.length ? "Guessed by " + q.right.join(", ") + "." : "Nobody guessed it!" }));
+      } else if (q.isMine) body.append(h("p", { class: "hint", text: "This one's yours. Shh, keep a straight face!" }));
+      else body.append(pickGrid(q, q.people, true, answer(q)));
+    }
+    // Everyone sends up to three memories; only their own phone lists them.
+    function gather(q, body) {
+      body.append(h("h2", { class: "ask", text: "Share a funny memory or a short message" }), h("p", { class: "hint", text: "Send up to " + q.max + ". Your family will guess who said it, so don't write your name!" }));
+      if (!q.playing) return;
+      var key = q.id + q.turn, ta, form, field, sendBtn, doneBtn, ideas, list = h("ul", { class: "notes" }), status = h("p", { class: "hint", role: "status" }), sending = false;
+      if (draft.key !== key) draft = { key: key, text: "" };
+      function send() {
+        var t = ta.value.trim();
+        if (!t || sending) return;
+        sending = true;
+        act({ action: "note", turn: q.turn, text: t }).then(function (r) { sending = false; if (r && ta.value.trim() === t) { ta.value = draft.text = ""; } });
+      }
+      doneBtn = button("I'm done", function () { return { action: "ready", turn: q.turn }; }, "line");
+      form = h("form", { class: "stack", onsubmit: function (e) { e.preventDefault(); send(); } },
+        field = h("label", null, h("span", { text: "Your secret memory" }), ta = h("textarea", { id: "g-note", rows: 3, maxlength: 200, placeholder: "The day I...", oninput: function () { draft.text = ta.value; } })),
+        h("div", { class: "row" }, sendBtn = h("button", { class: "btn", type: "submit" }, "Send it"), doneBtn), status,
+        ideas = h("div", { class: "gideas" }, h("p", { class: "hint", text: "Need an idea? Write about:" }), h("ul", null, q.ideas.map(function (t) { return h("li", { text: t }); }))));
+      ta.value = draft.text;
+      body.append(list, form);
+      // Time's nearly up: send what's there rather than lose it.
+      setTimeout(function () { if (screenKey.indexOf(q.id + "|" + q.turn + "|") === 0 && root.isConnected) send(); }, Math.max(0, q.endsAt - now() - 300));
+      var shown = null;
+      return function (q) {
+        var full = q.mine.length >= q.max, was = JSON.stringify(q.mine);
+        if (was !== shown) {
+          shown = was;
+          list.replaceChildren.apply(list, q.mine.map(function (t) { return h("li", null, h("span", { text: t }), button("Remove", function () { return { action: "unnote", turn: q.turn, text: t }; }, "sm line")); }));
+        }
+        list.hidden = !q.mine.length; field.hidden = sendBtn.hidden = ideas.hidden = full || q.ready; doneBtn.hidden = !q.mine.length || q.ready;
+        status.textContent = q.ready ? "All set! Waiting for the others..." : full ? "That's " + q.max + ". Tap I'm done when you're happy with them." : q.mine.length ? "Sent! Add another, or tap I'm done." : "";
+      };
+    }
+
+    function that(q, body, over) {
+      if (!over) {
+        var grid = pickGrid(q, q.pair.map(function (c, i) { return { id: i, name: c }; }), false, answer(q));
+        grid.classList.add("versus");
+        body.append(h("h2", { class: "ask", text: "This or that?" }), grid, h("p", { class: "hint", text: "Tap your favourite. You can change it until everyone is in." }));
+        return;
+      }
+      var total = q.sides[0].length + q.sides[1].length, same = q.mine === null ? [] : q.sides[q.mine];
+      body.append(h("div", { class: "picks versus" }, q.pair.map(function (c, i) {
+        var n = q.sides[i].length;
+        return h("div", { class: "pickbtn" + (n >= q.sides[1 - i].length && n ? " most" : "") }, h("b", { text: (total ? Math.round(n / total * 100) : 0) + "%" }), c, h("small", { text: n ? q.sides[i].join(", ") : "Nobody" }));
+      })), h("p", { class: "hint", role: "status", text: !total ? "Nobody voted. Mysterious!" : q.sides[0].length === 0 || q.sides[1].length === 0 ? (total > 1 ? "Everyone agrees!" : "Only one vote this time.") : q.mine === null ? "The votes are in!" : same.length === 1 ? "You're one of a kind on this one!" : "You agree with " + (same.length - 1) + (same.length === 2 ? " person" : " people") + "." }));
     }
 
     function draw(q, body, over) {

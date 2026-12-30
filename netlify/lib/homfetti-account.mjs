@@ -116,6 +116,19 @@ function mergeOwned(a, body, name, now) {
 export const mergeBooks = (a, body, now = Date.now()) => mergeOwned(a, body, "books", now);
 export const mergeHomes = (a, body, now = Date.now()) => mergeOwned(a, body, "homes", now);
 
+// The family spaces this person belongs to (Memory Lane): { id: { member, key, name, at } }.
+export function mergeFamilies(a, { families, familiesGone } = {}, now = Date.now()) {
+  a.families ||= {}; a.familiesGone ||= [];
+  const isF = (k) => typeof k === "string" && /^[a-z0-9]{12}$/.test(k);
+  for (const id of (Array.isArray(familiesGone) ? familiesGone : []).filter(isF).slice(0, 100)) { delete a.families[id]; if (!a.familiesGone.includes(id)) a.familiesGone.push(id); }
+  for (const [id, x] of (families && typeof families === "object" ? Object.entries(families) : []).slice(0, 60)) {
+    if (!isF(id) || a.families[id] || a.familiesGone.includes(id) || !x || !/^[a-z0-9]{8}$/.test(x.member) || !/^[a-z0-9]{24,28}$/.test(x.key)) continue;
+    a.families[id] = { member: x.member, key: x.key, name: s(x.name, 60), at: Math.min(Number(x.at) || now, now) };
+  }
+  a.families = Object.fromEntries(Object.entries(a.families).slice(-60)); a.familiesGone = a.familiesGone.slice(-200);
+  return a.families;
+}
+
 export function codeEmail(code) {
   return {
     subject: `${code} is your Homfetti code`,
