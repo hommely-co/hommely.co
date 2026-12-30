@@ -1,0 +1,83 @@
+/* Hommely "lively" layer: short, scannable, moving pages.
+   Quick view is the default; html.hl-full shows every word. */
+
+/* ---------- Motion: things glide in as you scroll ---------- */
+html.hl .hl-r{opacity:0;transform:translateY(22px) scale(.985);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+html.hl .hl-r.hl-in{opacity:1;transform:none}
+html.hl .hero .wrap>*,html.hl .art-hero .wrap>div>*{animation:hlUp .7s cubic-bezier(.2,.7,.2,1) both}
+html.hl .hero .wrap>*:nth-child(2),html.hl .art-hero .wrap>div>*:nth-child(2){animation-delay:.08s}
+html.hl .hero .wrap>*:nth-child(3),html.hl .art-hero .wrap>div>*:nth-child(3){animation-delay:.16s}
+html.hl .hero .wrap>*:nth-child(4),html.hl .art-hero .wrap>div>*:nth-child(4){animation-delay:.24s}
+@keyframes hlUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+html.hl .hero{background-size:115%;animation:hlPan 22s ease-in-out infinite alternate}
+@keyframes hlPan{from{background-position:50% 35%}to{background-position:50% 65%}}
+html.hl .card,html.hl .pick,html.hl .gcard,html.hl .hmr-card,html.hl .cat{transition:transform .25s ease,box-shadow .25s ease}
+html.hl .card:hover,html.hl .gcard:hover,html.hl .hmr-card:hover{transform:translateY(-6px) rotate(-.4deg);box-shadow:0 26px 40px -26px rgba(29,59,47,.55)}
+html.hl .btn{transition:transform .15s ease,filter .15s ease}
+html.hl .btn:hover{transform:translateY(-2px) scale(1.03);filter:brightness(1.08)}
+html.hl .badge{animation:hlPop .5s .3s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes hlPop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+
+/* Reading progress */
+#hl-prog{position:fixed;top:0;left:0;height:4px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--berry,#8e1f2e),var(--gold,#b8955a));z-index:90;pointer-events:none}
+
+/* ---------- Quick view / Full read switch ---------- */
+.hl-switch{display:flex;justify-content:center;padding:14px 16px 0}
+.hl-switch div{display:inline-flex;background:var(--card,#fffefa);border:1px solid var(--line,#ecdfc6);border-radius:999px;padding:4px;box-shadow:0 10px 24px -18px rgba(29,59,47,.5)}
+.hl-switch button{font:700 .84rem var(--body,system-ui);border:0;background:transparent;color:var(--muted,#6b625a);padding:8px 16px;border-radius:999px;cursor:pointer}
+.hl-switch button[aria-pressed=true]{background:var(--evergreen,#1d3b2f);color:#f6e7c4}
+.hl-switch button:focus-visible{outline:3px solid var(--gold,#b8955a);outline-offset:2px}
+
+/* ---------- Quick view: hide the long bits ---------- */
+html.hl:not(.hl-full) .hl-more:not(.hl-show){display:none!important}
+html.hl:not(.hl-full) .hero .lead,
+html.hl:not(.hl-full) .art-hero .by,
+html.hl:not(.hl-full) .card .why,
+html.hl:not(.hl-full) .card .mini,
+html.hl:not(.hl-full) .section>.note:first-child,
+html.hl:not(.hl-full) .hmr .d{display:none}
+html.hl .fcard .bd>p:not(.hm-src){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html.hl .fcard{transition:transform .25s ease,box-shadow .25s ease}html.hl .fcard:hover{transform:translateY(-6px) rotate(-.4deg)}
+html.hl:not(.hl-full) .card .detail{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html.hl:not(.hl-full) .body-wrap>p.hl-lead{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+html.hl:not(.hl-full) .body-wrap>p.hl-lead.hl-show{display:block}
+html.hl:not(.hl-full) .discl{font-size:.74rem;padding:8px 12px;border-left-width:3px}
+html.hl:not(.hl-full) .pick .pc{display:none}
+html.hl:not(.hl-full) .pick.hl-why .pc{display:grid}
+html.hl:not(.hl-full) .pick .in p:not(.lbl){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html.hl-full .hl-tap{display:none}
+
+.hl-tap{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font:700 .82rem var(--body,system-ui);color:var(--evergreen,#1d3b2f);background:var(--olive-soft,#f3ecdd);border:1px solid var(--line,#ecdfc6);border-radius:999px;padding:7px 14px;cursor:pointer}
+.hl-tap:hover{background:var(--gold-l,#e9d6a8)}
+.hl-tap:focus-visible{outline:3px solid var(--gold,#b8955a);outline-offset:2px}
+
+/* Picks become a swipeable rail */
+html.hl:not(.hl-full) .hl-rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 4px 18px;margin:22px -4px 0;scrollbar-width:thin}
+html.hl:not(.hl-full) .hl-rail .pick{flex:0 0 min(300px,82%);scroll-snap-align:start;margin-top:0;display:flex;flex-direction:column}
+html.hl:not(.hl-full) .hl-rail .pick .top{grid-template-columns:1fr!important}
+html.hl:not(.hl-full) .hl-rail .pick .top img{width:100%;height:190px;min-height:0}
+html.hl:not(.hl-full) .hl-rail .pick .foot{margin-top:auto}
+html.hl:not(.hl-full) .hl-rail .pick h3{font-size:1.3rem}
+html.hl:not(.hl-full) .hl-rail-hint{font-size:.8rem;color:var(--muted,#6b625a);margin-top:22px;font-weight:600}
+
+/* ---------- Quick picks chips (category pages) ---------- */
+.hl-chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}
+.hl-chips button{font:700 .86rem var(--body,system-ui);padding:9px 16px;border-radius:999px;border:2px solid var(--gold,#b8955a);background:var(--card,#fffefa);color:var(--evergreen,#1d3b2f);cursor:pointer;transition:transform .15s ease}
+.hl-chips button:hover{transform:translateY(-2px)}
+.hl-chips button[aria-pressed=true]{background:var(--evergreen,#1d3b2f);border-color:var(--evergreen,#1d3b2f);color:#f6e7c4}
+.hl-chips button.hl-surprise{border-color:var(--berry,#8e1f2e);color:var(--berry,#8e1f2e)}
+.hl-chips button:focus-visible{outline:3px solid var(--gold,#b8955a);outline-offset:2px}
+.card.hl-off{display:none!important}
+.card.hl-flash{animation:hlFlash 1.4s ease}
+@keyframes hlFlash{0%,100%{box-shadow:0 0 0 0 rgba(142,31,46,0)}30%{box-shadow:0 0 0 6px rgba(142,31,46,.55);transform:scale(1.03)}}
+
+/* ---------- Recommendation rows become rails ---------- */
+html.hl .hmr-row{display:flex!important;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}
+html.hl .hmr-card{flex:0 0 min(230px,70%);scroll-snap-align:start}
+
+@media (prefers-reduced-motion:reduce){
+  html.hl .hl-r{opacity:1;transform:none;transition:none}
+  html.hl .hero,html.hl .hero .wrap>*,html.hl .art-hero .wrap>div>*,html.hl .badge{animation:none}
+  html.hl .card:hover,html.hl .gcard:hover,html.hl .hmr-card:hover,html.hl .btn:hover{transform:none}
+  .card.hl-flash{animation:none;outline:4px solid var(--berry,#8e1f2e)}
+}
