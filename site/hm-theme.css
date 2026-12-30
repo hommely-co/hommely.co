@@ -86,3 +86,21 @@ html .nav a.hf:hover,html .nav a.hf:focus-visible{background:#3f2880;color:#fff}
 .hf-go a:nth-child(1){background:#53379a}.hf-go a:nth-child(2){background:#b5402c}.hf-go a:nth-child(3){background:#1f7067}
 .hf-go a:hover{filter:brightness(.88)}.hf-go a:focus-visible,.hf-id:focus-visible{outline:3px solid #2d2433;outline-offset:3px;border-radius:999px}
 @media(max-width:720px){.hf-id img{width:56px;height:56px}.hf-id b{font-size:1.7rem}.hf-go{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}.hf-go a{padding:11px 6px;font-size:.84rem;line-height:1.2;display:grid;place-items:center}}
+
+/* Header menu (hm-nav.js): Services dropdown, and a Menu button whenever the links don't fit beside the logo. */
+html .hm-burger{display:none;flex:none;align-items:center;gap:7px;padding:9px 15px;border-radius:999px;border:1px solid var(--gold);background:#fffdf8;color:var(--evergreen);font:600 .9rem var(--body,system-ui);cursor:pointer}
+html .hm-burger span{font-size:1.05rem;line-height:1}
+html .hm-burger:focus-visible,html .navdd summary:focus-visible,html .nav a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+html .topbar .brand{position:relative;z-index:2}
+html .topbar.hm-compact .wrap{flex-wrap:wrap;justify-content:flex-start;gap:0 8px}
+html .topbar.hm-compact .brand{margin-right:auto;padding-block:8px}
+html .topbar.hm-compact #hms-btn{order:2;margin:0}
+html .topbar.hm-compact .hm-burger{display:inline-flex;order:3}
+html .topbar.hm-compact .nav{display:none;order:4;flex:1 1 100%;flex-direction:column;align-items:stretch;flex-wrap:nowrap;justify-content:flex-start;gap:2px;padding:8px 0 14px;border-top:1px solid #ecdfc6;overflow:visible}
+html .topbar.hm-compact.open .nav{display:flex}
+html .topbar.hm-compact .nav>a,html .topbar.hm-compact .navdd summary{display:flex;align-items:center;gap:8px;font-size:1rem;padding:12px 14px;border-radius:12px;white-space:normal}
+html .topbar.hm-compact .nav>a.hf{align-self:flex-start}
+html .topbar.hm-compact .navdd{position:static}
+html .topbar.hm-compact .navdd summary{justify-content:space-between}
+html .topbar.hm-compact .ddp{position:static;transform:none;width:auto;margin:2px 0 8px 10px;box-shadow:none;border:1px solid #ecdfc6;background:#fffefa}
+html .topbar.hm-compact .ddp a{white-space:normal}

@@ -129,6 +129,7 @@ a.hw-card:hover,a.hw-card:focus-visible{transform:translateY(-3px);border-color:
 .hw-card span{font-size:.92rem;color:var(--muted,#6b625a)}
 .hw-card .go{margin-top:auto;padding-top:6px;font:700 .82rem var(--body,system-ui);color:var(--berry,#8e1f2e)}
 .hw-badge{align-self:flex-start;padding:3px 9px;border-radius:999px;font:700 .68rem var(--body,system-ui);letter-spacing:.08em;text-transform:uppercase;background:#f4ead6;color:var(--gold-t,#8a6a35);border:1px solid #e6d3ab}
+.hw-soon{background:transparent;border-style:dashed;border-color:var(--gold,#b8955a)}
 .hw-note{margin-top:16px;font-size:.86rem;color:var(--muted,#6b625a);max-width:80ch}
 .hw-prod{padding:22px}
 .hw-prod b{font-size:1.4rem}
