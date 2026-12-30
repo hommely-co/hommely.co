@@ -1,17 +1,29 @@
-// Payments for Celebration Books: prices, orders and Stripe. Nothing is unlocked because a browser came back from checkout:
+// Payments for Celebration Books and Voices from Home: prices, orders and Stripe. Nothing is unlocked because a browser came back from checkout:
 // only a signed message from Stripe, or our own question to Stripe about that checkout, can mark an order as paid.
 //   STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET   and   HOMFETTI_PAYMENTS=live to charge real cards on the public site.
 import { createHmac, timingSafeEqual, randomBytes } from "node:crypto";
 import { HttpError, id, hash } from "./homfetti-core.mjs";
 import { ORDER, bad } from "./homfetti-books.mjs";
+import * as H from "./homfetti-home.mjs";
 
 const env = (k) => (process.env[k] || "").trim().replace(/^["']|["']$/g, "");
-export const PAID = ["card", "party", "group"];
 // Prices to test, in cents. The owner changes them, and adds currencies, on the owner page.
 export const DEFAULTS = { base: "cad", prices: { cad: { card: 900, party: 1900, group: 3900 } } };
 export const CURRENCIES = ["cad", "usd", "eur", "gbp", "aud", "mxn", "cop"];
-const HOME = { CA: "cad", US: "usd", GB: "gbp", AU: "aud", MX: "mxn", CO: "cop" };
-for (const c of "AT BE CY DE EE ES FI FR GR HR IE IT LT LU LV MT NL PT SI SK".split(" ")) HOME[c] = "eur";
+const HOMELAND = { CA: "cad", US: "usd", GB: "gbp", AU: "aud", MX: "mxn", CO: "cop" };
+for (const c of "AT BE CY DE EE ES FI FR GR HR IE IT LT LU LV MT NL PT SI SK".split(" ")) HOMELAND[c] = "eur";
+
+// What an order can be for. An order without a kind is for a book.
+// order: plans from small to big. at: where the thing is kept. due: its clean-up list. cfg: its prices. back: its page.
+// Optional: store (when it lives in another store; "-preview" is added), covers(owned, plan) and quote(...) when plans aren't a ladder.
+// Orders, prices and Stripe messages always stay in the books store, so there is one owner page.
+export const KINDS = {
+  book: { order: ORDER, at: "b/", due: "x/", cfg: "cfg/prices", prices: DEFAULTS, back: "book", names: { en: { card: "Premium card", party: "Interactive celebration", group: "Group celebration" }, es: { card: "Tarjeta premium", party: "Celebración interactiva", group: "Celebración en grupo" } },
+    paid: (b, now) => { if (b.state === "draft") b.exp = Math.max(b.exp, now + 365 * 864e5); } },
+  home: { order: H.ORDER, at: "h/", due: "xh/", cfg: "cfg/home-prices", prices: H.PRICES, back: "home", names: H.NAMES, paid: H.paid },
+};
+export const kindOf = (o) => (Object.hasOwn(KINDS, o?.kind || "") ? KINDS[o.kind] : KINDS.book);
+export const covers = (kind, orders, plan) => (kind.covers ? kind.covers(orders, plan) : orders.some((o) => kind.order.indexOf(o.plan) >= kind.order.indexOf(plan)));
 
 // live: real cards. test: Stripe's test cards. demo: our own practice checkout, for previews without a Stripe key. off: closed.
 // The public site takes only a live key, and only after the owner turns payments on. A test key there would give paid books away.
@@ -22,29 +34,31 @@ export function mode(isPublic) {
   return "demo";
 }
 
-export function cleanPrices(raw) {
+export function cleanPrices(raw, kind = KINDS.book) {
+  const plans = kind.order.slice(1);
   const out = { base: "cad", prices: {} };
   for (const c of CURRENCIES) {
     const row = raw?.prices?.[c]; if (!row) continue;
-    const r = {}; for (const p of PAID) { const n = Number(row[p]); if (!Number.isInteger(n) || n < 100 || n > 1e9) throw new HttpError(400, `Check the ${c.toUpperCase()} prices: each one needs a number of at least 1.00.`); r[p] = n; }
-    if (!(r.card < r.party && r.party < r.group)) throw new HttpError(400, `${c.toUpperCase()}: each plan has to cost more than the one before it.`);
+    const r = {}; for (const p of plans) { const n = Number(row[p]); if (!Number.isInteger(n) || n < 100 || n > 1e9) throw new HttpError(400, `Check the ${c.toUpperCase()} prices: each one needs a number of at least 1.00.`); r[p] = n; }
+    if (!kind.covers && plans.some((p, i) => i && r[p] <= r[plans[i - 1]])) throw new HttpError(400, `${c.toUpperCase()}: each plan has to cost more than the one before it.`);
     out.prices[c] = r;
   }
   if (!out.prices.cad) throw new HttpError(400, "CAD prices are needed: they're used wherever there's no local price.");
   return out;
 }
-export const currencyFor = (cfg, country) => { const c = HOME[country]; return c && cfg.prices[c] ? c : cfg.base; };
+export const currencyFor = (cfg, country) => { const c = HOMELAND[country]; return c && cfg.prices[c] ? c : cfg.base; };
 // An upgrade costs only the difference, in the currency of the first purchase.
-export function quote(cfg, book, plan, currency) {
-  if (!PAID.includes(plan)) throw bad("Pick a plan.", "Elige un plan.");
+export function quote(cfg, book, plan, currency, kind = KINDS.book) {
+  if (kind.quote) return kind.quote(cfg, book, plan, currency);
+  if (plan === "free" || !kind.order.includes(plan)) throw bad("Pick a plan.", "Elige un plan.");
   const paid = Object.values(book.orders), cur = paid[0]?.currency || currency;
   const row = cfg.prices[cur]; if (!row) throw bad("That currency isn't available.", "Esa moneda no está disponible.");
-  if (paid.some((o) => ORDER.indexOf(o.plan) >= ORDER.indexOf(plan))) throw bad("This book already has that plan.", "Este libro ya tiene ese plan.");
+  if (covers(kind, paid, plan)) throw bad("You already have that plan.", "Ya tienes ese plan.");
   const amount = row[plan] - paid.reduce((s, o) => s + o.amount, 0);
   if (amount < 50) throw bad("This upgrade isn't available. Please write to us.", "Este cambio de plan no está disponible. Escríbenos.");
   return { amount, currency: cur };
 }
-export const newOrder = (book, plan, q, m, country, now = Date.now()) => ({ v: 1, id: "hf" + id(14), book: book.id, plan, amount: q.amount, currency: q.currency, country: /^[A-Z]{2}$/.test(country || "") ? country : "", mode: m, status: "pending", at: now, refunded: 0 });
+export const newOrder = (book, plan, q, m, country, now = Date.now(), kind = "book") => ({ v: 1, ...(kind === "book" ? {} : { kind }), id: "hf" + id(14), book: book.id, plan, amount: q.amount, currency: q.currency, country: /^[A-Z]{2}$/.test(country || "") ? country : "", mode: m, status: "pending", at: now, refunded: 0 });
 export const isOrder = (v) => typeof v === "string" && /^hf[a-z0-9]{14}$/.test(v);
 
 // ---- Changes to an order. Each can run twice without doing anything twice. ----
@@ -59,7 +73,7 @@ export function markRefund(o, total, now = Date.now()) {
   if (o.refunded >= o.amount) { o.status = "refunded"; o.refundedAt ||= now; }
   return o;
 }
-export const receipt = (o) => ({ id: o.id, plan: o.plan, amount: o.amount, currency: o.currency, status: o.status, at: o.paidAt || o.at, refunded: o.refunded, mode: o.mode });
+export const receipt = (o) => ({ id: o.id, kind: o.kind || "book", plan: o.plan, amount: o.amount, currency: o.currency, status: o.status, at: o.paidAt || o.at, refunded: o.refunded, mode: o.mode });
 
 // ---- Stripe ----
 async function stripe(path, form, extra = {}) {
@@ -77,7 +91,7 @@ export async function openCheckout(o, book, names, back, lang, now = Date.now())
   const s = await stripe("checkout/sessions", {
     mode: "payment", client_reference_id: o.id, "metadata[order]": o.id, "payment_intent_data[metadata][order]": o.id,
     "line_items[0][quantity]": "1", "line_items[0][price_data][currency]": o.currency, "line_items[0][price_data][unit_amount]": String(o.amount), "line_items[0][price_data][product_data][name]": "Homfetti: " + names[o.plan],
-    success_url: `${back}#/book/${book.id}/paid/${o.id}`, cancel_url: `${back}#/book/${book.id}`, expires_at: String(Math.floor(now / 1000) + 31 * 60), locale: lang === "es" ? "es" : "auto",
+    success_url: `${back}#/${kindOf(o).back}/${book.id}/paid/${o.id}`, cancel_url: `${back}#/${kindOf(o).back}/${book.id}`, expires_at: String(Math.floor(now / 1000) + 31 * 60), locale: lang === "es" ? "es" : "auto",
   }, { "idempotency-key": o.id });
   return { id: s.id, url: s.url, exp: now + 30 * 6e4 };
 }

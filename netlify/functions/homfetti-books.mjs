@@ -7,17 +7,16 @@ import * as B from "../lib/homfetti-books.mjs";
 import * as P from "../lib/homfetti-pay.mjs";
 import { checkPart, day } from "../lib/homfetti-letters.mjs";
 import { change, count } from "../lib/homfetti-letter-store.mjs";
-import { shop, book, tally, prices, settle, refund, handle, wipeBook, orders } from "../lib/homfetti-book-store.mjs";
+import { checkout, confirm, receipts } from "../lib/homfetti-checkout.mjs";
+import { shop, book, tally, prices, refund, handle, wipeBook, orders } from "../lib/homfetti-book-store.mjs";
 
 export const config = { path: "/api/homfetti-books" };
 const HEAD = { "cache-control": "no-store", "x-robots-tag": "noindex", "x-content-type-options": "nosniff" };
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { ...HEAD, "content-type": "application/json; charset=utf-8" } });
-const NAMES = { en: { card: "Premium card", party: "Interactive celebration", group: "Group celebration" }, es: { card: "Tarjeta premium", party: "Celebración interactiva", group: "Celebración en grupo" } };
 const who = (what, ip) => `${hash(what + day(Date.now()) + ip).slice(0, 24)}`;
 
 async function mine(s, b, owner) {
-  const list = (await Promise.all((b.log || []).map((o) => s.getWithMetadata("o/" + o, { type: "json" })))).map((r) => r?.data).filter((o) => o && o.status !== "pending" && o.status !== "expired" && o.status !== "failed");
-  return { book: B.ownerView(b, owner), orders: list.map(P.receipt), free: B.PLANS.free };
+  return { book: B.ownerView(b, owner), orders: await receipts(s, b), free: B.PLANS.free };
 }
 
 async function post({ s, open, m }, body, ip, req, country) {
@@ -78,33 +77,12 @@ async function post({ s, open, m }, body, ip, req, country) {
 
     // ---- Paying ----
     case "checkout": {
-      if (m === "off") throw B.bad("Paid plans aren't open yet. Your book is saved.", "Los planes de pago todavía no están abiertos. Tu libro está guardado.", 503);
       const b = B.asOwner(await book(s, body.id), body.owner); if (b.state !== "draft") throw B.bad("This book was already sent.", "Este libro ya se envió.");
-      await count(s, `n/${d}/pay/${b.id}`, 25);
-      const c = await prices(s), q = P.quote(c, b, body.plan, c.prices[body.currency] ? body.currency : P.currencyFor(c, country)), o = P.newOrder(b, body.plan, q, m, country, now);
-      // One checkout at a time for each book, so a double tap can't become two charges.
-      const was = await change(s, "b/" + b.id, null, (x) => {
-        const w = x.paying;
-        if (w && w.plan === o.plan && w.amount === o.amount && w.currency === o.currency && w.url && w.exp > now + 12e4) return { same: w.url };
-        if (w && !w.url && now - w.at < 2e4) throw B.bad("The payment page is already opening. Wait a moment.", "La página de pago ya se está abriendo. Espera un momento.", 409);
-        x.paying = { id: o.id, plan: o.plan, amount: o.amount, currency: o.currency, at: now }; x.log = [...(x.log || []), o.id].slice(-40); return { old: w?.session };
-      });
-      if (was.same) return { url: was.same };
-      if (was.old) try { await P.closeCheckout(was.old); } catch { /* it was finished or closed already */ }
-      await s.setJSON("o/" + o.id, o, { onlyIfNew: true });
-      try {
-        const page = await P.openCheckout(o, b, NAMES[body.ui === "es" ? "es" : "en"], open + "/homfetti/", body.ui, now);
-        await change(s, "o/" + o.id, null, (x) => { x.session = page.id; });
-        await change(s, "b/" + b.id, null, (x) => { if (x.paying?.id === o.id) Object.assign(x.paying, { url: page.url, session: page.id, exp: page.exp }); });
-        await tally(s, "checkout"); return { url: page.url };
-      } catch (e) { await change(s, "b/" + b.id, null, (x) => { if (x.paying?.id === o.id) delete x.paying; }); throw e; }
+      const url = await checkout(s, "book", b, body, { m, country, back: open + "/homfetti/", now }); await tally(s, "checkout"); return { url };
     }
-    case "confirm": { // back from checkout: Stripe is asked directly, the address in the browser proves nothing
-      const b = B.asOwner(await book(s, body.id), body.owner), o = P.isOrder(body.order) ? (await s.getWithMetadata("o/" + body.order, { type: "json" }))?.data : null;
-      if (!o || o.book !== b.id) throw B.bad("We couldn't find that order.", "No encontramos esa compra.", 404);
-      if (o.status === "pending" && o.mode !== "demo" && o.session) { const f = await P.askStripe(o.session); if (f.paid && f.order === o.id) await settle(s, o.id, f); }
-      const now1 = (await s.getWithMetadata("o/" + o.id, { type: "json" })).data;
-      return { ...(await mine(s, await book(s, b.id), body.owner)), order: P.receipt(now1), mode: m };
+    case "confirm": {
+      const b = B.asOwner(await book(s, body.id), body.owner), order = await confirm(s, "book", b, body.order);
+      return { ...(await mine(s, await book(s, b.id), body.owner)), order, mode: m };
     }
     case "practice": case "practicePay": {
       if (m !== "demo") throw new HttpError(404, "Unknown request.");
@@ -113,7 +91,7 @@ async function post({ s, open, m }, body, ip, req, country) {
         const raw = JSON.stringify({ id: "evt_demo_" + o.id, type: "checkout.session.completed", livemode: false, data: { object: { id: "demo_" + o.id, payment_status: "paid", amount_total: o.amount, currency: o.currency, payment_intent: "pi_demo_" + o.id, metadata: { order: o.id }, customer_details: { email: "practice@example.com" } } } });
         await handle(s, m, raw, P.sign(raw, P.hookSecret(m)));
       }
-      return { order: P.receipt((await s.getWithMetadata("o/" + o.id, { type: "json" })).data), book: o.book };
+      return { order: P.receipt((await s.getWithMetadata("o/" + o.id, { type: "json" })).data), book: o.book, back: P.kindOf(o).back };
     }
 
     // ---- The owner page ----
@@ -121,7 +99,7 @@ async function post({ s, open, m }, body, ip, req, country) {
       const k = `n/${d}/boss/${who("boss", ip)}`;
       if (((await s.getWithMetadata(k, { type: "json" }))?.data?.n || 0) >= 10) throw new HttpError(429, "Too many tries. Please try again tomorrow.");
       if (!P.isBoss(body.key, open.isPublic)) { await count(s, k, 99); throw new HttpError(403, "That isn't the owner password."); }
-      if (body.what === "prices") { const c = P.cleanPrices(body.prices); await s.setJSON("cfg/prices", c); return { prices: c }; }
+      if (body.what === "prices") { const k = P.kindOf(body), c = P.cleanPrices(body.prices, k); await s.setJSON(k.cfg, c); return { prices: c }; }
       const all = await orders(s);
       if (body.what === "refund") {
         const o = all.find((x) => x.id === body.order); if (!o || o.status !== "paid") throw new HttpError(400, "That order can't be refunded.");
@@ -129,7 +107,7 @@ async function post({ s, open, m }, body, ip, req, country) {
         await P.giveBack(o); await refund(s, o.id, o.amount); return { ok: true };
       }
       const days = []; for (const { key } of (await s.list({ prefix: "m/" })).blobs) if (key.slice(2) >= day(now - 30 * 864e5)) days.push((await s.getWithMetadata(key, { type: "json" }))?.data || {});
-      return { mode: m, prices: await prices(s), currencies: P.CURRENCIES, sum: P.summary(all.filter((o) => o.mode === m && (o.paidAt || o.at) > now - 30 * 864e5), days), orders: all.filter((o) => o.status !== "pending" && o.status !== "expired").sort((a, b) => b.at - a.at).slice(0, 100).map((o) => ({ ...P.receipt(o), country: o.country, extra: !!o.extra })) };
+      return { mode: m, prices: await prices(s), homePrices: await prices(s, P.KINDS.home), currencies: P.CURRENCIES, sum: P.summary(all.filter((o) => o.mode === m && (o.paidAt || o.at) > now - 30 * 864e5), days), orders: all.filter((o) => o.status !== "pending" && o.status !== "expired").sort((a, b) => b.at - a.at).slice(0, 100).map((o) => ({ ...P.receipt(o), country: o.country, extra: !!o.extra })) };
     }
     default: throw new HttpError(400, "Unknown request.");
   }

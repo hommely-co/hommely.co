@@ -2,6 +2,7 @@
 import { HttpError } from "./homfetti-core.mjs";
 import * as B from "./homfetti-books.mjs";
 import * as P from "./homfetti-pay.mjs";
+import { isHome } from "./homfetti-home.mjs";
 import { day } from "./homfetti-letters.mjs";
 import { letterStore, change } from "./homfetti-letter-store.mjs";
 
@@ -9,10 +10,11 @@ import { letterStore, change } from "./homfetti-letter-store.mjs";
 export function shop(context) {
   const c = process.env.HOMFETTI_MEMORY ? process.env.HOMFETTI_CONTEXT || "dev" : context?.deploy?.context || "production";
   const isPublic = c === "production";
-  return { isPublic, s: letterStore(isPublic ? "homfetti-books" : "homfetti-books-preview") };
+  const side = isPublic ? "" : "-preview";
+  return { isPublic, s: Object.assign(letterStore("homfetti-books" + side), { side }) };
 }
 export const book = async (s, id) => (B.isBook(id) ? (await s.getWithMetadata("b/" + id, { type: "json" }))?.data || null : null);
-export const prices = async (s) => (await s.getWithMetadata("cfg/prices", { type: "json" }))?.data || P.DEFAULTS;
+export const prices = async (s, kind = P.KINDS.book) => (await s.getWithMetadata(kind.cfg, { type: "json" }))?.data || kind.prices;
 export async function tally(s, what) { try { await change(s, "m/" + day(Date.now()), () => ({}), (c) => { c[what] = (c[what] || 0) + 1; }); } catch { /* a missed count is fine */ } }
 export async function orders(s) {
   const keys = (await s.list({ prefix: "o/" })).blobs.map((b) => b.key), out = [];
@@ -22,27 +24,33 @@ export async function orders(s) {
 // Orders stay (they're the accounts); the words, photos and voices go.
 export async function wipeBook(s, id) { for (const { key } of (await s.list({ prefix: `bm/${id}/` })).blobs) await s.delete(key); await s.delete("b/" + id); }
 
+export const homeOf = async (s, id) => (isHome(id) ? (await s.getWithMetadata("h/" + id, { type: "json" }))?.data || null : null);
+export async function wipeHome(s, id) { for (const { key } of (await s.list({ prefix: `hm/${id}/` })).blobs) await s.delete(key); await s.delete("h/" + id); }
+
 const load = async (s, oid) => (P.isOrder(oid) ? (await s.getWithMetadata("o/" + oid, { type: "json" }))?.data || null : null);
-async function onBook(s, o, fn) { if (await book(s, o.book)) await change(s, "b/" + o.book, null, fn); }
+// What the order is for: a book, a voice collection...
+export const shelf = (s, kind) => (kind.store ? letterStore(kind.store + (s.side ?? "-preview")) : s);
+export const thing = async (s, kind, id) => (typeof id === "string" ? (await shelf(s, kind).getWithMetadata(kind.at + id, { type: "json" }))?.data || null : null);
+async function onThing(s, o, fn) { const k = P.kindOf(o); if (await thing(s, k, o.book)) await change(shelf(s, k), k.at + o.book, null, fn); }
 export async function settle(s, oid, facts) {
   if (!(await load(s, oid))) return;
   const o = await change(s, "o/" + oid, null, (x) => P.markPaid(x, facts));
   if (o.pi) await s.setJSON("pi/" + o.pi, { o: o.id });
   if (o.status !== "paid") return;
   // Runs again on a repeated message, in case the first one stopped halfway.
-  let extra = false;
-  await onBook(s, o, (b) => {
-    if (!b.orders[o.id]) { extra = B.ORDER.indexOf(B.planOf(b)) >= B.ORDER.indexOf(o.plan); b.orders[o.id] = { plan: o.plan, amount: o.amount, currency: o.currency }; }
-    if (b.state === "draft") b.exp = Math.max(b.exp, Date.now() + 365 * 864e5);
+  let extra = false; const kind = P.kindOf(o);
+  await onThing(s, o, (b) => {
+    if (!b.orders[o.id]) { extra = P.covers(kind, Object.values(b.orders), o.plan); b.orders[o.id] = { plan: o.plan, amount: o.amount, currency: o.currency }; }
+    kind.paid(b, Date.now());
     if (b.paying?.id === o.id) delete b.paying;
   });
-  const b = await book(s, o.book); if (b) await s.setJSON(`x/${day(b.exp + 864e5)}/${b.id}`, 1);
+  const b = await thing(s, kind, o.book); if (b) await shelf(s, kind).setJSON(`${kind.due}${day(b.exp + 864e5)}/${b.id}`, 1);
   if (extra) await change(s, "o/" + o.id, null, (x) => { x.extra = true; }); // paid twice for the same thing: shown to the owner, to refund
 }
 export async function refund(s, oid, total) {
   if (!(await load(s, oid))) return;
   const o = await change(s, "o/" + oid, null, (x) => P.markRefund(x, total));
-  if (o.status === "refunded") await onBook(s, o, (b) => { delete b.orders[o.id]; });
+  if (o.status === "refunded") await onThing(s, o, (b) => { delete b.orders[o.id]; });
 }
 
 // One message from Stripe. Signed or refused; the same message twice does nothing the second time.
