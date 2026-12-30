@@ -49,8 +49,9 @@ export async function narrate(text, voice) {
 
 // One sentence by Google's warm narrator (Chirp 3 HD), as 16-bit sound, 24,000 a second. HOMFETTI_GOOGLE_VOICE changes who reads.
 export const warm = () => (env("GOOGLE_TTS_KEY") ? env("HOMFETTI_GOOGLE_VOICE").replace(/[^A-Za-z]/g, "") || "Sulafat" : "");
-export async function narrateWarm(text, lang) {
-  const languageCode = LOCALE[lang] || LOCALE.en, b = Buffer.from(await google(text, languageCode, warm(), { audioEncoding: "LINEAR16", sampleRateHertz: 24000, speakingRate: 0.95 }));
+export const WARM_MAN = "Algieba";
+export async function narrateWarm(text, lang, voice = warm()) {
+  const languageCode = LOCALE[lang] || LOCALE.en, b = Buffer.from(await google(text, languageCode, voice, { audioEncoding: "LINEAR16", sampleRateHertz: 24000, speakingRate: 0.95 }));
   let at = b.toString("latin1", 0, 4) === "RIFF" ? 12 : -1, end = b.length; // skip the file header
   while (at >= 0 && at + 8 <= b.length) { const size = b.readUInt32LE(at + 4); if (b.toString("latin1", at, at + 4) === "data") { at += 8; end = Math.min(b.length, at + size); break; } at += 8 + size + (size % 2); }
   if (at < 0) at = 0;
