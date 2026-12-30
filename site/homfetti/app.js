@@ -303,9 +303,9 @@
   var current = { gid: null, tab: "home", view: null };
   var poll = null;
   function route() {
-    clearInterval(poll); poll = null; window.HomfettiLetters.close(); window.HomfettiHome.close();
+    clearInterval(poll); poll = null; window.HomfettiLetters.close(); window.HomfettiInvites.close(); window.HomfettiHome.close();
     var p = (location.hash || "#/").slice(1).split("/").filter(Boolean);
-    var here = !p.length ? "home" : /^(say|voice-from-home|letters|letter|l|story|books|book|b|add|plans|home|join|listen|family|together)$/.test(p[0]) ? "letters" : p[0] === "games" || (p[0] === "g" && p[2] === "games") || p[1] === "game-night" ? "games" : /^(mine|events|new|g)$/.test(p[0]) ? "events" : p[0] === "me" ? "me" : "";
+    var here = !p.length ? "home" : /^(say|voice-from-home|letters|letter|l|story|books|book|b|add|plans|home|join|listen|family|together)$/.test(p[0]) ? "letters" : p[0] === "games" || (p[0] === "g" && p[2] === "games") || p[1] === "game-night" ? "games" : /^(mine|events|new|g|invites|invite|design)$/.test(p[0]) ? "events" : p[0] === "me" ? "me" : "";
     [].forEach.call(document.querySelectorAll("[data-nav]"), function (a) { if (a.getAttribute("data-nav") === here) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     document.getElementById("nav-me").textContent = meGet() ? "My stuff" : "Sign in";
     window.scrollTo(0, 0);
@@ -321,6 +321,7 @@
     if (p[0] === "together") return window.HomfettiTogether.route(p, LX());
     if (/^(books|book|b|add|plans|pay|owner)$/.test(p[0])) return window.HomfettiBooks.route(p, LX());
     if (p[0] === "family" || p[0] === "visit") return window.HomfettiMemory.route(p, LX());
+    if (/^(invites|invite|design|i)$/.test(p[0])) return window.HomfettiInvites.route(p, LX());
     if (p[0] === "g" && p[1]) {
       var gid = p[1].toLowerCase();
       if (p[2] === "k" && p[3]) {
@@ -334,7 +335,7 @@
     }
     home();
   }
-  function LX() { return { h: h, img: img, say: say, toast: toast, copy: copy, sendButtons: sendButtons, render: render, go: go, title: title, base: base, letterGone: letterGone, letterSent: letterSent, bookGone: bookGone, homeGone: homeGone, familyGone: familyGone, signinHint: signinHint }; } // for letters.js
+  function LX() { return { h: h, img: img, say: say, toast: toast, copy: copy, sendButtons: sendButtons, render: render, go: go, title: title, base: base, letterGone: letterGone, letterSent: letterSent, bookGone: bookGone, homeGone: homeGone, familyGone: familyGone, signinHint: signinHint, saveGroup: save }; } // for letters.js
   window.addEventListener("hashchange", route);
   window.addEventListener("unhandledrejection", function (e) { if (e.reason && e.reason.handled) e.preventDefault(); });
   function go(hash) { if (location.hash === hash) route(); else location.hash = hash; }
@@ -358,6 +359,7 @@
           h("a", { class: "bigdoor", href: "#/games", style: "--d:var(--teal-d)" }, img("pip"), h("b", { text: "Play a game" }), h("span", { text: "Family games, everyone on their own phone." }))),
         window.HomfettiSay.door(LX()),
         window.HomfettiBooks.door(LX()),
+        window.HomfettiInvites.door(LX()),
         window.HomfettiMemory.door(LX()),
         window.HomfettiTogether.door(LX()),
         h("div", { class: "row" }, mineList.length ? h("a", { class: "btn ghost sm", href: "#/events" }, "My events (" + mineList.length + ")") : null, Object.keys(window.HomfettiLetters.mine()).length ? h("a", { class: "btn ghost sm", href: "#/letters" }, "My letters (" + Object.keys(window.HomfettiLetters.mine()).length + ")") : null, h("a", { class: "btn ghost sm", href: "#/me" }, meGet() ? "My stuff" : "Sign in"))
@@ -567,6 +569,7 @@
       h("h1", { text: "Events" }),
       h("p", { class: "muted", text: "Birthdays, Secret Santa, baby showers, dinners: send invitations, share wish lists and draw names." }),
       h("div", { class: "row" }, h("a", { class: "btn spark", href: "#/new" }, "Create an event")),
+      window.HomfettiInvites.door(LX()),
       h("h2", { text: "My events" }),
       ids.length ? groupRows(ids, "Open", "") : say("pip", "No events here yet. Create one, or open the invitation link a friend sent you."),
       signinHint()));
@@ -614,6 +617,7 @@
         h("p", { text: "A Voice from Home collections keep the recordings, photos, short videos and words that the organizer and relatives add. Only the organizer, the person it's for and whoever the organizer gives the helper link can open them, and the organizer can turn off or replace any link. A relative's message is heard only after the organizer says yes. Whoever added a message can take it back from the phone they used, and the organizer can download or delete everything at any time. Recordings are kept for 90 days with the free offer, and for 1 to 3 years with a paid one, then deleted. Words read by a narrator are turned into sound on our own site, or by Google Cloud or ElevenLabs when one of those is set up, and the recording is marked as made by AI. We don't ask for health information; please don't add any." }),
         h("p", { text: "Memory Lane keeps a family's photos, recordings, videos, stories and names privately. Only the people the organizer invites can see them, and an adult approves anything that shows a child. Nothing there is shown publicly, used in advertising or used to recognize faces or voices. If someone uses the memory helper or a translation, the words of that memory (never the photos or recordings) are sent to an AI service (Claude, by Anthropic, through Netlify). If a written memory is read aloud, its words may be sent to Google Cloud to make the sound. A free family space is deleted 180 days after the last time someone in the family uses it; a paid one is kept for 1 or 3 years. Anyone can take back what they added or leave, and the organizer can save a copy of everything or delete it all at any time." }),
         h("p", { text: "Together, Anywhere keeps the videos, voices, photos and words that relatives send. Nobody can see them without the private link, and the organizer approves each one before it's shared. We make a lighter copy of every video and delete the original, together with the hidden location a phone writes in it. Written words are translated or read aloud by AI only if the person who wrote them said yes. Faces and voices are never copied or changed. Whoever sent a message can take it back at any time from the phone they used, and a film that had it inside is deleted too. A child may only appear with the permission of a parent or guardian. Something that's never sent is deleted after 90 days (1 year if it was paid for), a free one 90 days after it's sent or opens, and a paid one after 1 or 2 years." }),
+        h("p", { text: "Interactive invitations keep the names, photos, recordings and details the organizer adds, the replies, and what guests share. Anyone with the private link can open the invitation. What a guest adds is shown to others only after the organizer says yes, and guests can take back their reply or what they added from the phone they used. A gift card keeps the gift's name, and its code and PIN if there are any, and anyone with its private link can see them. We don't sell the gift or check the code. One that's never shared is deleted after 60 days (later if it was paid for); a shared one is kept for 90 days to 3 years, depending on the plan, or longer if the event is further away. The organizer can delete everything at any time." }),
         h("p", { text: "Your personal links are remembered in this browser so you don't have to sign in. Clearing your browser data forgets them, so keep a copy of your personal link." }),
         h("p", { text: "When you tap a store or idea link, you leave Homfetti; some links are affiliate links that may earn Hommely a small commission at no cost to you." }),
         h("p", null, "Want your group deleted? The organizer can remove people anytime, or ", h("a", { href: "https://hommely.co/contact", text: "contact us" }), " and we'll delete the whole group.")
@@ -1401,7 +1405,7 @@
     var hadOld = !!navigator.serviceWorker.controller, fresh = false, reg = null, looked = Date.now();
     var useFresh = function () {
       var a = document.activeElement;
-      if (!fresh || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) || document.querySelector(".stage, .ml-form, .ml-stage, .vh") || /^#\/(new|l\/|letter|visit)/.test(location.hash)) return;
+      if (!fresh || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) || document.querySelector(".stage, .ml-form, .ml-stage, .vh, .iv-open, .ivp-form") || /^#\/(new|l\/|letter|visit|together)/.test(location.hash)) return;
       fresh = false; location.reload();
     };
     navigator.serviceWorker.addEventListener("controllerchange", function () { if (hadOld) { fresh = true; useFresh(); } hadOld = true; });

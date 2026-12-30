@@ -108,7 +108,7 @@ async function post({ s, open, m }, body, ip, req, country) {
         await P.giveBack(o); await refund(s, o.id, o.amount); return { ok: true };
       }
       const days = []; for (const { key } of (await s.list({ prefix: "m/" })).blobs) if (key.slice(2) >= day(now - 30 * 864e5)) days.push((await s.getWithMetadata(key, { type: "json" }))?.data || {});
-      return { mode: m, prices: await prices(s), homePrices: await prices(s, P.KINDS.home), memoryPrices: await prices(s, P.KINDS.memory), tg: { prices: await prices(s, P.KINDS.tg), cost: await costs(s.side) }, currencies: P.CURRENCIES, sum: P.summary(all.filter((o) => o.mode === m && (o.paidAt || o.at) > now - 30 * 864e5), days), orders: all.filter((o) => o.status !== "pending" && o.status !== "expired").sort((a, b) => b.at - a.at).slice(0, 100).map((o) => ({ ...P.receipt(o), country: o.country, extra: !!o.extra })) };
+      return { mode: m, prices: await prices(s), homePrices: await prices(s, P.KINDS.home), memoryPrices: await prices(s, P.KINDS.memory), invitePrices: await prices(s, P.KINDS.invite), tg: { prices: await prices(s, P.KINDS.tg), cost: await costs(s.side) }, currencies: P.CURRENCIES, sum: P.summary(all.filter((o) => o.mode === m && (o.paidAt || o.at) > now - 30 * 864e5), days), orders: all.filter((o) => o.status !== "pending" && o.status !== "expired").sort((a, b) => b.at - a.at).slice(0, 100).map((o) => ({ ...P.receipt(o), country: o.country, extra: !!o.extra })) };
     }
     default: throw new HttpError(400, "Unknown request.");
   }
