@@ -2,10 +2,12 @@
 import assert from "node:assert/strict";
 import { createGroup, joinGroup, act } from "../netlify/lib/homfetti-core.mjs";
 import { newPlay, playAct, playView, tick, newInk, inkAct, inkView } from "../netlify/lib/homfetti-games.mjs";
-import { QUIZ, LIKELY, WROTE, WORDS } from "../netlify/lib/homfetti-decks.mjs";
+import { QUIZ, LIKELY, WROTE, WORDS, MEMORIES, PAIRS } from "../netlify/lib/homfetti-decks.mjs";
 
 for (const row of [...QUIZ.mix, ...QUIZ.holiday]) { assert.equal(row.length, 5, row[0]); assert.equal(new Set(row).size, 5, row[0]); }
-for (const d of [LIKELY, WROTE, WORDS]) for (const l of Object.values(d)) assert.equal(new Set(l).size, l.length);
+for (const d of [LIKELY, WROTE, WORDS, MEMORIES]) for (const l of Object.values(d)) assert.equal(new Set(l).size, l.length);
+
+for (const l of Object.values(PAIRS)) { assert.ok(l.every((x) => x.length === 2)); assert.equal(new Set(l.flat()).size, l.length * 2); }
 
 const { group } = createGroup({ type: "family", name: "Us", organizer: "Pilar" });
 for (const n of ["Ana", "Luis", "Sofi"]) joinGroup(group, { name: n });
@@ -90,6 +92,61 @@ const say = (d, m, b) => playAct(d, group, m, { turn: d.game.turn, ...b }, t);
   // the host leaves: someone else takes over; last one standing ends the game
   playAct(d, group, P, { action: "leave" }, t); assert.notEqual(d.game.hostId, P.id);
   playAct(d, group, A, { action: "leave" }, t); assert.equal(d.game.phase, "done");
+}
+// Guess Who Said It?: memories stay anonymous until the reveal
+{
+  const d = open("said");
+  assert.equal(see(d, A).ideas.length, 4);
+  assert.throws(() => say(d, P, { action: "ready" }), /at least one/);
+  for (const m of all) for (const n of [1, 2]) say(d, m, { action: "note", text: `memory ${n} from ${m.id}` });
+  say(d, P, { action: "note", text: "third" });
+  assert.throws(() => say(d, P, { action: "note", text: "fourth" }), /Remove one/);
+  say(d, P, { action: "unnote", text: "third" });
+  assert.equal(see(d, P).mine.length, 2);
+  assert.ok(!JSON.stringify(see(d, A)).includes("from " + P.id));
+  for (const m of all) say(d, m, { action: "ready" });
+  assert.equal(d.game.phase, "guess"); assert.equal(d.game.rounds, 8);
+  const heard = new Set();
+  for (let i = 1; i <= 8; i++) {
+    assert.equal(d.game.round, i); heard.add(d.game.cur.text);
+    const author = all.find((m) => m.id === d.game.cur.author), others = all.filter((m) => m !== author);
+    const before = d.game.pts[author.id] || 0;
+    say(d, others[0], { action: "answer", pick: author.id }); say(d, others[1], { action: "answer", pick: others[0].id });
+    say(d, author, { action: "answer", pick: others[0].id });
+    const v = see(d, others[2]);
+    assert.equal(v.author, undefined); assert.equal(v.right, undefined);
+    assert.ok(v.players.every((p) => !p.in), "nothing on screen points to the author");
+    say(d, others[2], { action: "answer", pick: author.id });
+    assert.equal(d.game.phase, "reveal"); assert.equal(see(d, A).author, author.name); assert.equal(see(d, A).right.length, 2);
+    assert.equal(d.game.pts[author.id] - before, 25);
+    t += 10000; tick(d, t);
+  }
+  assert.equal(heard.size, 8); assert.equal(d.game.phase, "done");
+}
+// Too few memories just ends; a big family hears from everyone first
+{
+  const d = open("said");
+  say(d, A, { action: "note", text: "only me" }); t += 160000; tick(d, t); assert.equal(d.game.phase, "done");
+  const e = open("said");
+  for (const m of all) for (const n of [1, 2, 3]) say(e, m, { action: "note", text: m.id + n });
+  t += 160000; tick(e, t); assert.equal(e.game.rounds, 12);
+}
+// This or That?: votes hidden, points for agreeing, best match at the end
+{
+  const d = open("that");
+  say(d, P, { action: "answer", pick: 0 }); assert.equal(see(d, A).sides, undefined);
+  assert.throws(() => say(d, A, { action: "answer", pick: 2 }));
+  say(d, A, { action: "answer", pick: 1 }); say(d, A, { action: "answer", pick: 0 }); say(d, L, { action: "answer", pick: 0 }); say(d, So, { action: "answer", pick: 1 });
+  assert.equal(d.game.phase, "reveal");
+  assert.deepEqual([P, A, L, So].map((m) => d.game.pts[m.id] || 0), [40, 40, 40, 0]);
+  assert.deepEqual(see(d, P).sides.map((x) => x.length), [3, 1]);
+  t += 10000; tick(d, t);
+  while (d.game.phase !== "done") { say(d, P, { action: "answer", pick: 0 }); say(d, So, { action: "answer", pick: 0 }); t += 40000; tick(d, t); }
+  assert.deepEqual(see(d, P).pair.names.sort(), ["Pilar", "Sofi"]); assert.deepEqual([see(d, P).match.n, see(d, P).match.of], [9, 10]);
+  assert.equal(see(d, A).match.of, 1);
+  const two = open("that", [P, A]);
+  while (two.game.phase !== "done") { say(two, P, { action: "answer", pick: 0 }); say(two, A, { action: "answer", pick: 0 }); t += 10000; tick(two, t); }
+  assert.equal(two.totals[P.id].wins, 0, "two people always tie, so nobody collects a win");
 }
 // Not enough people, forgotten games
 {

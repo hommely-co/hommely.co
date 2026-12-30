@@ -4,7 +4,7 @@
   "type": "module",
   "description": "hommely.co: static magazine pages plus Netlify Functions (Homfetti gift groups)",
   "scripts": {
-    "test": "node scripts/homfetti-test.mjs && node scripts/homfetti-games-test.mjs && node scripts/homfetti-account-test.mjs && node scripts/homfetti-bird-test.mjs && node scripts/homfetti-letters-test.mjs && node scripts/homfetti-story-test.mjs && node scripts/homfetti-writer-test.mjs"
+    "test": "node scripts/homfetti-test.mjs && node scripts/homfetti-games-test.mjs && node scripts/homfetti-account-test.mjs && node scripts/homfetti-bird-test.mjs && node scripts/homfetti-letters-test.mjs && node scripts/homfetti-story-test.mjs && node scripts/homfetti-writer-test.mjs && node scripts/homfetti-books-test.mjs && node scripts/homfetti-say-test.mjs && node scripts/homfetti-home-test.mjs && node scripts/homfetti-memory-test.mjs && node scripts/homfetti-together-test.mjs && node scripts/homfetti-invites-test.mjs"
   },
   "engines": {
     "node": ">=20"
@@ -13,6 +13,7 @@
     "@breezystack/lamejs": "^1.2.7",
     "@netlify/blobs": "^11.1.15",
     "espeak-ng": "^1.0.2",
+    "ffmpeg-static": "^5.3.0",
     "onnxruntime-node": "^1.31.1"
   }
 }

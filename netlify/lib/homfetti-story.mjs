@@ -7,15 +7,19 @@ import { createHash } from "node:crypto";
 import { inflateRawSync } from "node:zlib";
 import path from "node:path";
 import os from "node:os";
-import { warm, narrate, narrateWarm } from "./homfetti-voice.mjs";
+import { Worker, isMainThread } from "node:worker_threads";
+import { warm, WARM_MAN, narrate, narrateWarm } from "./homfetti-voice.mjs";
 
 export const storyOn = () => process.env.HOMFETTI_STORY !== "off";
 export const storyMonthly = () => Number(process.env.HOMFETTI_STORY_MONTHLY) || 120000; // characters; about 30 of Netlify's credits
 const HOW = { en: ["en-us", "af_heart", 0.92], es: ["es-419", "ef_dora", 0.92], fr: ["fr-fr", "ff_siwis", 0.92] };
-const how = (lang) => HOW[lang] || HOW.en;
+// A second narrator, for whoever prefers it. French has only one.
+const MAN = { en: ["en-us", "am_michael", 0.92], es: ["es-419", "em_alex", 0.92] };
+const how = (lang, who) => (who === "man" && MAN[lang]) || HOW[lang] || HOW.en;
+export const voices = (lang) => (!storyOn() ? [] : narrator() || (!warm() && !MAN[lang]) ? ["woman"] : ["woman", "man"]);
 // A premium narrator instead, when the owner sets ELEVENLABS_API_KEY and HOMFETTI_STORY_VOICE (the id of any voice in that account).
 export const narrator = () => (process.env.ELEVENLABS_API_KEY ? (process.env.HOMFETTI_STORY_VOICE || "").trim() : "");
-export const storyKey = (lang) => "story4|" + (narrator() || (warm() && "google-" + warm() + "-" + lang) || how(lang).join("|"));
+export const storyKey = (lang, who) => "story4|" + (narrator() || (warm() && "google-" + (who === "man" ? WARM_MAN : warm()) + "-" + lang) || how(lang, who).join("|"));
 
 // ---- Where to breathe ----
 // "One night, ..." -> [{ text, pause }], pause in seconds after that part.
@@ -51,7 +55,7 @@ export async function sounds(text, lang) {
   let p = m.FS.readFile("o", { encoding: "utf8" }).replace(/\([a-z-]+\)/g, "").replace(/\s+/g, " ").trim();
   p = p.replace(/\u0361/g, J).replace(/dʒ/g, "ʤ").replace(/tʃ/g, "ʧ");
   for (const [a, b] of PAIRS) p = p.replaceAll(a, b);
-  if (how(lang) === HOW.en) for (const [a, b] of EN) p = p.replaceAll(a, b);
+  if ((HOW[lang] || HOW.en) === HOW.en) for (const [a, b] of EN) p = p.replaceAll(a, b);
   p = p.replaceAll(J, "").replace(/-/g, "") + mark;
   return [...p].map((c) => ALPHA.get(c)).filter((n) => n !== undefined).slice(0, 500);
 }
@@ -95,24 +99,55 @@ async function table(name) {
   throw new Error("no voice " + name);
 }
 let engine = null; const tables = {};
+// The engine works in its own thread. Loading it takes all of a small server's attention for many seconds, and on the
+// main thread that would also freeze the timer that answers "ask again" before Netlify gives up (504).
+const THREAD = `
+const { parentPort, workerData: w } = require("node:worker_threads");
+const ort = require("node:module").createRequire(w.from)("onnxruntime-node");
+let s;
+parentPort.on("message", async ({ n, ids, style, speed }) => {
+  try {
+    const out = (await s.run({
+      [s.inputNames[0]]: new ort.Tensor("int64", BigInt64Array.from(ids, BigInt), [1, ids.length]),
+      style: new ort.Tensor("float32", style, [1, 256]), speed: new ort.Tensor("float32", [speed], [1]),
+    }))[s.outputNames[0]].data;
+    parentPort.postMessage({ n, out: Float32Array.from(out) });
+  } catch (e) { parentPort.postMessage({ n, error: String(e && e.message || e) }); }
+});
+// Small memory use matters more than speed here: the function has 1 GB.
+ort.InferenceSession.create(w.model, { intraOpNumThreads: 1, interOpNumThreads: 1, enableCpuMemArena: false, enableMemPattern: false })
+  .then((x) => { s = x; parentPort.postMessage({ ready: true }); }, (e) => { throw e; });
+`;
 async function wake() {
-  const { default: ort } = await import("onnxruntime-node");
-  // Small memory use matters more than speed here: the function has 1 GB.
-  return { ort, s: await ort.InferenceSession.create(await file(FILES.model), { intraOpNumThreads: 1, interOpNumThreads: 1, enableCpuMemArena: false, enableMemPattern: false }) };
+  if (!isMainThread) await import("onnxruntime-node"); // never runs here: Netlify packs the engine only if it sees its name in an import
+  const model = await file(FILES.model);
+  const t = new Worker(THREAD, { eval: true, workerData: { model, from: import.meta.url || path.join(process.cwd(), "x.js") } }), waiting = new Map(); let n = 0;
+  await new Promise((ok, no) => {
+    const fail = (e) => { engine = null; no(e); for (const w of waiting.values()) w.no(e); waiting.clear(); };
+    t.on("error", fail); t.on("exit", (c) => fail(new Error("story voice stopped " + c)));
+    t.on("message", (m) => {
+      if (m.ready) return ok();
+      const w = waiting.get(m.n); waiting.delete(m.n); if (!waiting.size) t.unref(); if (w) m.error ? w.no(new Error(m.error)) : w.ok(m.out);
+    });
+  });
+  t.unref();
+  return (ids, style, speed) => new Promise((ok, no) => { waiting.set(++n, { ok, no }); t.ref(); t.postMessage({ n, ids, style, speed }); });
+}
+// Everything downloaded and loaded, so the first sentence doesn't have to wait.
+export async function ready() {
+  if ((process.env.HOMFETTI_MEMORY && !process.env.HOMFETTI_STORY_DIR) || narrator() || warm()) return;
+  engine ||= wake(); try { await engine; } catch (x) { engine = null; throw x; }
+  await tell("Hello.", "en");
 }
 // One breath of the story as 16-bit sound, 24,000 a second.
-export async function tell(text, lang) {
+export async function tell(text, lang, who) {
   if (process.env.HOMFETTI_MEMORY && !process.env.HOMFETTI_STORY_DIR) return new Int16Array(2400).map((_, i) => Math.sin(i / 9) * 8000); // tests
   if (narrator()) return narrate(text, narrator());
-  if (warm()) return narrateWarm(text, lang); // a wrong key shows its message, instead of quietly mixing two voices
+  if (warm()) return narrateWarm(text, lang, who === "man" ? WARM_MAN : warm()); // a wrong key shows its message, instead of quietly mixing two voices
   engine ||= wake(); let e; try { e = await engine; } catch (x) { engine = null; throw x; }
-  const [, voice, speed] = how(lang), t = (tables[voice] ||= await table(voice)), ids = await sounds(text, lang);
+  const [, voice, speed] = how(lang, who), t = (tables[voice] ||= await table(voice)), ids = await sounds(text, lang);
   if (!ids.length) return new Int16Array(0);
-  const row = Math.min(ids.length, 509) * 256, { ort, s } = e;
-  const out = (await s.run({
-    [s.inputNames[0]]: new ort.Tensor("int64", BigInt64Array.from([0, ...ids, 0], BigInt), [1, ids.length + 2]),
-    style: new ort.Tensor("float32", t.slice(row, row + 256), [1, 256]), speed: new ort.Tensor("float32", [speed], [1]),
-  }))[s.outputNames[0]].data;
+  const row = Math.min(ids.length, 509) * 256, out = await e([0, ...ids, 0], t.slice(row, row + 256), speed);
   let a = 0, b = out.length; while (a < b && Math.abs(out[a]) < 0.006) a++; while (b > a && Math.abs(out[b - 1]) < 0.006) b--;
   a = Math.max(0, a - 700); b = Math.min(out.length, b + 1600);
   const pcm = new Int16Array(b - a), fade = 500;
