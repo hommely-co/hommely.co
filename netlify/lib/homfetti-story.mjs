@@ -7,6 +7,7 @@ import { createHash } from "node:crypto";
 import { inflateRawSync } from "node:zlib";
 import path from "node:path";
 import os from "node:os";
+import { Worker, isMainThread } from "node:worker_threads";
 import { warm, narrate, narrateWarm } from "./homfetti-voice.mjs";
 
 export const storyOn = () => process.env.HOMFETTI_STORY !== "off";
@@ -95,10 +96,39 @@ async function table(name) {
   throw new Error("no voice " + name);
 }
 let engine = null; const tables = {};
+// The engine works in its own thread. Loading it takes all of a small server's attention for many seconds, and on the
+// main thread that would also freeze the timer that answers "ask again" before Netlify gives up (504).
+const THREAD = `
+const { parentPort, workerData: w } = require("node:worker_threads");
+const ort = require("node:module").createRequire(w.from)("onnxruntime-node");
+let s;
+parentPort.on("message", async ({ n, ids, style, speed }) => {
+  try {
+    const out = (await s.run({
+      [s.inputNames[0]]: new ort.Tensor("int64", BigInt64Array.from(ids, BigInt), [1, ids.length]),
+      style: new ort.Tensor("float32", style, [1, 256]), speed: new ort.Tensor("float32", [speed], [1]),
+    }))[s.outputNames[0]].data;
+    parentPort.postMessage({ n, out: Float32Array.from(out) });
+  } catch (e) { parentPort.postMessage({ n, error: String(e && e.message || e) }); }
+});
+// Small memory use matters more than speed here: the function has 1 GB.
+ort.InferenceSession.create(w.model, { intraOpNumThreads: 1, interOpNumThreads: 1, enableCpuMemArena: false, enableMemPattern: false })
+  .then((x) => { s = x; parentPort.postMessage({ ready: true }); }, (e) => { throw e; });
+`;
 async function wake() {
-  const { default: ort } = await import("onnxruntime-node");
-  // Small memory use matters more than speed here: the function has 1 GB.
-  return { ort, s: await ort.InferenceSession.create(await file(FILES.model), { intraOpNumThreads: 1, interOpNumThreads: 1, enableCpuMemArena: false, enableMemPattern: false }) };
+  if (!isMainThread) await import("onnxruntime-node"); // never runs here: Netlify packs the engine only if it sees its name in an import
+  const model = await file(FILES.model);
+  const t = new Worker(THREAD, { eval: true, workerData: { model, from: import.meta.url || path.join(process.cwd(), "x.js") } }), waiting = new Map(); let n = 0;
+  await new Promise((ok, no) => {
+    const fail = (e) => { engine = null; no(e); for (const w of waiting.values()) w.no(e); waiting.clear(); };
+    t.on("error", fail); t.on("exit", (c) => fail(new Error("story voice stopped " + c)));
+    t.on("message", (m) => {
+      if (m.ready) return ok();
+      const w = waiting.get(m.n); waiting.delete(m.n); if (!waiting.size) t.unref(); if (w) m.error ? w.no(new Error(m.error)) : w.ok(m.out);
+    });
+  });
+  t.unref();
+  return (ids, style, speed) => new Promise((ok, no) => { waiting.set(++n, { ok, no }); t.ref(); t.postMessage({ n, ids, style, speed }); });
 }
 // Everything downloaded and loaded, so the first sentence doesn't have to wait.
 export async function ready() {
@@ -114,11 +144,7 @@ export async function tell(text, lang) {
   engine ||= wake(); let e; try { e = await engine; } catch (x) { engine = null; throw x; }
   const [, voice, speed] = how(lang), t = (tables[voice] ||= await table(voice)), ids = await sounds(text, lang);
   if (!ids.length) return new Int16Array(0);
-  const row = Math.min(ids.length, 509) * 256, { ort, s } = e;
-  const out = (await s.run({
-    [s.inputNames[0]]: new ort.Tensor("int64", BigInt64Array.from([0, ...ids, 0], BigInt), [1, ids.length + 2]),
-    style: new ort.Tensor("float32", t.slice(row, row + 256), [1, 256]), speed: new ort.Tensor("float32", [speed], [1]),
-  }))[s.outputNames[0]].data;
+  const row = Math.min(ids.length, 509) * 256, out = await e([0, ...ids, 0], t.slice(row, row + 256), speed);
   let a = 0, b = out.length; while (a < b && Math.abs(out[a]) < 0.006) a++; while (b > a && Math.abs(out[b - 1]) < 0.006) b--;
   a = Math.max(0, a - 700); b = Math.min(out.length, b + 1600);
   const pcm = new Int16Array(b - a), fade = 500;

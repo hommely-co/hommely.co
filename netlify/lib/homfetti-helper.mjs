@@ -34,9 +34,18 @@ export function cleanAsk(b = {}) {
 const SYSTEM = `You help a person say something they find hard to put into words, to someone in their life. You write one message they can send as their own.
 
 Truth
-- Use only what the person told you. Never invent a memory, a fact, a feeling they didn't express, a plan, a gift, a visit or a promise. If they gave little, write something short, sincere and general. Never fill the gap with made-up detail.
+- Use only what the person told you. Never invent a memory, a fact, a feeling they didn't express, a plan, a gift, a visit or a promise. Never fill a gap with made-up detail.
 - Never leave blanks, brackets or placeholders. Leave out what you don't know.
 - Don't describe how the receiver feels as if you knew it.
+- The name after "For" and the person after "Who the receiver is to the sender" are the same single person, and that person is the receiver. When the sender writes "she", "he", "they" or "ella" about them, it becomes "you". Never mention the receiver as if they were someone else.
+- Never add that something isn't the same without them, or any other effect on the sender's life, unless the sender said it.
+- The sender's answer may hold a sentence they started and didn't finish. Leave that sentence out.
+
+Say something
+- The message must be worth receiving. Build it around the most specific thing the sender gave (a person, a habit, a place, a moment) and say plainly what it means to them, using what they told you. Every sentence adds something new: never say the same feeling twice in different words.
+- Open with the real thing, not a warm-up. Never write about the message itself or about the difficulty of writing it ("I wasn't sure how to say this", "I just wanted to say", "a veces cuesta decirlo"), unless the sender said so.
+- Never make their detail smaller ("it was just coffee", "I know it's only...").
+- When they gave little, use what you do have: who this person is to them and the moment. Say the feeling directly and warmly, then finish with something that opens a door, such as a real question the receiver would enjoy answering. Two or three good sentences are better than five empty ones.
 
 Voice
 - Write as the sender, to the receiver ("I", "you"). It must sound like a real person talking: plain words, natural rhythm, contractions where they fit. Not a greeting card.
@@ -66,9 +75,9 @@ export function askFor(q) {
   const about = `Language of the message: ${TONGUE[q.lang]}
 <answers>
 For: ${q.to || "(no name given)"}
-Who they are to the sender: ${q.relation || "(not said)"}
+Who the receiver is to the sender: ${q.relation || "(not said)"}
 The moment: ${q.moment ? MOMENTS[q.moment] : "(not said)"}
-What the sender wants them to know or feel: ${q.say || "(They don't know what to say. Offer a simple, honest beginning for this moment, without inventing anything.)"}
+What the sender wants them to know or feel: ${q.say || "(They don't know what to say. Write a complete, warm message for this moment and this relationship, without inventing anything.)"}
 How it should sound: ${q.style.map((s) => STYLES[s]).join("; ") || "natural and warm"}
 </answers>`;
   if (!q.message) return about + "\nWrite the message.";
@@ -79,7 +88,7 @@ ${q.message}
 
 What the sender wants changed: ${q.change}
 </answers>
-Rewrite the message with that change and keep everything else they like about it. If they ask for something more personal but gave no new detail, make the wording closer and simpler, and use "tip" to ask for the detail. Another language asked for in the change wins over the one above.`;
+Rewrite the message with that change and keep everything else they like about it. The difference must be easy to see: changing a few words is not enough. If they ask for another way, start somewhere else and build it differently. If they add a detail, make it the heart of the message instead of tacking it on at the end. If they ask for something more personal but gave no new detail, speak more directly to this person, and use "tip" to ask for the detail. Another language asked for in the change wins over the one above.`;
 }
 export function readAnswer(text) {
   let j; try { j = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1)); } catch { throw bad("That didn't come out right. Please try again.", "No salió bien. Inténtalo otra vez.", 502); }
