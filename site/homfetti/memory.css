@@ -44,7 +44,7 @@
 
 /* games */
 .ml-games{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}.ml-game{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;display:grid;gap:10px;align-content:start}.ml-game img{width:84px;height:84px}.ml-game h2{font-size:1.45rem}
-.gcard.ml-g{text-decoration:none;color:var(--ink);background:var(--card);border:2px solid var(--line)}.gcard.ml-g::before{content:none}.gcard.ml-g img{filter:none}
+.gcard.ml-g{text-decoration:none;color:var(--ink);background:var(--card);border:2px solid var(--line)}.gcard.ml-g img{filter:none}
 .ml-stage{display:grid;gap:18px;justify-items:center;text-align:center;grid-template-columns:minmax(0,1fr)}.ml-stage>img{width:110px;height:110px}.ml-stage h1:focus{outline:none}.ml-stage>.stack{width:100%}.ml-of{font-weight:700;color:var(--muted)}
 .ml-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;width:100%}.ml-modes button{font:inherit;color:inherit;text-align:left;background:#fff;border:2px solid var(--line);border-radius:18px;padding:18px;cursor:pointer}.ml-modes button:hover{border-color:var(--flit)}.ml-modes b{display:block;font:600 1.2rem var(--display)}
 .ml-team{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
