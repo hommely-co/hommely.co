@@ -1,0 +1,44 @@
+/* Hommely evergreen welcome scene — non-seasonal, brand-owned characters. */
+:root{--hm-spring:#ecf4e9;--hm-sun:#f8e9c9}
+html body{background:#f8f7f0 radial-gradient(ellipse at 50% 0,#eaf3e8,transparent 60%) no-repeat}
+html .topbar{border-bottom-color:#b7cba5}
+html .hf-door{display:none}
+html .mag-issue{display:none}
+html .giftq{display:none} /* outdated Christmas countdown, retained in source for later seasonal use */
+.hm-welcome{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(circle at 84% 20%,#fff7cf 0,transparent 28%),linear-gradient(125deg,#e8f4eb 0%,#f9f3e5 50%,#e5eff8 100%);border-bottom:1px solid #d5ded0}
+.hm-welcome:before{content:"";position:absolute;inset:auto -5% -75px;height:150px;background:linear-gradient(90deg,#d8e8d2,#e7eed9,#d0e9e1);border-radius:50% 50% 0 0;z-index:-1}
+.hm-welcome .wrap{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(310px,.94fr);align-items:center;gap:24px;padding-block:clamp(40px,7vw,82px)}
+.hm-welcome .eyebrow{color:#496d60}
+.hm-welcome h1{color:#234b42;font-size:clamp(2.8rem,6vw,5.4rem);line-height:.98}
+.hm-welcome h1 em{color:#935d75;font-weight:500}
+.hm-welcome .hm-intro{color:#4a625d;font-size:clamp(1rem,1.6vw,1.15rem);max-width:56ch;margin:16px 0 24px}
+.hm-welcome .hm-actions{display:flex;gap:10px;flex-wrap:wrap}
+.hm-welcome .hm-actions a{display:inline-flex;align-items:center;min-height:46px;padding:11px 20px;border-radius:999px;text-decoration:none;font-weight:700;background:#285b52;color:white;border:2px solid #285b52}
+.hm-welcome .hm-actions a:nth-child(2){background:transparent;color:#285b52}
+.hm-welcome .hm-actions a:focus-visible,.hm-explore a:focus-visible{outline:3px solid #9a5d79;outline-offset:4px}
+.hm-welcome .hm-scenes{position:relative;min-height:320px;display:flex;justify-content:center;align-items:center}
+.hm-welcome .hm-glow{position:absolute;width:min(84%,380px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff9e9 15%,#e5f0d7 65%,transparent 70%);box-shadow:0 0 75px #fff6da}
+.hm-welcome .hm-bird{position:absolute;width:clamp(94px,13vw,155px);height:auto;filter:drop-shadow(0 16px 12px rgba(29,64,51,.13));will-change:transform}
+.hm-welcome .hm-bird img{width:100%;height:auto;display:block}
+.hm-welcome .hm-bird small{display:block;text-align:center;font-size:.8rem;font-weight:700;letter-spacing:.04em;color:#37554d;background:rgba(255,255,255,.84);border-radius:999px;padding:3px 10px;margin-top:-4px}
+.hm-welcome .hm-pip{left:8%;top:26%;animation:hm-bob 4.2s ease-in-out infinite}
+.hm-welcome .hm-spark{right:8%;top:13%;animation:hm-bob 4.8s ease-in-out -1.2s infinite}
+.hm-welcome .hm-flit{left:40%;bottom:0;animation:hm-bob 3.8s ease-in-out -.6s infinite}
+.hm-welcome .hm-star{position:absolute;font-size:1.8rem;color:#c39b48;animation:hm-shine 3.3s ease-in-out infinite;pointer-events:none}
+.hm-welcome .hm-star.one{top:13%;left:30%}.hm-welcome .hm-star.two{right:31%;bottom:22%;animation-delay:1.3s}
+.hm-explore{background:#fbfaf4;padding:34px 0 52px}
+.hm-explore .hm-section-title{font:600 clamp(1.8rem,3vw,2.5rem)/1.1 var(--display);color:#284d44;margin-bottom:18px}
+.hm-explore .hm-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.hm-explore .hm-link{display:flex;flex-direction:column;position:relative;gap:8px;border:1px solid #d9e3d4;border-radius:22px;background:#fff;padding:22px;text-decoration:none;color:#284d44;box-shadow:0 14px 34px -28px #243c32;transition:transform .2s,box-shadow .2s}
+.hm-explore .hm-link:hover{transform:translateY(-4px);box-shadow:0 18px 36px -25px #243c32}
+.hm-explore .hm-link img{width:72px;height:72px;object-fit:contain}
+.hm-explore .hm-link strong{font:600 1.8rem var(--display)}
+.hm-explore .hm-link span{font-size:.92rem;color:#506660}
+.hm-explore .hm-link b{font-size:.82rem;color:#4e7467;margin-top:auto}
+.hm-explore .hm-link.hm-soon{background:#f4f7ef}
+.hm-explore .hm-link.hm-soon b{color:#6d7467}
+@keyframes hm-bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-17px) rotate(4deg)}}
+@keyframes hm-shine{0%,100%{opacity:.4;transform:scale(.85)}50%{opacity:1;transform:scale(1.18)}}
+@media(max-width:760px){.hm-welcome .wrap{grid-template-columns:1fr;padding-block:34px}.hm-welcome .hm-scenes{min-height:240px;max-width:460px;width:100%;margin:auto}.hm-welcome .hm-bird{width:118px}.hm-explore .hm-links{grid-template-columns:1fr}.hm-explore .hm-link{min-height:130px}}
+@media(max-width:410px){.hm-welcome .hm-bird{width:100px}.hm-welcome .hm-scenes{min-height:215px}}
+@media(prefers-reduced-motion:reduce){.hm-welcome .hm-bird,.hm-welcome .hm-star{animation:none!important}.hm-explore .hm-link{transition:none}}
