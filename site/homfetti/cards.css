@@ -32,4 +32,4 @@
 .paused .cd *{animation-play-state:paused!important}
 .carding .lt-scene{padding:0;overflow:hidden;margin-top:4px}.carding .lt-cast{display:none}
 .s-card{height:100%;margin:0;animation:turn 1.4s ease-out}
-.mini-card{border-radius:14px;overflow:hidden;background:linear-gradient(#1a2a6c,#8b86c4)}.mini-card i:nth-child(1){left:-10%;right:-10%;bottom:-34px;height:62px;width:auto;border-radius:50%}.mini-card i:nth-child(2){left:12px;top:10px;width:22px;height:22px;border-radius:50%;background:#ffe9a8}.mini-card i:nth-child(3){right:18px;bottom:16px;width:40px;height:56px;border-radius:0;background:#1f6b4b;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.mini-card{border-radius:14px;overflow:hidden;background:linear-gradient(#55399a,#a994d8)}.mini-card i:nth-child(1){left:-10%;right:-10%;bottom:-34px;height:62px;width:auto;border-radius:50%}.mini-card i:nth-child(2){left:12px;top:10px;width:22px;height:22px;border-radius:50%;background:#ffe9a8}.mini-card i:nth-child(3){right:18px;bottom:16px;width:40px;height:56px;border-radius:0;background:#3d2875;clip-path:polygon(50% 0,100% 100%,0 100%)}
