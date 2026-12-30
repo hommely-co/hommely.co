@@ -139,19 +139,19 @@ async function account(s, body, ip) {
     }
     if (out === "wrong") throw new HttpError(400, "That code isn't right. Check the newest email.");
     if (out !== "ok") throw new HttpError(400, "That code no longer works. Ask for a new one.");
-    const { d, out: token } = await change(s, "a/" + aid, acc.newAccount, (a) => { acc.merge(a, body); acc.mergeLetters(a, body); acc.mergeBooks(a, body); acc.mergeHomes(a, body); return acc.openSession(a); });
-    return { acct: aid, token, groups: d.groups, letters: d.letters, books: d.books, homes: d.homes };
+    const { d, out: token } = await change(s, "a/" + aid, acc.newAccount, (a) => { acc.merge(a, body); acc.mergeLetters(a, body); acc.mergeBooks(a, body); acc.mergeHomes(a, body); acc.mergeFamilies(a, body); return acc.openSession(a); });
+    return { acct: aid, token, groups: d.groups, letters: d.letters, books: d.books, homes: d.homes, families: d.families };
   }
   const key = isAcct(body.acct);
   const cur = await s.getWithMetadata(key, { type: "json" });
   acc.checkSession(cur?.data, body.token);
   if (body.op === "signout") { await change(s, key, acc.newAccount, (a) => acc.closeSession(a, body.token)); return { ok: true }; }
   // "sync": save only when something changed
-  const all = (x) => JSON.stringify([x.groups, x.gone, x.letters, x.lettersGone, x.books, x.booksGone, x.homes, x.homesGone]), before = all(cur.data);
-  acc.merge(cur.data, body); acc.mergeLetters(cur.data, body); acc.mergeBooks(cur.data, body); acc.mergeHomes(cur.data, body);
-  if (all(cur.data) === before) return { groups: cur.data.groups, letters: cur.data.letters, books: cur.data.books, homes: cur.data.homes };
-  const { d } = await change(s, key, acc.newAccount, (a) => { acc.checkSession(a, body.token); acc.merge(a, body); acc.mergeLetters(a, body); acc.mergeBooks(a, body); acc.mergeHomes(a, body); });
-  return { groups: d.groups, letters: d.letters, books: d.books, homes: d.homes };
+  const all = (x) => JSON.stringify([x.groups, x.gone, x.letters, x.lettersGone, x.books, x.booksGone, x.homes, x.homesGone, x.families, x.familiesGone]), before = all(cur.data);
+  acc.merge(cur.data, body); acc.mergeLetters(cur.data, body); acc.mergeBooks(cur.data, body); acc.mergeHomes(cur.data, body); acc.mergeFamilies(cur.data, body);
+  if (all(cur.data) === before) return { groups: cur.data.groups, letters: cur.data.letters, books: cur.data.books, homes: cur.data.homes, families: cur.data.families };
+  const { d } = await change(s, key, acc.newAccount, (a) => { acc.checkSession(a, body.token); acc.merge(a, body); acc.mergeLetters(a, body); acc.mergeBooks(a, body); acc.mergeHomes(a, body); acc.mergeFamilies(a, body); });
+  return { groups: d.groups, letters: d.letters, books: d.books, homes: d.homes, families: d.families };
 }
 
 export default async (req, context) => {

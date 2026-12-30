@@ -20,7 +20,7 @@
       var i = INFO[k];
       return h("button", { type: "button", class: "gcard g-" + k, onclick: function () { pick(k); } },
         img(i.who), h("div", null, h("b", { text: i.name }), h("span", { text: i.blurb })), h("em", { text: i.min + " or more players" }));
-    }));
+    }), window.HomfettiMemory ? window.HomfettiMemory.cards(h, img) : null);
   }
 
   function steps(h, k) { return h("ol", { class: "gsteps" }, INFO[k].steps.map(function (t) { return h("li", { text: t }); })); }
