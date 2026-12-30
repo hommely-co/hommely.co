@@ -28,20 +28,22 @@ async function speak(s, body, ip) {
   const t0 = Date.now(), d = L.day(t0), end = L.day(t0 + 3 * 864e5);
   let l = null;
   if (body.id) { l = await read(s, body.id); L.canOwn(l, body.owner); if (l.state !== "draft" || !Number.isInteger(body.n) || body.n < 0 || body.n > 98) throw new HttpError(400, "That part can't be added."); }
-  await count(s, `n/${d}/tell/${body.id ? body.id : hash("tell:" + d + ip).slice(0, 24)}`, body.id ? 260 : 400);
-  const text = cleanText(body.text), h = hash(S.storyKey(body.lang, body.who) + "|" + text);
+  await count(s, `n/${d}/tell/${body.id ? body.id : hash("tell:" + d + ip).slice(0, 24)}`, body.id ? 260 : 1000);
+  cleanText(body.text);
+  const text = body.text.split(/\n+/).map((x) => x.replace(/\s+/g, " ").trim()).filter(Boolean).join("\n"), calm = body.calm === true, key = S.storyKey(body.lang, body.who) + (calm ? "|calm|" : "|"), h = hash(key + text);
   let out = await s.get("tv/" + h, { type: "arrayBuffer" });
   if (!out) {
     const parts = S.breaths(text), done = [];
     if (!parts.length) throw new HttpError(400, "That part can't be read aloud.");
-    for (const [i, p] of parts.entries()) {
-      const k = `${h}-${i}`; let b = await s.get("tv/" + k, { type: "arrayBuffer" });
+    for (const p of parts) {
+      const k = hash(key + (p.tone || "") + "|" + p.text) + "-b"; // a sentence heard once is ready for the next listener, too
+      let b = await s.get("tv/" + k, { type: "arrayBuffer" });
       if (!b) {
         if (done.fresh && Date.now() - t0 > HALF) return json(202, { more: true });
         let job = making.get(k);
         if (!job) {
           await change(s, (S.narrator() ? "nv/narrator/" : warm() ? "nv/google/" : "nv/story/") + d.slice(0, 7), () => ({ n: 0 }), (c) => { if (c.n + p.text.length > (S.narrator() ? monthly() : warm() ? monthlyGoogle() : S.storyMonthly())) throw new HttpError(429, "The story voice has read all it can this month. Choose My own voice, or Music and words."); c.n += p.text.length; });
-          job = S.tell(p.text, body.lang, body.who).then(async (pcm) => { await s.set("tv/" + k, pcm.buffer); await s.setJSON(`y/${end}/${k}`, 1); return pcm.buffer; }).finally(() => making.delete(k));
+          job = S.tell(p.text, body.lang, body.who, p.tone, calm).then(async (pcm) => { await s.set("tv/" + k, pcm.buffer); await s.setJSON(`y/${end}/${k}`, 1); return pcm.buffer; }).finally(() => making.delete(k));
           job.catch(() => {}); making.set(k, job);
         }
         b = await within(job, t0); if (b === LATE) return json(202, { more: true });

@@ -19,30 +19,52 @@ const how = (lang, who) => (who === "man" && MAN[lang]) || HOW[lang] || HOW.en;
 export const voices = (lang) => (!storyOn() ? [] : narrator() || (!warm() && !MAN[lang]) ? ["woman"] : ["woman", "man"]);
 // A premium narrator instead, when the owner sets ELEVENLABS_API_KEY and HOMFETTI_STORY_VOICE (the id of any voice in that account).
 export const narrator = () => (process.env.ELEVENLABS_API_KEY ? (process.env.HOMFETTI_STORY_VOICE || "").trim() : "");
-export const storyKey = (lang, who) => "story4|" + (narrator() || (warm() && "google-" + (who === "man" ? WARM_MAN : warm()) + "-" + lang) || how(lang, who).join("|"));
+export const storyKey = (lang, who) => "story5|" + (narrator() || (warm() && "google-" + (who === "man" ? WARM_MAN : warm()) + "-" + lang) || how(lang, who).join("|"));
 
 // ---- Where to breathe ----
 // "One night, ..." -> [{ text, pause }], pause in seconds after that part.
 export function breaths(text) {
   const out = [];
+  if (/\n/.test(text)) { // a new paragraph gets a longer rest
+    for (const p of text.split(/\n+/)) { const b = breaths(p); if (!b.length) continue; if (out.length) out.at(-1).pause = 1.5; out.push(...b); }
+    return out;
+  }
   for (const m of text.replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\u200d\ufe0f\u{1F1E6}-\u{1F1FF}]/gu, " ").replace(/\s+/g, " ").matchAll(/([^.!?…]+)([.!?…]*["”»')]*)\s*/g)) {
     const body = m[1].trim(), end = m[2]; if (!/[\p{L}\p{N}]/u.test(body)) continue;
-    const parts = []; let rest = body;
+    const parts = [], tone = mood(body + end); let rest = body;
+    if (out.length && TURN.test(body)) out.at(-1).pause += 0.45; // a little silence before something happens
     for (;;) { // a long sentence is made in two parts, at a comma if there is one
       let cut = -1;
       if (rest.length <= 96) break;
       for (const c of rest.matchAll(/[,;:]\s/g)) if (c.index >= 24 && c.index <= 90 && rest.length - c.index > 16) cut = c.index;
       if (cut < 0) { cut = rest.lastIndexOf(" ", 76); if (cut < 30) cut = Math.min(rest.length, 76); }
       const soft = /[,;:]/.test(rest[cut]);
-      parts.push({ text: rest.slice(0, cut + (soft ? 1 : 0)).trim(), pause: soft ? 0.22 : 0.06 }); rest = rest.slice(cut + 1).trim();
+      parts.push({ text: rest.slice(0, cut + (soft ? 1 : 0)).trim(), pause: soft ? 0.3 : 0.06, tone }); rest = rest.slice(cut + 1).trim();
       if (!rest) break;
     }
-    if (rest) parts.push({ text: rest + (end.replace(/[^.!?…]/g, "").slice(0, 1) || "."), pause: /\.\.|…/.test(end) ? 1.35 : 1.05 });
+    if (rest) parts.push({ text: rest + (end.replace(/[^.!?…]/g, "").slice(0, 1) || "."), pause: /\.\.|…/.test(end) ? 1.35 : /!/.test(end) ? 0.85 : 1.05, tone });
     out.push(...parts);
   }
   if (out.length) out.at(-1).pause = 0.35;
   return out;
 }
+
+// ---- How to say it ----
+// The words themselves say how a sentence feels. Only the pace and the colour of the voice change, never the words.
+const TURN = /^(suddenly|and then|but then|then one|one day|that night|at last|finally|de repente|de pronto|y entonces|entonces|un d[ií]a|aquella noche|esa noche|por fin|soudain|tout [àa] coup|et puis|un jour|cette nuit|ce soir-l[àa]|enfin)(?![\p{L}])/iu;
+const w = (list) => new RegExp("(?<![\\p{L}])(" + list + ")", "iu");
+const TENDER = w("miss(ed|ing)? (you|him|her|them|my|our)|goodbye|farewell|passed away|died|tears?(?![\\p{L}])|cried|lonely|quiet|softly|whisper|lullaby|hugged|held (my|her|his) hand|remember|love|extrañ|adi[óo]s|despedi|muri|falleci|l[áa]grima|llor|silencio|susurr|bajito|despacito|abraz|record|recuerd|te quier|te am|amor|manqu|adieu|mort(?![\\p{L}])|larme|pleur|silence|chuchot|doucement|souvien|souvenir|je t.aim|amour|tendre");
+const HAPPY = w("laugh|giggl|danc|cheer|jump|surprise|party|funny|silly|hooray|birthday|sang|singing|excited|happ(y|ily|iest)|delicious|play(ed|ing)|ran |ri[óo](?![\\p{L}])|re[íi]|risa|bail|salt|sorpresa|fiesta|divertid|cumplea|cant|feli[zc]|jug|corr|ri(re|ait|ons|aient)(?![\\p{L}])|dans(é|ait|er|ions)|saut|surprise|f[êe]te|dr[ôo]le|anniversaire|chant|heureu|joyeu|jou(é|ait|er|ions)|cour(u|ait|ions)");
+export const mood = (s) => (TURN.test(s) || /\?["”»']*$/.test(s) ? "wonder" : TENDER.test(s) ? "tender" : HAPPY.test(s) || /!["”»']*$/.test(s) ? "happy" : "");
+// pace, which second colour joins the voice (0 bright, 1 hushed), how high, how loud
+const TONES = { happy: [1.07, 0, 1.05, 1.06], tender: [0.9, 1, 0.965, 0.82], wonder: [0.93, 1, 0.985, 0.88] };
+// A little higher or lower without changing the pace: the sentence is made slower or faster by the same amount first.
+function lift(x, r) {
+  if (r === 1) return x; const out = new Float32Array(Math.floor((x.length - 1) / r));
+  for (let i = 0; i < out.length; i++) { const p = i * r, k = Math.floor(p); out[i] = x[k] + (x[k + 1] - x[k]) * (p - k); }
+  return out;
+}
+const COLOURS = { af_heart: [["af_bella", 0.45], ["af_nicole", 0.3]], am_michael: [["am_puck", 0.4], ["am_echo", 0.3]] };
 
 // ---- Words to sounds, in the alphabet the voice learned ----
 const ALPHA = new Map([..."$;:,.!?¡¿—…\"«»“” ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzɑɐɒæɓʙβɔɕçɗɖðʤəɘɚɛɜɝɞɟʄɡɠɢʛɦɧħɥʜɨɪʝɭɬɫɮʟɱɯɰŋɳɲɴøɵɸθœɶʘɹɺɾɻʀʁɽʂʃʈʧʉʊʋⱱʌɣɤʍχʎʏʑʐʒʔʡʕʢǀǁǂǃˈˌːˑʼʴʰʱʲʷˠˤ˞↓↑→↗↘'̩'ᵻ"].map((c, i) => [c, i]));
@@ -50,6 +72,9 @@ const J = "\u200d", PAIRS = [["a" + J + "ɪ", "I"], ["a" + J + "ʊ", "W"], ["e" 
 const EN = [["ʲ", ""], ["ɜːɹ", "ɜɹ"], ["ɜː", "ɜɹ"], ["ɚ", "əɹ"], ["ɪə", "iə"], ["ː", ""], ["ɾ", "T"], ["ʔ", "t"], ["ɐ", "ə"], ["ɬ", "l"], ["r", "ɹ"], ["x", "k"], ["ç", "k"], ["e", "A"], ["̃", ""]];
 export async function sounds(text, lang) {
   const { default: Espeak } = await import("espeak-ng");
+  // Clause by clause, because the marks inside a sentence are what make the voice rise, fall and rest.
+  const some = text.replace(/\s+[-–—]+\s+|—/g, ", ").split(/(?<=[,;:])\s+/).filter((c) => /[\p{L}\p{N}]/u.test(c));
+  if (some.length > 1) { const all = []; for (const c of some) { const one = await sounds(c, lang); if (all.length) all.push(16); all.push(...one); } return all.slice(0, 500); }
   const mark = /[,;:.!?…]$/.exec(text)?.[0] || "";
   const m = await Espeak({ arguments: ["--phonout", "o", "-q", "-b=1", "--ipa=3", "-v", how(lang)[0], " " + text.replace(/[<>&|]/g, " ")] });
   let p = m.FS.readFile("o", { encoding: "utf8" }).replace(/\([a-z-]+\)/g, "").replace(/\s+/g, " ").trim();
@@ -140,18 +165,22 @@ export async function ready() {
   await tell("Hello.", "en");
 }
 // One breath of the story as 16-bit sound, 24,000 a second.
-export async function tell(text, lang, who) {
+export async function tell(text, lang, who, tone, calm) {
   if (process.env.HOMFETTI_MEMORY && !process.env.HOMFETTI_STORY_DIR) return new Int16Array(2400).map((_, i) => Math.sin(i / 9) * 8000); // tests
   if (narrator()) return narrate(text, narrator());
   if (warm()) return narrateWarm(text, lang, who === "man" ? WARM_MAN : warm()); // a wrong key shows its message, instead of quietly mixing two voices
   engine ||= wake(); let e; try { e = await engine; } catch (x) { engine = null; throw x; }
   const [, voice, speed] = how(lang, who), t = (tables[voice] ||= await table(voice)), ids = await sounds(text, lang);
   if (!ids.length) return new Int16Array(0);
-  const row = Math.min(ids.length, 509) * 256, out = await e([0, ...ids, 0], t.slice(row, row + 256), speed);
+  const row = Math.min(ids.length, 509) * 256, style = t.slice(row, row + 256);
+  const [fast, extra, high, loud] = (TONES[tone] || [1, 0, 1, 1]).map((v, n) => (n === 1 || !calm ? v : 1 + (v - 1) / 2)); // calm: half of every change
+  const [second, share] = (TONES[tone] && COLOURS[voice]?.[extra]) || [];
+  if (second) { const o = (tables[second] ||= await table(second)), k = calm ? share / 2 : share; for (let i = 0; i < 256; i++) style[i] = style[i] * (1 - k) + o[row + i] * k; }
+  const out = lift(await e([0, ...ids, 0], style, speed * fast / high), high);
   let a = 0, b = out.length; while (a < b && Math.abs(out[a]) < 0.006) a++; while (b > a && Math.abs(out[b - 1]) < 0.006) b--;
   a = Math.max(0, a - 700); b = Math.min(out.length, b + 1600);
   const pcm = new Int16Array(b - a), fade = 500;
-  for (let i = 0; i < pcm.length; i++) pcm[i] = Math.max(-1, Math.min(1, out[a + i] * Math.min(1, i / fade, (pcm.length - 1 - i) / fade))) * 32000;
+  for (let i = 0; i < pcm.length; i++) pcm[i] = Math.max(-1, Math.min(1, out[a + i] * loud * Math.min(1, i / fade, (pcm.length - 1 - i) / fade))) * 32000;
   return pcm;
 }
 // All the breaths, with their pauses, as one MP3.

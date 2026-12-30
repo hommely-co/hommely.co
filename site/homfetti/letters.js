@@ -106,6 +106,22 @@
     });
     return out;
   }
+  // A long part is read a sentence or two at a time: the first words come soon, and one slow answer can't silence a whole story.
+  function sentences(t) {
+    var out = [];
+    (t.match(/[^.!?…]+[.!?…]*["”»')]*\s*|[.!?…]+/g) || []).forEach(function (s) {
+      s = s.trim();
+      while (s.length > 230) { var c = Math.max(s.lastIndexOf(", ", 200), s.lastIndexOf("; ", 200)) + 1; if (c < 60) c = s.lastIndexOf(" ", 200); if (c < 60) c = 200; out.push(s.slice(0, c)); s = s.slice(c).trim(); }
+      if (!s) return; if (out.length && ((out[out.length - 1] + s).length < 110 || !/[a-z0-9\u00c0-\uffff]/i.test(s))) out[out.length - 1] += " " + s; else out.push(s);
+    });
+    return out;
+  }
+  // The parts of a story with the rest that follows each: [text, milliseconds]. Longest after a title or a paragraph.
+  function rests(t) {
+    var out = [];
+    String(t || "").split(/\n+/).forEach(function (p) { p = p.replace(/\s+/g, " ").trim(); if (!p) return; sentences(p).forEach(function (s) { out.push([s, 650]); }); out[out.length - 1][1] = 1250; });
+    return out;
+  }
   // Shows the lines one after another at reading pace, without a voice: [who, text]. Returns a stop function.
   function showLines(lines, each, done) {
     var q = [], dead = false, timer = null, i = 0;
@@ -133,15 +149,17 @@
     var own = h("audio", { preload: "auto" }); // the sender's own voice; woken by the first tap so the phone lets it play later
     function hasOwn() { return !!(opts.lines || (l.said && l.said.length) || (l.rec && (l.rec.hello || l.rec.read)) || l.pages.some(function (p) { return p.say !== null && p.say !== undefined; })); }
     // live: the storyteller reads what has no recording, asked for while the letter is open. Always, unless the sender chose words only.
-    var auto = l.reader !== "quiet", live = auto && !opts.list, told = {}, queued = false;
-    function voiceOf(text) {
-      return told[text] || (told[text] = tell(text, l.lang).then(function (r) { return r.ok ? r.blob() : answer(r); }).then(function (b) { return URL.createObjectURL(new Blob([b], { type: "audio/mpeg" })); })
-        .catch(function (e) { delete told[text]; if (live) { live = false; label(); if (open === self) tip.textContent = w.tellNo; } throw e; }));
+    var auto = l.reader !== "quiet", live = auto && !opts.list, told = {}, missed = 0, queued = false;
+    function voiceOf(text) { // one lost sentence is tried again, and doesn't end the story
+      function get() { return tell(text, l.lang).then(function (r) { return r.ok ? r.blob() : answer(r); }); }
+      return told[text] || (told[text] = get().catch(function (e) { if (e.status === 429 || e.status === 503 || open !== self) throw e; return new Promise(function (ok) { setTimeout(ok, 1500); }).then(get); }).then(function (b) { missed = 0; return URL.createObjectURL(new Blob([b], { type: "audio/mpeg" })); })
+        .catch(function (e) { delete told[text]; missed++; if (live && (e.status === 429 || e.status === 503 || missed > 2)) { live = false; label(); if (open === self) tip.textContent = w.tellNo; } throw e; }));
     }
     function ahead() { // gets the next lines ready, two at a time
       if (queued) return; queued = true;
       var list = show(l, media, { list: true, pages: opts.pages, words: opts.words }).slice(0, -4).filter(function (x) { return !cloned[x.t]; }), i = 0;
-      function one() { if (i < list.length && live && open === self) voiceOf(list[i++].t).then(one, function () {}); }
+      list = list.reduce(function (all, x) { return all.concat(rests(x.p).map(function (s) { return s[0]; })); }, []);
+      function one() { if (i < list.length && live && open === self) voiceOf(list[i++]).then(one, one); }
       one(); one();
     }
     function flat(x) { return String(x || "").replace(/\s+/g, " ").trim(); }
@@ -152,6 +170,7 @@
       if (stop) stop();
       if (l.reader === "flit" || l.reader === "spark") lines = lines.map(function (x) { return x[0] === "pip" ? [l.reader].concat(x.slice(1)) : x; });
       lines = lines.map(function (x) { var f = flat(x[1]); return x[2] || !f ? x : cloned[f] ? [x[0], x[1], cloned[f]] : live ? [x[0], x[1], "~" + f] : x; });
+      lines = lines.reduce(function (all, x) { return all.concat(x[2] && x[2].charAt(0) === "~" ? rests(x[1]).map(function (s) { return [x[0], s[0], "~" + s[0], s[1]]; }) : [x]); }, []);
       var dead = false, halt = null, n = 0;
       stop = function () { dead = true; if (halt) halt(); };
       (function step() {
@@ -161,7 +180,7 @@
         halt = showLines(some, who1, step);
       })();
       function mine(x, next) {
-        var moved = false, asked = x[2].charAt(0) === "~", wd = setTimeout(late, asked ? 50000 : 6000), soon = asked ? setTimeout(function () { tip.textContent = w.tellWait; }, 900) : 0;
+        var moved = false, asked = x[2].charAt(0) === "~", wd = setTimeout(late, asked ? 150000 : 6000), soon = asked ? setTimeout(function () { tip.textContent = w.tellWait; }, 900) : 0;
         function late() { if (!moved && own.paused) wordsOnly(); }
         function calm() { clearTimeout(soon); if (tip.textContent === w.tellWait) tip.textContent = ""; }
         function end() { clearTimeout(wd); calm(); own.onended = own.onerror = null; own.pause(); root.classList.remove("hearing"); }
@@ -171,7 +190,7 @@
         (asked ? voiceOf(x[2].slice(1)) : media(x[2])).then(function (u) {
           if (moved || dead) return;
           clearTimeout(wd); wd = setTimeout(late, 6000); calm(); root.classList.add("hearing");
-          own.onended = function () { if (moved) return; moved = true; end(); setTimeout(function () { if (!dead) next(); }, 350); };
+          own.onended = function () { if (moved) return; moved = true; end(); setTimeout(function () { if (!dead) next(); }, x[3] || 350); };
           own.onerror = wordsOnly; own.src = u; var p = own.play(); if (p) p.catch(wordsOnly);
         }).catch(wordsOnly);
       }
@@ -371,7 +390,7 @@
       ["love_", "laugh", "tears", "hug"].forEach(function (k) { all.push(["spark", w[k] + ". " + t("thanks")]); });
       return all.map(function (x) {
         var who = x[0] === "pip" && (l.reader === "flit" || l.reader === "spark") ? l.reader : x[0];
-        return { t: flat(x[1]), as: /^(woman|man|story|me)$/.test(l.reader) ? l.reader : who };
+        return { t: flat(x[1]), p: x[1], as: /^(woman|man|story|me)$/.test(l.reader) ? l.reader : who };
       }).filter(function (x) { return x.t && !seen[x.t] && (seen[x.t] = 1); });
     }
     function keys(e) {
@@ -396,14 +415,18 @@
   function easy(l, media, opts) {
     close(); opts = opts || {};
     function flat(x) { return String(x || "").replace(/\s+/g, " ").trim(); }
-    function parts(t) { var o = []; (t || "").split(/\n+/).forEach(function (p) { p = p.trim(); if (p) pieces(p).forEach(function (s) { var last = o[o.length - 1]; if (last && (last + s).length < 230) o[o.length - 1] += " " + s; else o.push(s); }); }); return o; }
     var w = W[l.lang] || W.en, z = EZ[l.lang] || EZ.en, list = [], at = 0, playing = false, turn = 0, rate = 1, begun = false, fresh = true, timer = 0, said = {}, shown = null, before = document.activeElement;
     (l.said || []).forEach(function (x, n) { if (x) said[x] = "a" + n; });
-    function put(text, rec) { list.push({ text: text || "", rec: rec || said[flat(text)] || "", photo: shown }); }
+    function put(text, rec, rest) { list.push({ text: text || "", rec: rec || said[flat(text)] || "", photo: shown, rest: rest }); }
+    function read(t) {
+      if (said[flat(t)]) return put(t);
+      var o = []; (t || "").split(/\n+/).forEach(function (p) { p = p.trim(); if (p) pieces(p).forEach(function (s) { var last = o[o.length - 1]; if (last && (last + s).length < 230) o[o.length - 1] += " " + s; else o.push(s); }); });
+      if (o.length && o.every(function (s) { return said[flat(s)]; })) return o.forEach(function (s) { put(s); }); // recorded when it was sent, page by page
+      rests(t).forEach(function (s) { put(s[0], "", s[1]); }); }
     if (l.rec && l.rec.hello) put(fill(w.hi, l), "h0"); else { put(fill(w.hi, l)); put(fill(w.from, l)); }
     if (l.video) list.push({ text: "", clip: true });
-    l.pages.forEach(function (p) { if (p.photo !== null && p.photo !== undefined) shown = p.photo; put(p.text || p.title, p.say === null || p.say === undefined ? "" : "s" + p.say); });
-    if (l.rec && l.rec.read) put(l.message, "r0"); else parts(l.message).forEach(function (s) { put(s); });
+    l.pages.forEach(function (p) { if (p.photo !== null && p.photo !== undefined) shown = p.photo; var own = p.say === null || p.say === undefined ? "" : "s" + p.say, head = [p.when, p.place, p.title].filter(Boolean).join(". "); if (own) return put(p.text || p.title, own); if (l.template === "chronicle" && head && p.text) { var was = Object.keys(said).filter(function (x) { return x.slice(-head.length) === flat(head); })[0]; put(head, was && said[was], 1250); } read(p.text || p.title); });
+    if (l.rec && l.rec.read) put(l.message, "r0"); else read(l.message);
     put(fill(w.love, l)); list = list.filter(function (x) { return x.text || x.rec || x.clip; });
     var a = h("audio", { preload: "auto" }), film = l.template === "video" ? h("video", { playsinline: true, preload: "auto", class: "ez-film", hidden: true }) : null, pic = h("div", { class: "ez-pic" }), words = h("p", { class: "ez-words" }), note = h("p", { class: "ez-note", role: "status" }), icon = h("span", { "aria-hidden": "true" }), lab = h("b");
     var big = h("button", { type: "button", class: "ez-play", onclick: function () { if (playing) pause(); else start(); } }, icon, lab);
@@ -429,17 +452,19 @@
       if (x.photo === null) return pic.replaceChildren(X.img("pip"));
       if (pic.dataset.n === String(x.photo)) return; pic.dataset.n = String(x.photo); var i = h("img", { alt: "", class: "ez-photo" }); pic.replaceChildren(i); media("p" + x.photo).then(function (u) { i.src = u; }, function () { i.remove(); });
     }
+    // The next part is asked for while this one plays, so a rest is never longer than it should be.
+    function ready(x) { return x.got || (x.got = tell(flat(x.text), l.lang, { calm: true }).then(function (r) { return r.ok ? r.blob() : answer(r); }).catch(function (e) { x.got = null; throw e; })); }
     function step() {
       var me = turn, x = list[at];
       if (!x) { playing = false; face(); hug.hidden = !opts.onreact; return; }
       look(x); var m = x.clip && film ? film : a;
-      function next() { if (me !== turn) return; m.onended = m.onerror = null; at++; fresh = true; timer = setTimeout(function () { if (me === turn) step(); }, 700); }
+      function next() { if (me !== turn) return; m.onended = m.onerror = null; at++; fresh = true; timer = setTimeout(function () { if (me === turn) step(); }, x.rest || 700); }
       function quiet() { if (me !== turn) return; note.textContent = ""; if (x.text) words.hidden = false, txt.textContent = z.noWords; timer = setTimeout(next, 1200 + x.text.split(/\s+/).length * 420); } // no sound: the words stay long enough to read
       function go() { if (me !== turn) return; note.textContent = ""; fresh = false; m.playbackRate = rate; m.onended = next; m.onerror = quiet; var p = m.play(); if (p) p.catch(function (e) { if (me !== turn) return; if (e && e.name === "NotAllowedError") pause(); else quiet(); }); }
       if (!fresh && m.dataset.at === String(at)) return go(); // after a pause, from the same place
       var soon = setTimeout(function () { if (me === turn) note.textContent = z.wait; }, 700);
-      (x.clip ? media("video") : x.rec ? media(x.rec) : tell(flat(x.text), l.lang).then(function (r) { return r.ok ? r.blob() : answer(r); }).then(function (b) { return URL.createObjectURL(new Blob([b], { type: "audio/mpeg" })); }))
-        .then(function (u) { clearTimeout(soon); if (me !== turn) return; m.src = u; m.dataset.at = String(at); go(); }, function () { clearTimeout(soon); quiet(); });
+      (x.clip ? media("video") : x.rec ? media(x.rec) : ready(x).then(function (b) { return URL.createObjectURL(new Blob([b], { type: "audio/mpeg" })); }))
+        .then(function (u) { clearTimeout(soon); if (me !== turn) return; var up = list[at + 1]; if (up && up.text && !up.rec && !up.clip) ready(up).catch(function () {}); m.src = u; m.dataset.at = String(at); go(); }, function (e) { clearTimeout(soon); if (me === turn && !x.lost && !x.clip && !x.rec && e.status !== 429 && e.status !== 503) { x.lost = true; note.textContent = z.wait; timer = setTimeout(function () { if (me === turn) step(); }, 1500); } else quiet(); });
     }
     function keys(e) { if (e.key === "Escape") close(); }
     function hide() { if (document.hidden && playing) pause(); }
@@ -596,7 +621,7 @@
       readers.append(h("label", null, "Secret words", i = h("input", { id: "l-voicecode", type: "password", autocomplete: "off", placeholder: "Only for the owner of this voice" })), h("div", { class: "row" }, go), bad);
     }
     function voice1(x, more) {
-      if (x.as === "story") return tell(x.t, d.lang, more);
+      if (x.as === "story") return tell(x.p || x.t, d.lang, more);
       return fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ op: "speak", as: x.as, lang: d.lang, code: x.as === "me" ? vcode() : "", text: x.t }, more)) }).then(null, offline);
     }
     function say1(x) { return voice1(x).then(function (r) { return r.ok ? r.blob() : answer(r); }).then(function (b) { return new Blob([b], { type: "audio/mpeg" }); }); }
