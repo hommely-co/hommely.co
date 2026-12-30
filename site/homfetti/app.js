@@ -737,11 +737,11 @@
           )
         ),
         h("div", { class: "row noprint" },
-          h("button", { class: "btn spark sm", onclick: function () {
+          h("button", { class: "btn sm " + (current.tab === "games" ? "ghost" : "spark"), onclick: function () {
             if (current.tab !== "home") { current.tab = "home"; history.replaceState(null, "", "#/g/" + g.id); render(groupPage(current.view)); }
             var el = document.getElementById("invite"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
           } }, "Send invitations"),
-          h("a", { class: "btn flit sm", href: "#/g/" + g.id + "/print" }, "Print invitations"))
+          h("a", { class: "btn sm " + (current.tab === "games" ? "ghost" : "flit"), href: "#/g/" + g.id + "/print" }, "Print invitations"))
       ),
       tabbar,
       h("div", { class: "panel", role: "tabpanel" }, panel(v))
