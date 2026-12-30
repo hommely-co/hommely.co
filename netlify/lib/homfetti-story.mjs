@@ -19,11 +19,13 @@ const how = (lang, who) => (who === "man" && MAN[lang]) || HOW[lang] || HOW.en;
 export const voices = (lang) => (!storyOn() ? [] : narrator() || (!warm() && !MAN[lang]) ? ["woman"] : ["woman", "man"]);
 // A premium narrator instead, when the owner sets ELEVENLABS_API_KEY and HOMFETTI_STORY_VOICE (the id of any voice in that account).
 export const narrator = () => (process.env.ELEVENLABS_API_KEY ? (process.env.HOMFETTI_STORY_VOICE || "").trim() : "");
-export const storyKey = (lang, who) => "story5|" + (narrator() || (warm() && "google-" + (who === "man" ? WARM_MAN : warm()) + "-" + lang) || how(lang, who).join("|"));
+export const storyKey = (lang, who) => "story6|" + (narrator() || (warm() && "google-" + (who === "man" ? WARM_MAN : warm()) + "-" + lang) || how(lang, who).join("|"));
 
 // ---- Where to breathe ----
 // "One night, ..." -> [{ text, pause }], pause in seconds after that part.
+// The outside narrators get whole sentences: they breathe and rise by themselves.
 export function breaths(text) {
+  const most = narrator() || warm() ? 400 : 96;
   const out = [];
   if (/\n/.test(text)) { // a new paragraph gets a longer rest
     for (const p of text.split(/\n+/)) { const b = breaths(p); if (!b.length) continue; if (out.length) out.at(-1).pause = 1.5; out.push(...b); }
@@ -35,7 +37,7 @@ export function breaths(text) {
     if (out.length && TURN.test(body)) out.at(-1).pause += 0.45; // a little silence before something happens
     for (;;) { // a long sentence is made in two parts, at a comma if there is one
       let cut = -1;
-      if (rest.length <= 96) break;
+      if (rest.length <= most) break;
       for (const c of rest.matchAll(/[,;:]\s/g)) if (c.index >= 24 && c.index <= 90 && rest.length - c.index > 16) cut = c.index;
       if (cut < 0) { cut = rest.lastIndexOf(" ", 76); if (cut < 30) cut = Math.min(rest.length, 76); }
       const soft = /[,;:]/.test(rest[cut]);
@@ -168,7 +170,7 @@ export async function ready() {
 export async function tell(text, lang, who, tone, calm) {
   if (process.env.HOMFETTI_MEMORY && !process.env.HOMFETTI_STORY_DIR) return new Int16Array(2400).map((_, i) => Math.sin(i / 9) * 8000); // tests
   if (narrator()) return narrate(text, narrator());
-  if (warm()) return narrateWarm(text, lang, who === "man" ? WARM_MAN : warm()); // a wrong key shows its message, instead of quietly mixing two voices
+  if (warm()) return narrateWarm(text, lang, who === "man" ? WARM_MAN : warm(), 0.95 * (1 + ((TONES[tone]?.[0] || 1) - 1) * (calm ? 0.5 : 1))); // a wrong key shows its message, instead of quietly mixing two voices
   engine ||= wake(); let e; try { e = await engine; } catch (x) { engine = null; throw x; }
   const [, voice, speed] = how(lang, who), t = (tables[voice] ||= await table(voice)), ids = await sounds(text, lang);
   if (!ids.length) return new Int16Array(0);

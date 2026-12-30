@@ -41,4 +41,7 @@ globalThis.fetch = async (u, o) => { asked.push(JSON.parse(o.body)); return Resp
 const { tell: one } = await import("../netlify/lib/homfetti-story.mjs"), pcm = await one("Hello.", "en"); assert.equal(pcm.length, 2400); assert.equal(pcm[0], 700); assert.equal(asked[0].voice.name, "en-US-Chirp3-HD-Sulafat");
 for (let i = 0; i < 4; i++) { r = await tell({ op: "speak", lang: "es", text: "Nevaba. Leo vio un pájaro." }); if (r.status !== 202) break; }
 assert.equal(r.status, 200); assert.equal(asked.at(-1).voice.name, "es-US-Chirp3-HD-Sulafat");
+const n0 = asked.length, long = "It snowed all night, and in the morning, before anybody else was awake, we ran outside without our coats, laughing, to build the tallest snowman in the street!";
+for (let i = 0; i < 4; i++) { r = await tell({ op: "speak", lang: "en", text: long }); if (r.status !== 202) break; }
+assert.equal(asked.length, n0 + 1, "a whole sentence at once"); assert.equal(asked.at(-1).input.text, long); assert.equal(asked.at(-1).audioConfig.speakingRate, 1.02);
 console.log("homfetti: story voice ok");
