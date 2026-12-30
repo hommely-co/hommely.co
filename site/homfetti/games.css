@@ -1,5 +1,5 @@
 /* Homfetti family games */
-.gshelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.gshelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .gcard{position:relative;display:grid;grid-template-rows:auto 1fr auto;gap:8px;text-align:left;font:inherit;color:#fff;background:var(--g);border:0;border-radius:22px;padding:16px;cursor:pointer;overflow:hidden;transition:transform .15s}
 .gcard::before{content:"";position:absolute;width:190px;height:190px;border-radius:50%;background:#fff;opacity:.16;right:-50px;top:-60px}
 .gcard:hover{transform:translateY(-3px)}
@@ -8,7 +8,7 @@
 .gcard b{display:block;font:600 1.35rem/1.1 var(--display);margin-bottom:4px}
 .gcard span{font-size:.92rem;line-height:1.4}
 .gcard em{font:600 .86rem var(--body);font-style:normal}
-.g-draw{--g:#55399a}.g-wrote{--g:#1e7066}.g-likely{--g:#b8412d}.g-quiz{--g:#8a5200}
+.g-draw{--g:#55399a}.g-wrote{--g:#1e7066}.g-likely{--g:#b8412d}.g-quiz{--g:#8a5200}.g-said{--g:#8f2f63}.g-that{--g:#1f5a8c}
 
 .stage{background:var(--g);color:#fff;border-radius:26px;padding:clamp(14px,3vw,24px);display:grid;gap:14px;min-width:0}
 .stage>*{min-width:0}
@@ -82,3 +82,16 @@
 .ghow-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .ghow h4{font-size:1.2rem;margin-bottom:12px}
 @media (max-width:640px){.ghow-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Guess Who Said It? and This or That? */
+.stage [hidden]{display:none}
+.stage textarea{border:0;resize:vertical}
+.notes{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.notes li{display:flex;justify-content:space-between;align-items:center;gap:12px;background:rgba(0,0,0,.22);border-radius:14px;padding:10px 14px}
+.notes li span{min-width:0;overflow-wrap:anywhere}
+.notes li .btn{flex:none}
+.gideas ul{margin:8px 0 0;padding-left:20px;display:grid;gap:4px;font-size:.96rem}
+.versus .pickbtn{min-height:130px;font:600 clamp(1.2rem,5vw,1.7rem)/1.15 var(--display);display:grid;align-content:center;justify-items:center;text-align:center;gap:4px}
+.versus .pickbtn b{font-size:clamp(1.8rem,8vw,2.6rem)}
+.versus .pickbtn small{font-family:var(--body)}
+.versus .pickbtn.most{background:#ffd36e}
