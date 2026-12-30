@@ -96,8 +96,8 @@ async function pepper(s) {
   await s.setJSON("x/pepper", acc.newPepper(), { onlyIfNew: true });
   return (await s.getWithMetadata("x/pepper", { type: "json" })).data;
 }
-// Forgive spaces, line breaks or quotes picked up while copying the key.
-const mailKey = () => (process.env.RESEND_API_KEY || "").replace(/[\s"']/g, "");
+// Forgive spaces, line breaks or quotes picked up while copying the key, and the name with an S that is in Netlify.
+const mailKey = () => (process.env.RESEND_API_KEY || process.env.RESEND_API_KEYS || "").replace(/[\s"']/g, "");
 const canEmail = () => !!(birdOn() || mailKey() || process.env.HOMFETTI_MEMORY);
 async function sendCode(email, code) {
   if (birdOn()) return birdSend(email); // Bird makes its own code; ours is never used
