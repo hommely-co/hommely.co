@@ -22,7 +22,7 @@
     "new-home": { label: "New home", color: "var(--teal)", honoree: true, blurb: "Housewarming list and invitations.", name: "Housewarming", say: "New keys, new nest! Let's make a housewarming list so friends know what you really need." },
     "new-years-eve": { noBudget: true, label: "New Year's Eve party", color: "var(--pip)", blurb: "Invitations, RSVPs and who brings what.", name: "New Year's Eve party", say: "Three, two, one, confetti! Let's invite everyone and make a list of what the party needs, so friends can say \"I'll bring that\"." },
     "family": { label: "Family wish lists all year", color: "var(--flit)", blurb: "A private family group for every occasion.", name: "Our family", say: "One private place for the whole family's wish lists, all year long. Birthdays, holidays, just because." },
-    "game-night": { game: true, noBudget: true, label: "Family game night", color: "var(--flit)", blurb: "Four live games, everyone on their own phone.", name: "Family game night", say: "Type your name, tap the button, and I'll take you straight to the games. No gifts, no lists, just fun!" },
+    "game-night": { game: true, noBudget: true, label: "Family game night", color: "var(--flit)", blurb: "Live party games, everyone on their own phone.", name: "Family game night", say: "Type your name, tap the button, and I'll take you straight to the games. No gifts, no lists, just fun!" },
     "get-together": { noBudget: true, label: "Party & get-together", color: "var(--spark)", tpl: true, blurb: "Invitations, updates and who brings what.", name: "Our get-together", say: "Pick a template and I'll fill in the invitation, what to wear and the food list. You can change anything." },
     "work-event": { noBudget: true, label: "Work event", color: "var(--teal)", tpl: true, blurb: "Office parties, team lunches and potlucks.", name: "Office party", say: "Office party, team lunch or potluck: I'll send the invitation, the dress code and who brings what to the whole team." },
     "other": { label: "Create your own", color: "var(--pip)", tpl: true, blurb: "Start from a template or from scratch.", name: "Our celebration", say: "Any reason is a good reason to celebrate! Start from a template below, or from scratch, and make it yours." }
@@ -584,7 +584,7 @@
     render(h("div", { class: "wrap pad stack" }, h("h1", { text: "Game time!" }), form,
       nights.length ? h("h2", { text: "My game nights" }) : null, nights.length ? groupRows(nights, "Play", "/games") : null,
       others.length ? h("h2", { text: "Play with my events" }) : null, others.length ? groupRows(others, "Play", "/games") : null,
-      h("h2", { text: "The four games" }), window.HomfettiGames.shelf(h, img, function () { form.scrollIntoView({ behavior: "smooth", block: "center" }); me.focus({ preventScroll: true }); }), window.HomfettiGames.howTo(h), signinHint()));
+      h("h2", { text: "The games" }), window.HomfettiGames.shelf(h, img, function () { form.scrollIntoView({ behavior: "smooth", block: "center" }); me.focus({ preventScroll: true }); }), window.HomfettiGames.howTo(h), signinHint()));
   }
   function myStuff() {
     var m = meGet(), n = Object.keys(window.HomfettiLetters.mine()).length, ev = mineIds(false).length, ga = mineIds(true).length;
@@ -746,11 +746,11 @@
           )
         ),
         h("div", { class: "row noprint" },
-          h("button", { class: "btn spark sm", onclick: function () {
+          h("button", { class: "btn sm " + (current.tab === "games" ? "ghost" : "spark"), onclick: function () {
             if (current.tab !== "home") { current.tab = "home"; history.replaceState(null, "", "#/g/" + g.id); render(groupPage(current.view)); }
             var el = document.getElementById("invite"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
           } }, "Send invitations"),
-          h("a", { class: "btn flit sm", href: "#/g/" + g.id + "/print" }, "Print invitations"))
+          h("a", { class: "btn sm " + (current.tab === "games" ? "ghost" : "flit"), href: "#/g/" + g.id + "/print" }, "Print invitations"))
       ),
       tabbar,
       h("div", { class: "panel", role: "tabpanel" }, panel(v))
@@ -982,7 +982,7 @@
   function shareButtons(g, url) {
     var t = T[g.type] || T.other;
     var msg = "You're invited to " + g.name + (g.date ? " on " + niceDate(g.date) : "") + "! Join our " + t.label + " group on Homfetti to add your wish list" + (t.draw ? " and be in the name draw" : "") + ":";
-    if (t.game) msg = "You're invited to " + g.name + (g.date ? " on " + niceDate(g.date) : "") + "! Four fun games to play together. Tap the link, type your name and get your phone ready:";
+    if (t.game) msg = "You're invited to " + g.name + (g.date ? " on " + niceDate(g.date) : "") + "! Fun games to play together. Tap the link, type your name and get your phone ready:";
     var btns = [];
     if (navigator.share) btns.push(h("button", { class: "btn flit sm", onclick: function () { navigator.share({ title: g.name, text: msg, url: url }).catch(function () {}); } }, "Share"));
     btns.push(h("a", { class: "btn teal sm", target: "_blank", rel: "noopener", href: "https://wa.me/?text=" + encodeURIComponent(msg + " " + url) }, "WhatsApp"));
