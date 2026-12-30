@@ -12,7 +12,7 @@ const Q = { to: "Ana", relation: "my sister", say: "I miss her", moment: "miss",
 assert.equal((await post(Q)).s, 503); process.env.ANTHROPIC_API_KEY = "k"; process.env.ANTHROPIC_BASE_URL = "https://gw/a/";
 assert.equal((await post({ say: "hi" })).s, 400); assert.match((await post({ to: "Ana", ui: "es" })).error, /Cuéntame/); assert.equal((await post({ ...Q, message: "Hi" })).s, 400); assert.equal(calls.length, 0);
 reply = ok; let r = await post(Q); assert.deepEqual([r.s, r.kind, r.message, r.tip], [200, "ok", "I miss you.", "What do you miss most?"]);
-assert.match(calls[0].system, /Never invent a memory/); assert.match(calls[0].messages[0].content, /Spanish[\s\S]*my sister[\s\S]*funny; short/); assert.match(calls[0].model, /sonnet/);
+assert.match(calls[0].system, /Never invent a memory/); assert.match(calls[0].system, /worth receiving/); assert.match(calls[0].messages[0].content, /Spanish[\s\S]*my sister[\s\S]*funny; short/); assert.match(calls[0].model, /sonnet/);
 await post({ ...Q, moment: "grief" }); assert.ok(!/funny/.test(calls.at(-1).messages[0].content), "no jokes about grief"); assert.match(calls.at(-1).model, /haiku/);
 await post({ ...Q, message: "Te extraño.", change: "Less dramatic" }); assert.match(calls.at(-1).messages[0].content, /Te extraño\.[\s\S]*Less dramatic/);
 await post({ to: "Ana", moment: "condolences" }); assert.match(calls.at(-1).messages[0].content, /don't know what to say/);
