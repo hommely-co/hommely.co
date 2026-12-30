@@ -8,15 +8,18 @@ import { inflateRawSync } from "node:zlib";
 import path from "node:path";
 import os from "node:os";
 import { Worker, isMainThread } from "node:worker_threads";
-import { warm, narrate, narrateWarm } from "./homfetti-voice.mjs";
+import { warm, WARM_MAN, narrate, narrateWarm } from "./homfetti-voice.mjs";
 
 export const storyOn = () => process.env.HOMFETTI_STORY !== "off";
 export const storyMonthly = () => Number(process.env.HOMFETTI_STORY_MONTHLY) || 120000; // characters; about 30 of Netlify's credits
 const HOW = { en: ["en-us", "af_heart", 0.92], es: ["es-419", "ef_dora", 0.92], fr: ["fr-fr", "ff_siwis", 0.92] };
-const how = (lang) => HOW[lang] || HOW.en;
+// A second narrator, for whoever prefers it. French has only one.
+const MAN = { en: ["en-us", "am_michael", 0.92], es: ["es-419", "em_alex", 0.92] };
+const how = (lang, who) => (who === "man" && MAN[lang]) || HOW[lang] || HOW.en;
+export const voices = (lang) => (!storyOn() ? [] : narrator() || (!warm() && !MAN[lang]) ? ["woman"] : ["woman", "man"]);
 // A premium narrator instead, when the owner sets ELEVENLABS_API_KEY and HOMFETTI_STORY_VOICE (the id of any voice in that account).
 export const narrator = () => (process.env.ELEVENLABS_API_KEY ? (process.env.HOMFETTI_STORY_VOICE || "").trim() : "");
-export const storyKey = (lang) => "story4|" + (narrator() || (warm() && "google-" + warm() + "-" + lang) || how(lang).join("|"));
+export const storyKey = (lang, who) => "story4|" + (narrator() || (warm() && "google-" + (who === "man" ? WARM_MAN : warm()) + "-" + lang) || how(lang, who).join("|"));
 
 // ---- Where to breathe ----
 // "One night, ..." -> [{ text, pause }], pause in seconds after that part.
@@ -52,7 +55,7 @@ export async function sounds(text, lang) {
   let p = m.FS.readFile("o", { encoding: "utf8" }).replace(/\([a-z-]+\)/g, "").replace(/\s+/g, " ").trim();
   p = p.replace(/\u0361/g, J).replace(/dʒ/g, "ʤ").replace(/tʃ/g, "ʧ");
   for (const [a, b] of PAIRS) p = p.replaceAll(a, b);
-  if (how(lang) === HOW.en) for (const [a, b] of EN) p = p.replaceAll(a, b);
+  if ((HOW[lang] || HOW.en) === HOW.en) for (const [a, b] of EN) p = p.replaceAll(a, b);
   p = p.replaceAll(J, "").replace(/-/g, "") + mark;
   return [...p].map((c) => ALPHA.get(c)).filter((n) => n !== undefined).slice(0, 500);
 }
@@ -137,12 +140,12 @@ export async function ready() {
   await tell("Hello.", "en");
 }
 // One breath of the story as 16-bit sound, 24,000 a second.
-export async function tell(text, lang) {
+export async function tell(text, lang, who) {
   if (process.env.HOMFETTI_MEMORY && !process.env.HOMFETTI_STORY_DIR) return new Int16Array(2400).map((_, i) => Math.sin(i / 9) * 8000); // tests
   if (narrator()) return narrate(text, narrator());
-  if (warm()) return narrateWarm(text, lang); // a wrong key shows its message, instead of quietly mixing two voices
+  if (warm()) return narrateWarm(text, lang, who === "man" ? WARM_MAN : warm()); // a wrong key shows its message, instead of quietly mixing two voices
   engine ||= wake(); let e; try { e = await engine; } catch (x) { engine = null; throw x; }
-  const [, voice, speed] = how(lang), t = (tables[voice] ||= await table(voice)), ids = await sounds(text, lang);
+  const [, voice, speed] = how(lang, who), t = (tables[voice] ||= await table(voice)), ids = await sounds(text, lang);
   if (!ids.length) return new Int16Array(0);
   const row = Math.min(ids.length, 509) * 256, out = await e([0, ...ids, 0], t.slice(row, row + 256), speed);
   let a = 0, b = out.length; while (a < b && Math.abs(out[a]) < 0.006) a++; while (b > a && Math.abs(out[b - 1]) < 0.006) b--;
