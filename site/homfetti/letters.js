@@ -389,9 +389,9 @@
   }
   // ---------- A Voice from Home: the same letter, for someone who'd rather just listen ----------
   var EZ = {
-    en: { from: "From {from}", play: "Play", pause: "Pause", start: "Start again", slow: "Slower", norm: "Normal speed", words: "Show the words", noWords: "Hide the words", hug: "Send a hug back", sent: "Your hug is on its way to {from}.", wait: "One moment...", close: "Close" },
-    es: { from: "De {from}", play: "Escuchar", pause: "Pausa", start: "Desde el principio", slow: "Más despacio", norm: "Velocidad normal", words: "Ver las palabras", noWords: "Ocultar las palabras", hug: "Mandar un abrazo", sent: "Tu abrazo va en camino a {from}.", wait: "Un momento...", close: "Cerrar" },
-    fr: { from: "De {from}", play: "Écouter", pause: "Pause", start: "Recommencer", slow: "Plus lentement", norm: "Vitesse normale", words: "Voir les mots", noWords: "Cacher les mots", hug: "Envoyer un câlin", sent: "Ton câlin est en route vers {from}.", wait: "Un moment...", close: "Fermer" }
+    en: { from: "From {from}", play: "Play", pause: "Pause", start: "Start again", slow: "Slower", norm: "Normal speed", words: "Show the words", noWords: "Hide the words", hug: "Send a hug back", sent: "Your hug is on its way to {from}.", wait: "One moment...", close: "Close", softer: "Quieter", louder: "Louder" },
+    es: { from: "De {from}", play: "Escuchar", pause: "Pausa", start: "Desde el principio", slow: "Más despacio", norm: "Velocidad normal", words: "Ver las palabras", noWords: "Ocultar las palabras", hug: "Mandar un abrazo", sent: "Tu abrazo va en camino a {from}.", wait: "Un momento...", close: "Cerrar", softer: "Más bajo", louder: "Más alto" },
+    fr: { from: "De {from}", play: "Écouter", pause: "Pause", start: "Recommencer", slow: "Plus lentement", norm: "Vitesse normale", words: "Voir les mots", noWords: "Cacher les mots", hug: "Envoyer un câlin", sent: "Ton câlin est en route vers {from}.", wait: "Un moment...", close: "Fermer", softer: "Moins fort", louder: "Plus fort" }
   };
   function easy(l, media, opts) {
     close(); opts = opts || {};
@@ -410,10 +410,12 @@
     var again = h("button", { type: "button", onclick: function () { at = 0; fresh = true; stopAll(); start(); } }, z.start);
     var slow = h("button", { type: "button", onclick: function () { rate = rate === 1 ? 0.8 : 1; slow.textContent = rate === 1 ? z.slow : z.norm; [a, film].forEach(function (m) { if (m) m.playbackRate = rate; }); } }, z.slow);
     var txt = h("button", { type: "button", onclick: function () { words.hidden = !words.hidden; txt.textContent = words.hidden ? z.words : z.noWords; } }, z.noWords);
+    a.volume = .5; var vol = 1, turns = a.volume === .5; a.volume = 1; // iPhones only change volume with their side buttons
+    function louder(d, name) { return turns ? h("button", { type: "button", onclick: function () { vol = Math.max(.2, Math.min(1, vol + d)); [a, film].forEach(function (m) { if (m) m.volume = vol; }); } }, name) : null; }
     var hug = h("button", { type: "button", class: "ez-hug", hidden: true, onclick: function () { hug.hidden = true; note.textContent = fill(z.sent, l); if (opts.onreact) opts.onreact("hug"); } }, svg("hug"), z.hug);
     var root = h("div", { class: "ez", role: "dialog", "aria-modal": "true", lang: w.tag, "aria-label": fill(z.from, l) },
       h("div", { class: "ez-top" }, h("h1", { text: fill(z.from, l) }), h("button", { type: "button", class: "ez-close", onclick: function () { close(); if (opts.onclose) opts.onclose(); } }, z.close)),
-      h("div", { class: "ez-mid" }, pic, film, words, note), h("div", { class: "ez-bar" }, hug, big, h("div", { class: "ez-row" }, again, slow, txt)));
+      h("div", { class: "ez-mid" }, pic, film, words, note), h("div", { class: "ez-bar" }, hug, big, h("div", { class: "ez-row" }, again, slow, txt), turns ? h("div", { class: "ez-row two" }, louder(-.2, z.softer), louder(.2, z.louder)) : null));
     function face() { icon.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + (playing ? "M6 4h4v16H6zM14 4h4v16h-4z" : "M7 3.5v17l14-8.5z") + '"/></svg>'; lab.textContent = playing ? z.pause : z.play; }
     function stopAll() { clearTimeout(timer); a.pause(); if (film) film.pause(); }
     function pause() { playing = false; turn++; stopAll(); face(); }
@@ -444,14 +446,6 @@
     document.addEventListener("keydown", keys); document.addEventListener("visibilitychange", hide);
     open = { end: function () { turn++; stopAll(); document.removeEventListener("keydown", keys); document.removeEventListener("visibilitychange", hide); root.remove(); document.documentElement.classList.remove("lt-lock"); if (before && before.isConnected) before.focus({ preventScroll: true }); } };
     face(); look(list[0] || { text: "", photo: null }); document.documentElement.classList.add("lt-lock"); document.body.append(root); big.focus({ preventScroll: true });
-  }
-  function fromHome() {
-    X.title("A Voice from Home");
-    function pick1(kind, name, text, img, color) { return h("a", { class: "bigdoor", href: "#/letter/" + kind, style: "--d:" + color, onclick: function () { X.easy = true; } }, X.img(img), h("b", { text: name }), h("span", { text: text })); }
-    X.render(h("div", { class: "wrap pad narrow stack" }, h("h1", { text: "A Voice from Home" }), h("p", { class: "lead", text: "Send your voice to someone you love, in the simplest way there is. They open the link, press one large button, and hear you." }),
-      h("p", { text: "No app, no password, nothing to type. The words are large, they can play it as often as they like, and someone they trust can press Play for them." }),
-      pick1("voice", "Record my voice", "Up to 3 minutes. Tell them about your day, or sing.", "flit", "var(--flit-d)"), pick1("album", "Photos with my voice", "Familiar photos, and you telling what each one is.", "spark", "var(--spark-d)"), pick1("classic", "Write it, and have it read", "Your words, read slowly by the storyteller.", "pip", "var(--teal-d)"),
-      h("p", { class: "small muted", text: "It's a way to keep in touch, not a medical service. Ask the person, or someone close to them, how they like to receive it." })));
   }
   function close() { if (open) { var o = open; open = null; o.end(); } }
 
@@ -927,6 +921,6 @@
       now.forEach(function (s) { if (!ids[s.id] && !sent[s.id]) list.push(s); }); list.sort(function (a, b) { return b.at - a.at; });
       var key = function (l) { return l.map(function (s) { return s.id; }).sort().join(); }, changed = key(list) !== key(now); if (changed) keep(list); return changed;
     },
-    route: function (p, x) { X = Object.assign(X || {}, x); if (p[0] === "l") receive(p[1]); else if (p[0] === "letter") write(p[1]); else if (p[0] === "story") quiz(); else if (p[0] === "voice-from-home") fromHome(); else letters(); }
+    route: function (p, x) { X = Object.assign(X || {}, x); if (window.HomfettiLetters.simple) { X.easy = true; window.HomfettiLetters.simple = false; } if (p[0] === "l") receive(p[1]); else if (p[0] === "letter") write(p[1]); else if (p[0] === "story") quiz(); else letters(); }
   };
 })();
