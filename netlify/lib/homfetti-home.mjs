@@ -84,7 +84,7 @@ export function addMsg(h, body, mine, now = Date.now()) {
     voice.ai = body.voice.ai === true; // always shown to the organizer: a narrator is never passed off as a relative
     let t = 0; voice.caps = (Array.isArray(body.voice.caps) ? body.voice.caps : []).slice(0, MAX.caps).map((c) => ({ t: (t = Math.max(t, Math.min(MAX.secs, Number(c?.t) || 0))), text: line(c?.text, 400) })).filter((c) => c.text);
   }
-  const m = { id: id(8), by, rel: line(body.rel, 60), title: line(body.title, 60), text: long(body.text, MAX.text), lang: lang(body.lang, h.lang), voice, film, photos, intro: body.intro === true, music: body.music === true, mine: !!mine, at: now, agreed: now, ok: false, on: false };
+  const m = { id: id(8), by, rel: line(body.rel, 60), title: line(body.title, 60), text: long(body.text, MAX.text), lang: lang(body.lang, h.lang), voice, film, photos, alts: Array.from({ length: photos }, (_, i) => line(Array.isArray(body.alts) ? body.alts[i] : "", 140)), intro: body.intro === true, music: body.music === true, mine: !!mine, at: now, agreed: now, ok: false, on: false };
   const key = id(20); m.h = hash(key); h.msgs.push(m);
   return { msg: m.id, secret: key };
 }
@@ -127,7 +127,7 @@ export function live(h, on, now = Date.now()) {
 }
 
 // ---- What each person can see ----
-const face = (m) => ({ id: m.id, by: m.by, rel: m.rel, title: m.title, text: m.text, lang: m.lang, voice: m.voice, film: m.film, photos: m.photos, intro: m.intro, music: m.music });
+const face = (m) => ({ id: m.id, by: m.by, rel: m.rel, title: m.title, text: m.text, lang: m.lang, voice: m.voice, film: m.film, photos: m.photos, alts: m.alts || [], intro: m.intro, music: m.music });
 export function ownerView(h, owner) {
   const links = Object.fromEntries(LINKS.map((k) => [k, { key: secret(owner, k, h.links[k].n), on: h.links[k].on }]));
   return { id: h.id, to: h.to, from: h.from, lang: h.lang, intro: h.intro, flow: h.flow, wall: h.wall, live: h.live, at: h.at, exp: h.exp, opened: h.opened, links, plan: planOf(h), needs: needs(h), fits: fits(h),

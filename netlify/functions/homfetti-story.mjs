@@ -1,6 +1,7 @@
 // "Story time" voice, /api/homfetti-story: POST { op: "speak", lang, text } to listen, or with { id, owner, n } to put it in a letter.
 // Long lines take a while: it works for about 15 seconds, keeps what's ready, and answers { more: true } so the page asks again
 // (Netlify cuts any answer that takes 30). { op: "wake" } gets the voice ready before it's needed.
+// { op: "voices", lang } says which narrators there are; who: "man" picks the second one.
 import { HttpError, hash } from "../lib/homfetti-core.mjs";
 import * as L from "../lib/homfetti-letters.mjs";
 import * as S from "../lib/homfetti-story.mjs";
@@ -28,7 +29,7 @@ async function speak(s, body, ip) {
   let l = null;
   if (body.id) { l = await read(s, body.id); L.canOwn(l, body.owner); if (l.state !== "draft" || !Number.isInteger(body.n) || body.n < 0 || body.n > 98) throw new HttpError(400, "That part can't be added."); }
   await count(s, `n/${d}/tell/${body.id ? body.id : hash("tell:" + d + ip).slice(0, 24)}`, body.id ? 260 : 400);
-  const text = cleanText(body.text), h = hash(S.storyKey(body.lang) + "|" + text);
+  const text = cleanText(body.text), h = hash(S.storyKey(body.lang, body.who) + "|" + text);
   let out = await s.get("tv/" + h, { type: "arrayBuffer" });
   if (!out) {
     const parts = S.breaths(text), done = [];
@@ -40,7 +41,7 @@ async function speak(s, body, ip) {
         let job = making.get(k);
         if (!job) {
           await change(s, (S.narrator() ? "nv/narrator/" : warm() ? "nv/google/" : "nv/story/") + d.slice(0, 7), () => ({ n: 0 }), (c) => { if (c.n + p.text.length > (S.narrator() ? monthly() : warm() ? monthlyGoogle() : S.storyMonthly())) throw new HttpError(429, "The story voice has read all it can this month. Choose My own voice, or Music and words."); c.n += p.text.length; });
-          job = S.tell(p.text, body.lang).then(async (pcm) => { await s.set("tv/" + k, pcm.buffer); await s.setJSON(`y/${end}/${k}`, 1); return pcm.buffer; }).finally(() => making.delete(k));
+          job = S.tell(p.text, body.lang, body.who).then(async (pcm) => { await s.set("tv/" + k, pcm.buffer); await s.setJSON(`y/${end}/${k}`, 1); return pcm.buffer; }).finally(() => making.delete(k));
           job.catch(() => {}); making.set(k, job);
         }
         b = await within(job, t0); if (b === LATE) return json(202, { more: true });
@@ -61,6 +62,7 @@ export default async (req, context) => {
     const text = await req.text(); if (text.length > 8000) throw new HttpError(413, "That's too much text.");
     let body; try { body = JSON.parse(text); } catch { throw new HttpError(400, "Bad request."); }
     if (body?.op === "wake") return await wake(letterStore(), context?.ip || "");
+    if (body?.op === "voices") return json(200, { voices: S.voices(body.lang) });
     if (body?.op !== "speak") throw new HttpError(400, "Bad request.");
     return await speak(letterStore(), body, context?.ip || "");
   } catch (e) {
