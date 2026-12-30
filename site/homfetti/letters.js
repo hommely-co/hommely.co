@@ -480,7 +480,7 @@
   function shelf(x) {
     X = x;
     return h("div", { class: "gshelf lshelf" }, KINDS.map(function (k) {
-      return h("a", { class: "gcard", href: "#/letter/" + k, style: "--g:" + INFO[k].c }, h("span", { class: "mini mini-" + k, "aria-hidden": "true" }, h("i"), h("i"), h("i")), h("div", null, h("b", { text: INFO[k].name }), h("span", { text: INFO[k].blurb })), h("em", { text: "Choose" }));
+      return h("a", { class: "gcard", href: "#/letter/" + k }, h("span", { class: "mini mini-" + k, "aria-hidden": "true" }, h("i"), h("i"), h("i")), h("div", null, h("b", { text: INFO[k].name }), h("span", { text: INFO[k].blurb })), h("em", { text: "Choose" }));
     }));
   }
   function letters() {
@@ -502,7 +502,7 @@
     }
     X.render(h("div", { class: "wrap pad stack" }, h("h1", { text: X.replyTo ? "Send a letter to " + X.replyTo : "Send a letter" }),
       box, X.say("flit", "I'll fly it over with their name on it, and Spark brings back how they felt. Record your voice and nobody needs to know how to read. Pick a letter:"), shelf(X), X.signinHint()));
-    box.before(h("div", { class: "doors sy-doors" }, storyDoor(), h("a", { class: "bigdoor", href: "#/say", style: "--d:var(--teal-d)" }, X.img("pip"), h("b", { text: "Help me say something" }), h("span", { text: "You feel it. I help you find the words." })), h("a", { class: "bigdoor", href: "#/voice-from-home", style: "--d:#7a3b12" }, X.img("flit"), h("b", { text: "A Voice from Home" }), h("span", { text: "One large Play button, and your own voice." })))); rows();
+    box.before(h("div", { class: "doors sy-doors" }, storyDoor(), h("a", { class: "bigdoor calm", href: "#/say" }, X.img("pip"), h("b", { text: "Help me say something" }), h("span", { text: "You feel it. I help you find the words." })), h("a", { class: "bigdoor calm", href: "#/voice-from-home" }, X.img("flit"), h("b", { text: "A Voice from Home" }), h("span", { text: "One large Play button, and your own voice." })))); rows();
     if (list.length) api({ op: "status", letters: list.map(function (s) { return { id: s.id, owner: s.owner }; }) }).then(function (r) { rows(r.letters); }, function () { rows({}); });
   }
 
@@ -794,7 +794,7 @@
     X.render(root);
   }
   // ---------- The story quiz: a few questions, and the story is written ----------
-  function storyDoor() { return h("a", { class: "bigdoor", href: "#/story", style: "--d:linear-gradient(120deg,#55399a,#b0286b)" }, X.img("spark"), h("b", { text: "Create a story with AI" }), h("span", { text: "Answer a few questions, add your photos, and get a beautiful story ready to send." })); }
+  function storyDoor() { return h("a", { class: "bigdoor", href: "#/story", style: "--d:var(--flit-d)" }, X.img("spark"), h("b", { text: "Create a story with AI" }), h("span", { text: "Answer a few questions, add your photos, and get a beautiful story ready to send." })); }
   function quiz() {
     var QKEY = "homfetti:quiz", q = {}, at = 0, pics = X.pics || (X.pics = []);
     try { q = JSON.parse(localStorage.getItem(QKEY)) || {}; } catch (e) {}

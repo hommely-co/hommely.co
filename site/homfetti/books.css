@@ -1,7 +1,7 @@
 /* Homfetti celebration books */
 .bk,.bk .stack,.bk-soonpage{grid-template-columns:minmax(0,1fr)}.bk input,.bk select,.bk textarea{min-width:0;max-width:100%}
 .bk .lead{font-size:clamp(1.1rem,3vw,1.35rem);max-width:46ch}
-.bk-door{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center;text-decoration:none;color:var(--ink);background:var(--pip);border-radius:24px;padding:18px 24px;transition:transform .15s}
+.bk-door{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center;text-decoration:none;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:24px;padding:18px 24px;transition:transform .15s}
 .bk-door:hover{transform:translateY(-2px)}.bk-door b{display:block;font:600 clamp(1.45rem,4.6vw,2rem)/1.1 var(--display)}.bk-door>span:last-child>span{display:block;margin-top:4px;font-weight:500}
 .bk-door:focus-visible{outline:3px solid var(--flit);outline-offset:3px}
 .bk-stack{position:relative;width:92px;height:84px;display:block}
