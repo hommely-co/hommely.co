@@ -175,3 +175,74 @@ a.hw-card:hover,a.hw-card:focus-visible{transform:translateY(-3px);border-color:
   .hw-hint{display:none}
   .hw-cta .btn{flex:1 1 auto;justify-content:center}
 }
+
+/* ---- One colour per service, so nobody mixes them up ---- */
+.hw-svc.hw-hf{--svc:#53379a;--svc-soft:#efe9fa;background:linear-gradient(180deg,#faf8fe,#f1ecfa)}
+.hw-svc.hw-kh{--svc:#1f7a6f;--svc-soft:#e3f3ef;background:linear-gradient(180deg,#f6fcfa,#e9f5f1)}
+.hw-svc.hw-dp{--svc:#8a6a35;--svc-soft:#f4ead6;background:linear-gradient(180deg,#fffcf5,#f6ecd8)}
+.hw-svc .hw-tag{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:999px;background:var(--svc);color:#fff;font:700 .74rem var(--body,system-ui);letter-spacing:.12em;text-transform:uppercase}
+.hw-svc .hw-tag img{width:22px;height:22px;border-radius:50%;background:#fff;padding:1px}
+.hw-svc .hw-tag small{font-weight:600;letter-spacing:.02em;text-transform:none;opacity:.9;font-size:.82rem}
+.hw-svc .hw-head h2{color:var(--svc)}
+.hw-svc .hw-card{border-top:4px solid var(--svc)}
+.hw-svc .hw-card.hw-soon{border-top-style:dashed}
+.hw-svc .hw-card .ic{background:var(--svc-soft)}
+.hw-svc .hw-card .go{color:var(--svc)}
+.hw-svc a.hw-card:hover,.hw-svc a.hw-card:focus-visible{border-color:var(--svc)}
+.hw-svc .hw-cta2 .btn,.hw-svc .hw-notify .btn{background:var(--svc);border-color:var(--svc)}
+.hw-svc .hw-badge{background:var(--svc-soft);color:var(--svc);border-color:transparent}
+.hw-cta .btn.hw-btn-hf{background:#53379a;border-color:#53379a;color:#fff}
+.hw-cta .btn.hw-btn-kh{background:transparent;border-color:#1f7a6f;color:#1f7a6f}
+.hw-chips a[data-who=pip]{border-left:4px solid #53379a}.hw-chips a[data-who=nook]{border-left:4px solid #1f7a6f}.hw-chips a[data-who=flit]{border-left:4px solid #b8955a}.hw-chips a[data-who=spark]{border-left:4px solid var(--evergreen,#1d3b2f)}
+/* the magazine: guides only, clearly separate from the services */
+.hw-mag{background:#fffdf8}
+.hw-mag .hw-card{border-top:4px solid var(--evergreen,#1d3b2f)}
+.hm-shop-off{display:none!important}
+
+/* ---- Hierarchy: products first and largest, then the two apps, then About, then the magazine ---- */
+.hw-feature{padding-block:clamp(44px,7vw,88px)}
+.hw-feature .hw-head h2{font-size:clamp(2rem,4.2vw,3.1rem)}
+.hw-prods{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.hw-prods .hw-prod{padding:26px 24px 24px;gap:8px;border-radius:22px;box-shadow:0 22px 40px -32px rgba(90,60,20,.6)}
+.hw-prods .hw-prod .ic{width:52px;height:52px;font-size:1.6rem;border-radius:16px}
+.hw-prods .hw-prod b{font-size:1.6rem}
+.hw-prods .hw-prod b small{font-size:.62em;color:var(--muted,#6b625a);font-family:var(--body,system-ui);font-weight:600}
+.hw-svc.hw-dp .hw-tag img{border-radius:6px;object-fit:contain}
+.hw-head-c{grid-template-columns:1fr;text-align:left}
+#hw-apps{background:#fffdf8}
+.hw-apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.hw-app{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:start;padding:22px;border-radius:22px;background:var(--app-soft);border:1px solid var(--app-line)}
+.hw-app-hf{--app:#53379a;--app-soft:#f6f2fc;--app-line:#e2d8f4}
+.hw-app-kh{--app:#1f7a6f;--app-soft:#f0f9f6;--app-line:#cfe8e1}
+.hw-app-pic{width:clamp(64px,8vw,96px);height:auto;filter:drop-shadow(0 10px 10px rgba(40,30,60,.15));animation:hw-float 6s ease-in-out infinite}
+.hw-app-kh .hw-app-pic{animation-delay:-3s}
+.hw-app-kind{margin:0;font:700 .72rem var(--body,system-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--app)}
+.hw-app h3{font-family:var(--display,Georgia,serif);font-weight:600;font-size:clamp(1.6rem,2.6vw,2.1rem);color:var(--app);margin:2px 0 6px}
+.hw-app p{margin:0;color:var(--ink,#2b2621);font-size:.98rem}
+.hw-app-go{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.hw-app-go .btn{background:var(--app);border-color:var(--app);color:#fff}
+.hw-app-go .btn.hw-ghost{background:transparent;color:var(--app)}
+.hw-app small{display:block;margin-top:8px;color:var(--muted,#6b625a);font-size:.8rem}
+.hw-aboutsec{background:linear-gradient(180deg,#fbf6ec,#f6efe0)}
+.hw-abgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.hw-ab{display:flex;flex-direction:column;gap:6px;padding:18px;border-radius:18px;background:#fffefa;border:1px solid var(--line,#ecdfc6)}
+.hw-ab .ic{font-size:1.3rem}
+.hw-ab b{font-family:var(--display,Georgia,serif);font-size:1.2rem;color:var(--evergreen,#1d3b2f)}
+.hw-ab span{color:var(--muted,#6b625a);font-size:.92rem}
+.hw-ab a{margin-top:auto;font-weight:700;font-size:.86rem;color:var(--berry,#8e1f2e)}
+.hw-mag{padding-block:clamp(24px,4vw,40px)}
+.hw-magrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 28px;align-items:center}
+.hw-magrow h2{font-family:var(--display,Georgia,serif);font-weight:600;font-size:clamp(1.3rem,2.2vw,1.7rem);color:var(--evergreen,#1d3b2f);margin:2px 0 0}
+.hw-maglinks{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0;justify-content:flex-end}
+.hw-maglinks a{display:inline-block;padding:7px 13px;border-radius:999px;border:1px solid var(--line,#ecdfc6);background:#fffefa;color:var(--ink,#2b2621);font:600 .86rem var(--body,system-ui);text-decoration:none}
+.hw-maglinks a:hover,.hw-maglinks a:focus-visible{border-color:var(--gold,#b8955a)}
+.hw-maglinks a.hw-magall{border-color:transparent;background:none;color:var(--berry,#8e1f2e)}
+.hw-magrow .hw-note{grid-column:1/-1;margin-top:4px}
+@media (max-width:980px){.hw-prods{grid-template-columns:1fr}.hw-abgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.hw-apps{grid-template-columns:1fr}.hw-magrow{grid-template-columns:1fr}.hw-maglinks{justify-content:flex-start}}
+@media (max-width:520px){.hw-abgrid{grid-template-columns:1fr}.hw-app{grid-template-columns:1fr}.hw-app-pic{width:64px}}
+/* the site-wide product recommendations (hm-reco.js) stay on magazine pages, not on the homepage */
+.hmr{display:none!important}
+.mag-issue{display:none}
+.hw-svc.hw-dp .hw-badge{color:#5a431d;background:#f1e5cc}
+@media (max-width:600px){.hw-head{grid-template-columns:1fr;gap:10px}.hw-mascot{width:72px}.hw-mascot.duo img{width:60px}.hw-head .hw-cta2{grid-column:auto}}

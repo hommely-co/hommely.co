@@ -16,21 +16,21 @@
   var track = function (what) { try { if (window.gtag) gtag("event", "hw_character", { character: what }); } catch (e) {} };
 
   var SAY = es ? {
-    welcome: ["¡Hola, soy Spark!", "Bienvenido a Hommely. Toca a cualquiera de nosotros para ver por dónde empezar.", null, null],
-    spark: ["Spark, tu guía", "Hommely reúne herramientas digitales, recuerdos en familia y servicios útiles. ¿Por dónde empezamos?", "Ver lo que estamos creando", "#hw-products"],
-    pip: ["Pip, de Homfetti", "Cartas con tu voz, tarjetas animadas, invitaciones y juegos en familia. Empezar es gratis.", "Abrir Homfetti", "https://hommely.co/homfetti/"],
+    welcome: ["¡Hola, soy Spark!", "Bienvenido a Hommely. Creamos productos digitales propios para tu hogar y tu familia. Toca a cualquiera de nosotros.", null, null],
+    spark: ["Spark, tu guía", "Hommely crea sus propios productos digitales: Estrena tu Casa, Home Passport y Hommely Abroad. Están en desarrollo.", "Ver nuestros productos", "#hw-products"],
+    pip: ["Pip, de Homfetti", "Homfetti es la app de celebraciones de Hommely: invitaciones, juegos, cartas de voz y amigo secreto. Empezar es gratis.", "Abrir la app Homfetti", "https://hommely.co/homfetti/"],
     env: ["¡Una carta para ti!", "En Homfetti puedes grabar tu voz y enviarla como una carta que suena al abrirla.", "Enviar una carta", "https://hommely.co/homfetti/#/letters"],
-    flit: ["Flit, el explorador", "Vuelo hacia lo nuevo: Estrena tu Casa, Home Passport y Hommely Abroad. Todavía están en desarrollo.", "Ver los productos", "#hw-products"],
-    nook: ["Nook, de Knook Hub", "¿Necesitas ayuda en casa? Knook Hub te conecta con proveedores de servicios independientes.", "Ir a Knook Hub", "https://hommelyhub.com/"],
+    flit: ["Flit, el explorador", "¿Vives entre países? Hommely Abroad te ayudará a administrar un hogar a distancia. Todavía está en desarrollo.", "Ver Hommely Abroad", "#hw-products"],
+    nook: ["Nook, de Knook Hub", "Knook Hub es la app de Hommely para encontrar proveedores independientes de servicios para el hogar.", "Abrir la app Knook Hub", "https://hommelyhub.com/es/"],
     lamp: ["Mucho mejor.", "Una buena luz cambia una habitación. Hay más ideas en la revista.", "Leer la revista", "https://hommely.co/guides"],
     pause: "Pausar animación", play: "Reanudar animación", close: "Cerrar", hint: "Toca a los personajes",
   } : {
-    welcome: ["Hi, I'm Spark!", "Welcome to Hommely. Tap any of us to find where to start.", null, null],
-    spark: ["Spark, your guide", "Hommely brings together clever digital tools, family memories and useful services. Where shall we start?", "See what we're building", "#hw-products"],
-    pip: ["Pip, from Homfetti", "Letters that talk, animated cards, invitations and family games. Free to start.", "Open Homfetti", "https://hommely.co/homfetti/"],
+    welcome: ["Hi, I'm Spark!", "Welcome to Hommely. We make our own digital products for home and family. Tap any of us to explore.", null, null],
+    spark: ["Spark, your guide", "Hommely makes its own digital products: the Move-In Kit, Home Passport and Hommely Abroad. They're in development.", "See our products", "#hw-products"],
+    pip: ["Pip, from Homfetti", "Homfetti is Hommely's celebration app: invitations, games, Voice Letters and Secret Santa. Free to start.", "Open the Homfetti app", "https://hommely.co/homfetti/"],
     env: ["A letter for you!", "With Homfetti you can record your voice and send it as a letter that plays when it's opened.", "Send a letter", "https://hommely.co/homfetti/#/letters"],
-    flit: ["Flit, the explorer", "I'm flying toward what's new: the Move-In Kit, Home Passport and Hommely Abroad. They're still in development.", "See the products", "#hw-products"],
-    nook: ["Nook, from Knook Hub", "Need a hand at home? Knook Hub connects you with independent service providers.", "Go to Knook Hub", "https://hommelyhub.com/"],
+    flit: ["Flit, the explorer", "Living between countries? Hommely Abroad will help you run a home from far away. It's still in development.", "See Hommely Abroad", "#hw-products"],
+    nook: ["Nook, from Knook Hub", "Knook Hub is Hommely's marketplace app for independent home service providers.", "Open the Knook Hub app", "https://hommelyhub.com/en/"],
     lamp: ["Much better.", "Good light changes a room. There are more ideas in the magazine.", "Read the magazine", "https://hommely.co/guides"],
     pause: "Pause animation", play: "Play animation", close: "Close", hint: "Tap the characters",
   };
