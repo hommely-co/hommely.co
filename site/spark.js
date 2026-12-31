@@ -14,15 +14,15 @@
     open: 'Spark, ask for an idea', close: 'Close', found: 'Ooh, I found one!'
   };
   const IDEAS = es ? [
-    ['Regalos de Navidad para todos', '/es/christmas-gifts'],
+    ['Ideas para una casa más ordenada', '/es/for-home'],
     ['Ideas para ella', '/es/for-her'],
     ['Ideas para él', '/es/for-him'],
     ['Cosas lindas para la casa', '/es/for-home'],
     ['Un espacio que enamora', '/es/room-to-wow'],
     ['Toda la tienda', '/es/shop']
   ] : [
-    ['Stocking stuffers under $25', '/stocking-stuffers-under-25'],
-    ['Secret Santa gifts under $30', '/secret-santa-gifts-under-30'],
+    ['Organize everything, one drawer at a time', '/organize-everything'],
+    ['Everyday problem solvers', '/everyday-problem-solvers'],
     ['Kitchen gadgets actually worth buying', '/kitchen-gadgets-worth-buying'],
     ['Stop the draft under your door', '/how-to-stop-a-draft-under-a-door'],
     ['A 20-minute fridge reset', '/fridge-organization-reset'],
@@ -32,7 +32,7 @@
     ['Home office upgrades under $100', '/home-office-upgrades-under-100'],
     ['Winter-proof your home', '/winter-proof-your-home'],
     ['Gifts for her under $50', '/gifts-for-her-under-50'],
-    ['Declutter before the holidays', '/declutter-before-the-holidays']
+    ['Dry winter skin: what actually helps', '/dry-winter-skin']
   ];
 
   const css = `
