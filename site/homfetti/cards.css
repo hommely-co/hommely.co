@@ -33,3 +33,17 @@
 .carding .lt-scene{padding:0;overflow:hidden;margin-top:4px}.carding .lt-cast{display:none}
 .s-card{height:100%;margin:0;animation:turn 1.4s ease-out}
 .mini-card{border-radius:14px;overflow:hidden;background:linear-gradient(#1a2a6c,#8b86c4)}.mini-card i:nth-child(1){left:-10%;right:-10%;bottom:-34px;height:62px;width:auto;border-radius:50%}.mini-card i:nth-child(2){left:12px;top:10px;width:22px;height:22px;border-radius:50%;background:#ffe9a8}.mini-card i:nth-child(3){right:18px;bottom:16px;width:40px;height:56px;border-radius:0;background:#1f6b4b;clip-path:polygon(50% 0,100% 100%,0 100%)}
+
+/* new scenes: balloons, candles, waves, boat, lanterns, fireworks */
+.cd-bal{animation:cdpop .8s var(--d) cubic-bezier(.3,1.7,.5,1) both,cdfloat 4s calc(var(--d) + 1s) ease-in-out infinite}@keyframes cdfloat{50%{transform:translateY(-12px)}}
+.cd-flame{animation:cdpop .6s var(--d) both,cdflick .25s calc(var(--d) + .6s) ease-in-out infinite alternate}@keyframes cdflick{to{transform:scale(.88,1.08)}}
+.cd-gift{animation:none}
+.cd-wave{animation:cdwave 6s var(--d) linear infinite}@keyframes cdwave{to{transform:translateX(100px)}}
+.cd-boat{animation:cdboat 4s ease-in-out infinite,cdsail 30s linear infinite alternate}@keyframes cdboat{50%{transform:translateY(-5px) rotate(-2deg)}}@keyframes cdsail{to{translate:120px 0}}
+.cd-umb{animation:cdpop 1s 5s cubic-bezier(.3,1.6,.5,1) both}
+.cd-lantern{animation:cdrisel var(--t) var(--d) linear infinite both}@keyframes cdrisel{0%{transform:translateY(0);opacity:0}10%{opacity:1}100%{transform:translate(30px,-720px);opacity:.2}}
+.cd-shoot{opacity:0;animation:cdshoot 7s 6s ease-out infinite}@keyframes cdshoot{0%{opacity:0;transform:translate(0,0)}5%{opacity:1}15%{opacity:0;transform:translate(160px,60px)}100%{opacity:0}}
+.cd-burst{opacity:0;animation:cdburst 4.5s var(--d) ease-out infinite}@keyframes cdburst{0%{opacity:0;transform:scale(.1)}8%{opacity:1}40%{opacity:1;transform:scale(1)}70%{opacity:0;transform:scale(1.15)}100%{opacity:0}}
+.cd-beach .cd-words{color:#0f3d66;text-shadow:0 0 14px #fff,0 0 4px #fff}
+.cd-birthday .cd-words{color:#7a1f3d;text-shadow:0 0 14px #fff,0 0 4px #fff}
+.cd-birthday .cd-spark{right:10%;top:28%}.cd-beach .cd-flit{left:40%;top:30%}

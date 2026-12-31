@@ -46,9 +46,17 @@
       me.t = setTimeout(feed, 500);
     })();
   }
+  var FILES = { ride: "/homfetti/music/happy-little-ride.mp3" }, decoded = {}; // songs recorded as files, owned by Hommely
+  function song(ac, name, quiet) {
+    var me = { out: ac.createGain(), t: 0, src: null }; me.out.gain.value = (quiet || .5) * 1.4; me.out.connect(ac.destination); playing = me;
+    (decoded[name] || (decoded[name] = fetch(FILES[name]).then(function (r) { return r.arrayBuffer(); }).then(function (b) { return new Promise(function (ok, no) { ac.decodeAudioData(b, ok, no); }); })))
+      .then(function (buf) { if (playing !== me) return; var src = ac.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(me.out); src.start(); me.src = src; })
+      .catch(function () { decoded[name] = null; });
+  }
   function music(ac, name, quiet) {
-    if (playing) { var old = playing; playing = null; clearTimeout(old.t); try { old.out.gain.setTargetAtTime(0, ac.currentTime, .15); } catch (e) {} setTimeout(function () { try { old.out.disconnect(); } catch (e) {} }, 900); }
+    if (playing) { var old = playing; playing = null; clearTimeout(old.t); if (old.src) { try { old.src.stop(ac.currentTime + 1); } catch (e) {} } try { old.out.gain.setTargetAtTime(0, ac.currentTime, .15); } catch (e) {} setTimeout(function () { try { old.out.disconnect(); } catch (e) {} }, 900); }
     if (name === "film" && ac) return film(ac, quiet);
+    if (FILES[name] && ac) return song(ac, name, quiet);
     var T = TUNES[name]; if (!T || !ac) return;
     var out = ac.createGain(), echo = ac.createDelay(1), back = ac.createGain(), me = { out: out, t: 0 };
     out.gain.value = quiet || .5; echo.delayTime.value = .31; back.gain.value = .26;
@@ -128,6 +136,56 @@
       for (i = 0; i < 54; i++) s += '<circle class="cd-snow" style="--d:-' + r(0, 14).toFixed(1) + "s;--t:" + r(8, 15).toFixed(1) + "s;--x:" + r(-40, 40).toFixed(0) + 'px" cx="' + r(0, 400).toFixed(0) + '" cy="-8" r="' + r(1.2, 4.2).toFixed(1) + '" fill="#fff" opacity="' + r(.6, 1).toFixed(2) + '"/>';
       return s;
     },
+    birthday: function () {
+      var s = "", i, C = ["#e8443a", "#f5ba45", "#2a9d8f", "#7b5cc4", "#ef7fa8", "#5aa7ff"];
+      s += '<defs><linearGradient id="cb1" x2="0" y2="1"><stop stop-color="#ffe7c7"/><stop offset=".72" stop-color="#ffd2b0"/><stop offset=".721" stop-color="#e2a877"/><stop offset="1" stop-color="#c98a5a"/></linearGradient><radialGradient id="cb2"><stop stop-color="#fff3b8"/><stop offset="1" stop-color="#fff3b8" stop-opacity="0"/></radialGradient></defs><rect width="400" height="640" fill="url(#cb1)"/>';
+      for (i = 0; i < 2; i++) { var y0 = 40 + i * 46, pts = ""; for (var k = 0; k < 11; k++) { var x = k * 40, yy = y0 + Math.sin(k / 10 * Math.PI) * 30; pts += '<path d="M' + x + " " + yy + "l32 2-15 26z" + '" fill="' + C[(k + i) % 6] + '"/>'; } s += '<path d="M0 ' + y0 + "Q200 " + (y0 + 64) + " 400 " + y0 + '" fill="none" stroke="#a87a54" stroke-width="2"/>' + pts; }
+      [[56, 230, 0], [102, 196, 1], [300, 206, 2], [348, 240, 3], [150, 250, 4], [252, 236, 5], [26, 300, 2], [376, 310, 0]].forEach(function (b, k) { s += '<g class="cd-bal" style="--d:' + (3 + k * .6) + 's"><path d="M' + b[0] + " " + (b[1] + 34) + "q-8 40 4 90" + '" stroke="#a87a54" fill="none" stroke-width="1.5"/><ellipse cx="' + b[0] + '" cy="' + b[1] + '" rx="26" ry="32" fill="' + C[b[2]] + '"/><ellipse cx="' + (b[0] - 9) + '" cy="' + (b[1] - 12) + '" rx="6" ry="9" fill="#fff" opacity=".45"/><path d="M' + (b[0] - 4) + " " + (b[1] + 31) + "h8l-4 6z" + '" fill="' + C[b[2]] + '"/></g>'; });
+      s += '<g transform="translate(200 470)"><rect x="-120" y="40" width="240" height="14" rx="6" fill="#8a5636"/><rect x="-90" y="-10" width="180" height="52" rx="10" fill="#fff6e8"/><path d="M-90 4q22 18 45 0t45 0 45 0 45 0V0q0-10-10-10H-80q-10 0-10 10z" fill="#f08a9a"/><rect x="-62" y="-54" width="124" height="46" rx="9" fill="#fff6e8"/><path d="M-62-42q15 13 31 0t31 0 31 0 31 0v-4q0-8-8-8H-54q-8 0-8 8z" fill="#f5ba45"/>';
+      [-40, -14, 14, 40].forEach(function (x, k) { s += '<rect x="' + (x - 3) + '" y="-82" width="6" height="28" rx="2" fill="' + C[k + 1] + '"/><g class="cd-flame" style="--d:' + (6 + k * .5) + 's"><circle cx="' + x + '" cy="-92" r="16" fill="url(#cb2)"/><path d="M' + x + " -100q8 9 0 15q-8-6 0-15z" + '" fill="#ff9d2e"/></g>'; });
+      s += '</g><g class="cd-gift" transform="translate(50 470)"><rect width="56" height="46" fill="#5aa7ff"/><path d="M24 0h8v46h-8zM0 18h56v8H0z" fill="#ffe08a"/></g><g class="cd-gift" transform="translate(300 476)"><rect width="50" height="40" fill="#ef7fa8"/><path d="M21 0h8v40h-8z" fill="#fff"/></g>';
+      for (i = 0; i < 46; i++) s += '<rect class="cd-snow" style="--d:-' + r(0, 14).toFixed(1) + "s;--t:" + r(7, 13).toFixed(1) + "s;--x:" + r(-40, 40).toFixed(0) + 'px" x="' + r(0, 400).toFixed(0) + '" y="-8" width="6" height="10" rx="1" fill="' + C[i % 6] + '"/>';
+      return s;
+    },
+    beach: function () {
+      var s = "", i;
+      s += '<defs><linearGradient id="cs1" x2="0" y2="1"><stop stop-color="#5fb8ec"/><stop offset=".55" stop-color="#bfe6f6"/><stop offset="1" stop-color="#ffe6bd"/></linearGradient><radialGradient id="cs2"><stop stop-color="#fff6c4"/><stop offset=".4" stop-color="#ffe28a" stop-opacity=".55"/><stop offset="1" stop-color="#ffe28a" stop-opacity="0"/></radialGradient><linearGradient id="cs3" x2="0" y2="1"><stop stop-color="#2f9bc0"/><stop offset="1" stop-color="#1c6f9a"/></linearGradient></defs><rect width="400" height="640" fill="url(#cs1)"/>';
+      s += '<g class="cd-sun"><circle cx="300" cy="140" r="120" fill="url(#cs2)"/><circle cx="300" cy="140" r="40" fill="#ffd34d"/></g>';
+      [[40, 80, .9, 0], [210, 60, .7, -12]].forEach(function (c) { s += '<g class="cd-cloud" style="--d:' + c[3] + 's"><g transform="translate(' + c[0] + " " + c[1] + ") scale(" + c[2] + ')" fill="#fff"><ellipse cx="40" cy="22" rx="46" ry="17"/><circle cx="26" cy="12" r="17"/><circle cx="52" cy="6" r="22"/></g></g>'; });
+      s += '<rect y="330" width="400" height="170" fill="url(#cs3)"/>';
+      for (i = 0; i < 4; i++) s += '<path class="cd-wave" style="--d:-' + i * 1.5 + 's" d="M-60 ' + (350 + i * 34) + "q25-10 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0" + '" stroke="#e6f6fb" stroke-width="3" fill="none" opacity=".75"/>';
+      s += '<g class="cd-boat"><path d="M120 344h70l-12 18h-46z" fill="#e8443a"/><path d="M156 342V286l32 54z" fill="#fff6e2"/><path d="M150 342v-46l-24 44z" fill="#ffe1a8"/></g>';
+      [[70, 210, 13], [150, 240, 17], [250, 200, 21]].forEach(function (b, k) { s += '<g class="cd-fly" style="--d:' + b[2] + "s;--t:" + (10 + k * 2) + 's"><path d="M' + b[0] + " " + b[1] + "q10-10 20 0q10-10 20 0" + '" stroke="#24324a" stroke-width="3" fill="none" stroke-linecap="round"/></g>'; });
+      s += '<path d="M0 480q120-30 240-6t160-4V640H0z" fill="#f4d79e"/><path d="M0 520q150-24 260-4t140 2V640H0z" fill="#f8e2b3"/>';
+      s += '<g transform="translate(70 470)"><path d="M0 0V-110" stroke="#7a5236" stroke-width="6"/><path d="M0-110q-60-6-74 26 74-14 74-26zM0-110q60-6 74 26-74-14-74-26zM0-110q-28-34-70-26 54 8 70 26zM0-110q28-34 70-26-54 8-70 26z" fill="#3f9a5c"/></g>';
+      s += '<g class="cd-umb" transform="translate(290 520)"><path d="M0 0V-96" stroke="#fff" stroke-width="5"/><path d="M-70-90Q0-150 70-90z" fill="#e8443a"/><path d="M-35-90Q0-150 0-90zM35-90Q0-150 0-90z" fill="#fff" opacity=".85"/></g><rect x="236" y="520" width="80" height="12" rx="6" fill="#5aa7ff"/>';
+      [[130, 560, "#ef7fa8"], [180, 590, "#f5ba45"], [350, 580, "#fff"]].forEach(function (c, k) { s += '<g class="cd-ball" style="--d:' + (8 + k) + 's"><path d="M' + c[0] + " " + c[1] + "q-12-2-12-12 0-10 12-10 12 0 12 10 0 10-12 12z" + '" fill="' + c[2] + '"/></g>'; });
+      return s;
+    },
+    stars: function () {
+      var s = "", i;
+      s += '<defs><linearGradient id="cn1" x2="0" y2="1"><stop stop-color="#0b1236"/><stop offset=".6" stop-color="#3a2a6b"/><stop offset="1" stop-color="#7b4f8f"/></linearGradient><radialGradient id="cn2"><stop stop-color="#fff6d6"/><stop offset=".35" stop-color="#fff1c4" stop-opacity=".5"/><stop offset="1" stop-color="#fff1c4" stop-opacity="0"/></radialGradient><radialGradient id="cn3"><stop stop-color="#ffd27a"/><stop offset="1" stop-color="#ff9d4a"/></radialGradient></defs><rect width="400" height="640" fill="url(#cn1)"/>';
+      for (i = 0; i < 70; i++) s += '<circle class="cd-tw" style="--d:' + r(0, 4).toFixed(1) + 's" cx="' + r(4, 396).toFixed(0) + '" cy="' + r(4, 380).toFixed(0) + '" r="' + r(.6, 2.2).toFixed(1) + '" fill="#fff"/>';
+      s += '<path class="cd-shoot" d="M60 60l70 26" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>';
+      s += '<g class="cd-moon"><circle cx="300" cy="110" r="96" fill="url(#cn2)"/><circle cx="300" cy="110" r="32" fill="#fff8df"/><circle cx="312" cy="102" r="28" fill="#1a1d4a" opacity=".92"/></g>';
+      s += '<path d="M0 470Q100 420 210 452T400 430V640H0z" fill="#2a2556"/>' + house(40, 470, 64, 50, "#d8c3a5", "#6b3f5a", 6) + house(270, 458, 74, 56, "#c9a37f", "#4f3a63", 7.5);
+      s += '<path d="M0 540Q140 500 260 524T400 512V640H0z" fill="#1c1a40"/>';
+      for (i = 0; i < 9; i++) s += '<g class="cd-lantern" style="--d:' + (4 + i * 1.6).toFixed(1) + "s;--t:" + r(14, 20).toFixed(1) + 's"><g transform="translate(' + r(30, 370).toFixed(0) + ' 640)"><circle r="20" fill="#ffb347" opacity=".25"/><path d="M-9-12h18l-3 22h-12z" fill="url(#cn3)"/><path d="M-4 10h8v4h-8z" fill="#7a4a2c"/></g></g>';
+      return s;
+    },
+    fireworks: function () {
+      var s = "", i, C = ["#ffd34d", "#ef7fa8", "#5aa7ff", "#7bd0a0", "#e8443a", "#c9a6ff"];
+      s += '<defs><linearGradient id="cf1" x2="0" y2="1"><stop stop-color="#070b26"/><stop offset=".7" stop-color="#1d2357"/><stop offset="1" stop-color="#3a2f6b"/></linearGradient></defs><rect width="400" height="640" fill="url(#cf1)"/>';
+      for (i = 0; i < 40; i++) s += '<circle class="cd-tw" style="--d:' + r(0, 4).toFixed(1) + 's" cx="' + r(4, 396).toFixed(0) + '" cy="' + r(4, 300).toFixed(0) + '" r="' + r(.6, 1.6).toFixed(1) + '" fill="#fff"/>';
+      [[100, 150, 0, 4], [290, 110, 1, 5.5], [200, 230, 2, 7], [70, 290, 3, 8.5], [330, 260, 4, 10], [170, 100, 5, 11.5]].forEach(function (f) {
+        var g = '<g class="cd-burst" style="--d:' + f[3] + 's"><g transform="translate(' + f[0] + " " + f[1] + ')">';
+        for (var a = 0; a < 16; a++) { var an = a / 16 * Math.PI * 2; g += '<path d="M' + (Math.cos(an) * 12).toFixed(1) + " " + (Math.sin(an) * 12).toFixed(1) + "L" + (Math.cos(an) * 54).toFixed(1) + " " + (Math.sin(an) * 54).toFixed(1) + '" stroke="' + C[f[2]] + '" stroke-width="3" stroke-linecap="round"/><circle cx="' + (Math.cos(an) * 60).toFixed(1) + '" cy="' + (Math.sin(an) * 60).toFixed(1) + '" r="2.6" fill="' + C[(f[2] + 2) % 6] + '"/>'; }
+        s += g + '<circle r="8" fill="#fff"/></g></g>';
+      });
+      var x = 0, k = 0; while (x < 400) { var w = 34 + (k * 17) % 30, ht = 90 + (k * 53) % 120; s += '<rect x="' + x + '" y="' + (560 - ht) + '" width="' + w + '" height="' + (ht + 80) + '" fill="' + (k % 2 ? "#141a3f" : "#1b2250") + '"/>'; for (var yy = 572 - ht; yy < 550; yy += 18) for (var xx = x + 6; xx < x + w - 8; xx += 12) if ((xx + yy + k) % 3) s += '<g class="cd-win" style="--d:' + r(2, 14).toFixed(1) + 's"><rect x="' + xx + '" y="' + yy + '" width="6" height="8" fill="#2b2f52"/><rect class="lit" x="' + xx + '" y="' + yy + '" width="6" height="8" fill="#ffd873"/></g>'; x += w + 2; k++; }
+      s += '<rect y="600" width="400" height="40" fill="#0d1130"/>';
+      return s;
+    },
     garden: function () {
       var s = "", i, C = ["#e8664f", "#f5ba45", "#7b5cc4", "#ef7fa8", "#fff"], F = [[34, 560, 1.1, 120], [84, 592, .9, 96], [128, 556, 1.25, 150], [176, 600, .85, 90], [222, 566, 1.15, 134], [270, 598, .95, 100], [318, 560, 1.2, 146], [366, 590, 1, 112]];
       s += '<defs><linearGradient id="cg1" x2="0" y2="1"><stop stop-color="#7cc4ec"/><stop offset=".7" stop-color="#fbe3c2"/><stop offset="1" stop-color="#ffd0ae"/></linearGradient><radialGradient id="cg2"><stop stop-color="#fff3b8"/><stop offset=".4" stop-color="#ffe28a" stop-opacity=".55"/><stop offset="1" stop-color="#ffe28a" stop-opacity="0"/></radialGradient><linearGradient id="cg3" x2="0" y2="1"><stop stop-color="#9ccf6c"/><stop offset="1" stop-color="#4f9350"/></linearGradient></defs><rect width="400" height="640" fill="url(#cg1)"/>';
@@ -152,7 +210,7 @@
     pic.innerHTML = '<svg viewBox="0 0 400 640" preserveAspectRatio="xMidYMax slice">' + SCENE[name]() + "</svg>";
     box.append(pic, h("div", { class: "cd-flit" }, img("flit")), h("div", { class: "cd-pip" }, img("pip")), h("div", { class: "cd-spark" }, img("spark")), h("div", { class: "cd-words", text: greeting }));
     // Little surprises: touch anything in the picture
-    pic.addEventListener("click", function (e) { var g = e.target.closest(".cd-win,.cd-bell,.cd-ball,.cd-bloom,.cd-top,.cd-sun,.cd-moon"); if (g) { g.classList.remove("cd-hop"); void g.getBoundingClientRect(); g.classList.add("cd-hop"); } tap(!!g); });
+    pic.addEventListener("click", function (e) { var g = e.target.closest(".cd-win,.cd-bell,.cd-ball,.cd-bloom,.cd-top,.cd-sun,.cd-moon,.cd-bal,.cd-flame,.cd-gift,.cd-umb,.cd-boat,.cd-lantern,.cd-burst"); if (g) { g.classList.remove("cd-hop"); void g.getBoundingClientRect(); g.classList.add("cd-hop"); } tap(!!g); });
     return box;
   }
   // ---------- Places for a story: small painted pictures of a house, a town, a backyard... ----------
@@ -178,5 +236,5 @@
     d.innerHTML = '<svg viewBox="0 0 320 180"><defs><linearGradient id="pl-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc7df"/><stop offset=".7" stop-color="#fde3b8"/></linearGradient><linearGradient id="pl-night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2b5e"/><stop offset="1" stop-color="#4a5f9a"/></linearGradient></defs><rect width="320" height="180" fill="url(#pl-sky)"/><circle cx="272" cy="36" r="17" fill="#fff0b8"/><g class="pl-cloud" fill="#fff" opacity=".85"><ellipse cx="70" cy="32" rx="24" ry="8"/><ellipse cx="84" cy="26" rx="15" ry="8"/></g>' + (/sea|kitchen|night|snow|party/.test(spot) ? "" : '<path d="M0 134q70-38 150-14t170-8v68H0z" fill="#a9c98c"/><path d="M0 152q90-12 170-2t150-4v34H0z" fill="#86b36f"/>') + SPOT[spot]() + "</svg>";
     return d;
   }
-  window.HomfettiCards = { place: place, build: build, music: music, names: { winter: "Christmas village", garden: "Garden in bloom" }, tunes: { hommely: "Hommely theme", bus: "Road trip", bunny: "Bunny hop", hop: "Hop along", saints: "Marching band", susanna: "Sunny day", happy: "Happy beat", party: "Celebration", birthday: "Happy Birthday", mozart: "Bright classical (Mozart)", canon: "Calm (Canon)", winter: "Silent Night", garden: "Lullaby", none: "No music" }, ms: 30000 };
+  window.HomfettiCards = { place: place, build: build, music: music, names: { winter: "Christmas village", garden: "Garden in bloom", birthday: "Birthday party", beach: "Summer beach", stars: "Starry night", fireworks: "Fireworks" }, sceneTune: { winter: "winter", garden: "garden", birthday: "birthday", beach: "bus", stars: "canon", fireworks: "party" }, tunes: { ride: "Happy little ride", hommely: "Hommely theme", bus: "Road trip", bunny: "Bunny hop", hop: "Hop along", saints: "Marching band", susanna: "Sunny day", happy: "Happy beat", party: "Celebration", birthday: "Happy Birthday", mozart: "Bright classical (Mozart)", canon: "Calm (Canon)", winter: "Silent Night", garden: "Lullaby", none: "No music" }, ms: 30000 };
 })();
