@@ -16,8 +16,8 @@
   var track = function (what) { try { if (window.gtag) gtag("event", "hw_character", { character: what }); } catch (e) {} };
 
   var SAY = es ? {
-    welcome: ["¡Hola, soy Spark!", "Bienvenido a Hommely. Creamos productos digitales propios para tu hogar y tu familia. Toca a cualquiera de nosotros.", null, null],
-    spark: ["Spark, tu guía", "Hommely crea sus propios productos digitales: Estrena tu Casa, Home Passport y Hommely Abroad. Están en desarrollo.", "Ver nuestros productos", "#hw-products"],
+    welcome: ["¡Hola, soy Spark!", "Bienvenido a Hommely. Creamos herramientas y soluciones para tu hogar y tu familia. Toca a cualquiera de nosotros.", null, null],
+    spark: ["Spark, tu guía", "Hommely crea herramientas y soluciones: Estrena tu Casa, Home Passport y Hommely Abroad. Están en desarrollo.", "Ver herramientas y soluciones", "#hw-products"],
     pip: ["Pip, de Homfetti", "Homfetti es la app de celebraciones de Hommely: invitaciones, juegos, cartas de voz y amigo secreto. Empezar es gratis.", "Abrir la app Homfetti", "https://hommely.co/homfetti/"],
     env: ["¡Una carta para ti!", "En Homfetti puedes grabar tu voz y enviarla como una carta que suena al abrirla.", "Enviar una carta", "https://hommely.co/homfetti/#/letters"],
     flit: ["Flit, el explorador", "¿Vives entre países? Hommely Abroad te ayudará a administrar un hogar a distancia. Todavía está en desarrollo.", "Ver Hommely Abroad", "#hw-products"],
@@ -25,8 +25,8 @@
     lamp: ["Mucho mejor.", "Una buena luz cambia una habitación. Hay más ideas en la revista.", "Leer la revista", "https://hommely.co/guides"],
     pause: "Pausar animación", play: "Reanudar animación", close: "Cerrar", hint: "Toca a los personajes",
   } : {
-    welcome: ["Hi, I'm Spark!", "Welcome to Hommely. We make our own digital products for home and family. Tap any of us to explore.", null, null],
-    spark: ["Spark, your guide", "Hommely makes its own digital products: the Move-In Kit, Home Passport and Hommely Abroad. They're in development.", "See our products", "#hw-products"],
+    welcome: ["Hi, I'm Spark!", "Welcome to Hommely. We make tools and solutions for home and family. Tap any of us to explore.", null, null],
+    spark: ["Spark, your guide", "Hommely makes tools and solutions: the Move-In Kit, Home Passport and Hommely Abroad. They're in development.", "See Tools & Solutions", "#hw-products"],
     pip: ["Pip, from Homfetti", "Homfetti is Hommely's celebration app: invitations, games, Voice Letters and Secret Santa. Free to start.", "Open the Homfetti app", "https://hommely.co/homfetti/"],
     env: ["A letter for you!", "With Homfetti you can record your voice and send it as a letter that plays when it's opened.", "Send a letter", "https://hommely.co/homfetti/#/letters"],
     flit: ["Flit, the explorer", "Living between countries? Hommely Abroad will help you run a home from far away. It's still in development.", "See Hommely Abroad", "#hw-products"],
