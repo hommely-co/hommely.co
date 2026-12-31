@@ -4,8 +4,8 @@ import { HttpError, id, hash } from "./homfetti-core.mjs";
 
 export const TEMPLATES = ["card", "classic", "voice", "video", "reel", "album", "chronicle"];
 export const COLORS = ["rose", "night", "sunny", "lilac"];
-export const SCENES = ["winter", "garden"];
-export const TUNES = ["hommely", "bus", "bunny", "hop", "saints", "susanna", "happy", "party", "birthday", "mozart", "elise", "canon", "winter", "garden", "none"]; // music the sender picks for a card, reel or album
+export const SCENES = ["winter", "garden", "birthday", "beach", "stars", "fireworks"];
+export const TUNES = ["ride", "hommely", "bus", "bunny", "hop", "saints", "susanna", "happy", "party", "birthday", "mozart", "elise", "canon", "winter", "garden", "none"]; // music the sender picks for a card, reel or album
 export const SPOTS = ["house", "apartment", "town", "backyard", "farm", "sea", "kitchen", "park", "night", "snow", "party"];
 export const READERS = ["quiet", "pip", "own", "flit", "spark", "woman", "man", "story", "me"];
 export const LANGS = ["en", "es", "fr"];
