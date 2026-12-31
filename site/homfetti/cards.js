@@ -1,17 +1,19 @@
 /* Homfetti animated cards: small painted scenes that come to life with soft music, drawn here in SVG.
-   Melodies are old enough to belong to everyone: Silent Night (Gruber, 1818) and Brahms' Lullaby (1868). */
+   Melodies are old enough to belong to everyone: Silent Night (Gruber, 1818), Brahms' Lullaby (1868), Eine kleine Nachtmusik (Mozart, 1787) and Für Elise (Beethoven, 1810). */
 (function () {
   "use strict";
   // ---------- Music box ----------
   var N = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-  function hz(n) { var m = /^([A-G])(\d)$/.exec(n); return 440 * Math.pow(2, (N[m[1]] + (+m[2] + 1) * 12 - 69) / 12); }
-  var CH = { C: ["C3", "G3", "E4"], G: ["G2", "D3", "B3"], F: ["F2", "C3", "A3"], a: ["A2", "E3", "C4"], e: ["E3", "B3", "G4"] };
+  function hz(n) { var m = /^([A-G])(#?)(\d)$/.exec(n); return 440 * Math.pow(2, (N[m[1]] + (m[2] ? 1 : 0) + (+m[3] + 1) * 12 - 69) / 12); }
+  var CH = { C: ["C3", "G3", "E4"], G: ["G2", "D3", "B3"], F: ["F2", "C3", "A3"], a: ["A2", "E3", "C4"], e: ["E3", "B3", "G4"], D: ["D3", "A3", "F#4"], E: ["E3", "G#3", "B3"] };
   var TUNES = {
     // For invitations: Ode to Joy (Beethoven, 1824), Happy Birthday (Hill, 1893) and the Canon in its simplest form (Pachelbel, about 1690).
     party: { beat: .36, bar: 4, notes: "E4 1 E4 1 F4 1 G4 1 G4 1 F4 1 E4 1 D4 1 C4 1 C4 1 D4 1 E4 1 E4 1.5 D4 .5 D4 2 E4 1 E4 1 F4 1 G4 1 G4 1 F4 1 E4 1 D4 1 C4 1 C4 1 D4 1 E4 1 D4 1.5 C4 .5 C4 2", chords: "C G C G C G C C" },
     birthday: { beat: .52, bar: 3, lead: 1, notes: "G4 .75 G4 .25 A4 1 G4 1 C5 1 B4 2 G4 .75 G4 .25 A4 1 G4 1 D5 1 C5 2 G4 .75 G4 .25 G5 1 E5 1 C5 1 B4 1 A4 1 F5 .75 F5 .25 E5 1 C5 1 D5 1 C5 2", chords: "C G G C C F C C" },
     canon: { beat: .5, bar: 4, notes: "E5 4 D5 4 C5 4 B4 4 A4 4 G4 4 A4 4 B4 4 C5 2 E5 2 B4 2 D5 2 A4 2 C5 2 G4 2 B4 2 F4 2 A4 2 E4 2 G4 2 F4 2 A4 2 G4 2 B4 2", chords: "C G a e F C F G C G a e F C F G" },
     winter: { beat: .56, bar: 3, notes: "G4 1.5 A4 .5 G4 1 E4 3 G4 1.5 A4 .5 G4 1 E4 3 D5 2 D5 1 B4 3 C5 2 C5 1 G4 3 A4 2 A4 1 C5 1.5 B4 .5 A4 1 G4 1.5 A4 .5 G4 1 E4 3 A4 2 A4 1 C5 1.5 B4 .5 A4 1 G4 1.5 A4 .5 G4 1 E4 3 D5 2 D5 1 F5 1.5 D5 .5 B4 1 C5 3 E5 3 C5 1.5 G4 .5 E4 1 G4 1.5 F4 .5 D4 1 C4 6", chords: "C C C C G G C C F F C C F F C C G G C C C G C C" },
+    mozart: { beat: .3, bar: 4, notes: "G4 1 D4 .5 G4 1 D4 .5 G4 .5 D4 .5 G4 .5 B4 .5 D5 2 C5 1 A4 .5 C5 1 A4 .5 C5 .5 A4 .5 F#4 .5 A4 .5 D4 2 G4 1 G4 .5 B4 .5 A4 .5 G4 .5 G4 .5 F#4 .5 F#4 1 A4 .5 C5 .5 F#4 .5 A4 .5 G4 1 G4 .5 B4 .5 A4 .5 G4 .5 G4 2", chords: "G G D D G D D G" },
+    elise: { beat: .38, bar: 3, notes: "E5 .5 D#5 .5 E5 .5 D#5 .5 E5 .5 B4 .5 D5 .5 C5 .5 A4 1.5 C4 .5 E4 .5 A4 .5 B4 1.5 E4 .5 G#4 .5 B4 .5 C5 1.5 E4 .5 E5 .5 D#5 .5 E5 .5 D#5 .5 E5 .5 B4 .5 D5 .5 C5 .5 A4 1.5 C4 .5 E4 .5 A4 .5 B4 1.5 E4 .5 C5 .5 B4 .5 A4 3", chords: "a a E a a a E a" },
     garden: { beat: .5, bar: 3, lead: 1, notes: "E4 .5 E4 .5 G4 2 E4 .5 E4 .5 G4 2 E4 .5 G4 .5 C5 1 B4 1 A4 1 A4 1 G4 1 D4 .5 E4 .5 F4 1 D4 1 D4 .5 E4 .5 F4 2 D4 .5 F4 .5 B4 .5 A4 .5 G4 1 B4 1 C5 2 C4 .5 C4 .5 C5 2 A4 .5 F4 .5 G4 2 E4 .5 C4 .5 F4 1 G4 1 A4 1 G4 2 C4 .5 C4 .5 C5 2 A4 .5 F4 .5 G4 2 E4 .5 C4 .5 F4 1 E4 1 D4 1 C4 2", chords: "C C C C G G G C F C F C F C G C" }
   };
   var playing = null;
@@ -136,5 +138,5 @@
     d.innerHTML = '<svg viewBox="0 0 320 180"><defs><linearGradient id="pl-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc7df"/><stop offset=".7" stop-color="#fde3b8"/></linearGradient><linearGradient id="pl-night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2b5e"/><stop offset="1" stop-color="#4a5f9a"/></linearGradient></defs><rect width="320" height="180" fill="url(#pl-sky)"/><circle cx="272" cy="36" r="17" fill="#fff0b8"/><g class="pl-cloud" fill="#fff" opacity=".85"><ellipse cx="70" cy="32" rx="24" ry="8"/><ellipse cx="84" cy="26" rx="15" ry="8"/></g>' + (/sea|kitchen|night|snow|party/.test(spot) ? "" : '<path d="M0 134q70-38 150-14t170-8v68H0z" fill="#a9c98c"/><path d="M0 152q90-12 170-2t150-4v34H0z" fill="#86b36f"/>') + SPOT[spot]() + "</svg>";
     return d;
   }
-  window.HomfettiCards = { place: place, build: build, music: music, names: { winter: "Christmas village", garden: "Garden in bloom" }, ms: 30000 };
+  window.HomfettiCards = { place: place, build: build, music: music, names: { winter: "Christmas village", garden: "Garden in bloom" }, tunes: { party: "Celebration (Ode to Joy)", birthday: "Happy Birthday", mozart: "Bright classical (Mozart)", elise: "Für Elise (Beethoven)", canon: "Elegant (Canon)", winter: "Silent Night", garden: "Lullaby (Brahms)", none: "No music" }, ms: 30000 };
 })();
