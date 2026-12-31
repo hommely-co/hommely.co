@@ -110,30 +110,10 @@
     const rm=e.target.closest("[data-remove-index]");
     if(rm&&current){current.splice(Number(rm.dataset.removeIndex),1);display();return}
     if(e.target.closest("#addPhotoItems")&&current){
-      let saved=0;
-      const key="hommely-packing-v1";
-      let state;
-      try{state=JSON.parse(localStorage.getItem(key)||"null")}catch(e){}
-      if(!state||!Array.isArray(state.items)){say(t().failed);return}
-      const existing=Array.isArray(state.boxes)?state.boxes:[];
-      current.forEach((it)=>{
-        if(!it.name?.trim())return;
-        state.items.push({
-          id:"ai-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9),
-          name:it.name.trim().slice(0,100),
-          room:existing.length?existing[0].room:"kitchen",
-          kind:it.category||"misc",
-          quantity:Math.max(0,Math.min(500,Math.round(it.quantity||0))),
-          countConfidence:it.countConfidence||"unknown",
-          packingTip:String(it.packingTip||"").slice(0,220),
-          fragile:!!it.fragile,packed:false,boxId:""
-        });saved++;
-      });
-      try{localStorage.setItem(key,JSON.stringify(state))}catch(e){say(t().failed);return}
+      const count=current.filter(it=>it.name&&it.name.trim()).length;
+      window.dispatchEvent(new CustomEvent("moveInPhotoItems",{detail:current}));
       current=null;
-      const p=document.getElementById("packMenu");if(p)p.click();
-      say(t().saved+" ("+saved+")");
-      document.getElementById("packSearch")?.scrollIntoView({block:"center",behavior:"smooth"});
+      say(t().saved+" ("+count+")");
     }
   });
 })();
