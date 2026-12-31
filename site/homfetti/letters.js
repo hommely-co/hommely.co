@@ -579,7 +579,7 @@
     }
     function tunePick() { // the sender chooses the music; Listen plays a few seconds of it
       var T = window.HomfettiCards.tunes, ear = null, box = h("div", { class: "typepick", role: "group", "aria-label": "Music" }), lb;
-      function cur() { return d.tune || (kind === "card" ? d.scene : "happy"); }
+      function cur() { return d.tune || (kind === "card" ? d.scene : "hommely"); }
       function stop() { if (ear) { window.HomfettiCards.music(ear); } if (lb) lb.textContent = "Listen"; playingTune = false; }
       var playingTune = false;
       (function draw() { box.replaceChildren.apply(box, Object.keys(T).map(function (k) { return h("button", { type: "button", class: "chip", "aria-pressed": String(cur() === k), onclick: function () { d.tune = k; remember(); stop(); draw(); } }, T[k]); })); })();
@@ -770,7 +770,7 @@
       var out = pages.map(function (p) { var q = { title: p.title.trim(), when: p.when.trim(), place: (p.place || "").trim(), spot: p.spot || "", text: p.text.trim(), photo: null, say: null }; if (own && p.say) { q.say = k; files.push(["s" + k++, p.say.blob]); } if (p.blob) { q.photo = n; files.push(["p" + n++, p.blob]); } return q; });
       var video = null;
       if (d.clip) { var c = Math.ceil(d.clip.blob.size / PART); for (var i = 0; i < c; i++) files.push(["v" + i, d.clip.blob.slice(i * PART, (i + 1) * PART)]); video = { parts: c, type: d.clip.type }; }
-      return { files: files, letter: { easy: !!d.easy && kind !== "card", template: told ? "classic" : kind, to: d.to.trim(), from: d.from.trim(), lang: d.lang, book: kind === "chronicle" ? (d.book || "").trim() : "", color: d.color, message: d.message.trim(), scene: d.scene, tune: kind === "card" ? d.tune || "" : kind === "reel" || kind === "album" ? d.tune || "happy" : "", greeting: d.greeting.trim(), reader: d.reader, rec: { hello: !!hello, read: !!read, type: any ? any.type : "audio/mp4" }, pages: out, video: video } };
+      return { files: files, letter: { easy: !!d.easy && kind !== "card", template: told ? "classic" : kind, to: d.to.trim(), from: d.from.trim(), lang: d.lang, book: kind === "chronicle" ? (d.book || "").trim() : "", color: d.color, message: d.message.trim(), scene: d.scene, tune: kind === "card" ? d.tune || "" : kind === "reel" || kind === "album" ? d.tune || "hommely" : "", greeting: d.greeting.trim(), reader: d.reader, rec: { hello: !!hello, read: !!read, type: any ? any.type : "audio/mp4" }, pages: out, video: video } };
     }
     function preview() {
       err.textContent = "";
