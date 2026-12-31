@@ -21,7 +21,43 @@ async function unlock(s, code, ip) {
   throw new HttpError(403, "Those aren't the right secret words.");
 }
 
-async function post(s, body, ip) {
+// Homfetti sends the letter's link itself, from homfettiletter@hommely.co, so it never depends on the sender's own email app.
+// The recipient's address is used for this one email and never stored. Works once hommely.co is verified in Resend.
+const FROM = () => process.env.HOMFETTI_LETTERS_FROM || "Homfetti <homfettiletter@hommely.co>";
+const mailKey = () => (process.env.RESEND_API_KEY || process.env.RESEND_API_KEYS || "").replace(/[\s"']/g, "");
+const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const MAILW = {
+  en: { s: "{from} sent you a letter on Homfetti", h: "A letter for you, {to}", p: "{from} made something special for you. Tap the envelope to open it.", b: "Open my letter", f: "You got this email because {from} typed your address into Homfetti. We don't keep it." },
+  es: { s: "{from} te envió una carta en Homfetti", h: "Una carta para ti, {to}", p: "{from} preparó algo especial para ti. Toca el sobre para abrirla.", b: "Abrir mi carta", f: "Recibiste este correo porque {from} escribió tu dirección en Homfetti. No la guardamos." },
+  fr: { s: "{from} t'a envoyé une lettre sur Homfetti", h: "Une lettre pour toi, {to}", p: "{from} a préparé quelque chose de spécial pour toi. Touche l'enveloppe pour l'ouvrir.", b: "Ouvrir ma lettre", f: "Tu reçois ce courriel parce que {from} a écrit ton adresse dans Homfetti. Nous ne la gardons pas." },
+};
+export function letterEmail(l, url) {
+  const w = MAILW[l.lang] || MAILW.en, f = (t) => t.replace(/\{from\}/g, l.from).replace(/\{to\}/g, l.to);
+  const html = `<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;padding:24px;background:#fffaf0;border-radius:16px;color:#2b2621"><p style="font-size:40px;margin:0;text-align:center">💌</p><h1 style="font-size:24px;text-align:center;margin:8px 0">${esc(f(w.h))}</h1><p style="font-size:16px;text-align:center">${esc(f(w.p))}</p><p style="text-align:center;margin:24px 0"><a href="${esc(url)}" style="background:#53379a;color:#fff;padding:14px 26px;border-radius:999px;text-decoration:none;font-weight:bold;font-size:16px">${esc(w.b)}</a></p><p style="font-size:13px;text-align:center;word-break:break-all"><a href="${esc(url)}" style="color:#53379a">${esc(url)}</a></p><p style="font-size:12px;color:#7a7068;text-align:center;margin-top:24px">${esc(f(w.f))}<br>Homfetti by Hommely · hommely.co</p></div>`;
+  return { subject: f(w.s), html, text: `${f(w.h)}\n\n${f(w.p)}\n\n${w.b}: ${url}\n\n${f(w.f)}` };
+}
+export const okEmail = (v) => typeof v === "string" && v.length <= 200 && /^[^\s@<>]+@[^\s@<>]+\.[a-z]{2,}$/i.test(v.trim());
+async function mailLetter(s, body, ip, origin) {
+  const l = await read(s, body.id); L.canOwn(l, body.owner); L.canOpen(l, body.key);
+  if (!okEmail(body.email)) throw new HttpError(400, "Please check the email address.");
+  if (!mailKey() && !process.env.HOMFETTI_MEMORY) throw new HttpError(503, "Email sending isn't set up yet. Copy the link and send it yourself for now.");
+  const d = L.day(Date.now());
+  await change(s, `n/${d}/mail/${body.id}`, () => ({ n: 0 }), (c) => { if (++c.n > 5) throw new HttpError(429, "This letter has been emailed enough times today."); });
+  await change(s, `n/${d}/mailip/${hash("mail:" + d + ip).slice(0, 24)}`, () => ({ n: 0 }), (c) => { if (++c.n > 20) throw new HttpError(429, "Too many emails today. Please try again tomorrow."); });
+  await change(s, `n/${d}/mailall`, () => ({ n: 0 }), (c) => { if (++c.n > 400) throw new HttpError(429, "Homfetti has sent a lot of emails today. Please copy the link instead."); });
+  const url = `${origin}/homfetti/#/l/${body.id}.${body.key}`, m = letterEmail(l, url);
+  if (process.env.HOMFETTI_MEMORY) { console.log("letter email", url); return { ok: true }; }
+  const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: "Bearer " + mailKey(), "content-type": "application/json", "user-agent": "homfetti/1.0" },
+    body: JSON.stringify({ from: FROM(), to: [body.email.trim()], subject: m.subject, html: m.html, text: m.text }) });
+  if (!r.ok) {
+    const why = (await r.text()).slice(0, 300); console.error("homfetti letter email", r.status, why);
+    if (r.status === 403 || /domain|verify/i.test(why)) throw new HttpError(503, "Homfetti can't send emails yet (the hommely.co address is still being set up). Copy the link and send it yourself for now.");
+    throw new HttpError(502, "We couldn't send the email. Please copy the link instead. (Code " + r.status + ")");
+  }
+  return { ok: true };
+}
+
+async function post(s, body, ip, origin) {
   switch (body.op) {
     case "start": {
       const now = Date.now(), d = L.day(now);
@@ -81,6 +117,7 @@ async function post(s, body, ip) {
       }
       return { letters: out };
     }
+    case "mail": return mailLetter(s, body, ip, origin);
     case "delete": { L.canOwn(await read(s, body.id), body.owner); await wipe(s, body.id); return { ok: true }; }
     default: throw new HttpError(400, "Unknown request.");
   }
@@ -93,7 +130,8 @@ export default async (req, context) => {
       const t = await req.text();
       if (t.length > 60000) throw new HttpError(413, "That's too much text.");
       let body; try { body = JSON.parse(t || "{}"); } catch { throw new HttpError(400, "Bad request."); }
-      const out = await post(s, body, context?.ip || "local");
+      const origin = (context?.deploy?.context === "production" && process.env.URL ? process.env.URL : new URL(req.url).origin).replace(/\/$/, "");
+      const out = await post(s, body, context?.ip || "local", origin);
       return out instanceof Response ? out : json(200, out);
     }
     const u = new URL(req.url), lid = u.searchParams.get("id"), part = u.searchParams.get("part"), secret = req.headers.get("x-letter-key") || "";
