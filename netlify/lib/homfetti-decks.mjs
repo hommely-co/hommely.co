@@ -118,3 +118,38 @@ export const WORDS = {
     "scarf", "North Pole", "cookies", "sweater", "snowball fight", "nutcracker", "drum", "grapes", "tamale", "party hat",
   ],
 };
+
+// Guess Who Said It?: ideas to help people remember something to share.
+export const MEMORIES = {
+  mix: [
+    "A trip where something went wrong", "The funniest thing I ever saw at a family dinner", "Something silly I believed as a kid", "My worst cooking disaster",
+    "A time I got lost", "The best surprise I ever got", "Something I broke and never told anyone", "My most embarrassing moment at school",
+    "A thank-you to someone in this room", "What I wanted to be when I grew up", "A pet story", "The strangest food I ever tried",
+    "A time I laughed until I cried", "My first job", "A haircut I regret", "Something nobody here knows about me",
+  ],
+  holiday: [
+    "The best gift I ever got", "A gift I pretended to like", "A holiday dinner that went wrong", "How I found out a holiday secret",
+    "My favourite holiday when I was little", "The funniest family holiday photo", "Something I always sneak from the kitchen", "A wish for someone in this room",
+    "A snowy day I will never forget", "The worst wrapping job I ever did", "A New Year's resolution I broke", "A holiday tradition I secretly love",
+  ],
+};
+
+// This or That?: two choices, no wrong answer.
+export const PAIRS = {
+  mix: [
+    ["Beach", "Mountains"], ["Pancakes", "Waffles"], ["Early bird", "Night owl"], ["Cats", "Dogs"], ["Tea", "Coffee"],
+    ["Sweet", "Salty"], ["Movie at home", "Movie theatre"], ["Window seat", "Aisle seat"], ["Pizza", "Tacos"], ["Summer", "Winter"],
+    ["Call", "Text"], ["Cook dinner", "Wash the dishes"], ["Ice cream", "Cake"], ["Road trip", "Fly there"], ["Read the book", "Watch the movie"],
+    ["Be able to fly", "Be invisible"], ["Singing", "Dancing"], ["Plan everything", "Go with the flow"], ["Bath", "Shower"], ["Camping tent", "Fancy hotel"],
+    ["Board games", "Video games"], ["Breakfast", "Dinner"], ["Visit the past", "Visit the future"], ["Sneakers", "Sandals"], ["Chocolate", "Vanilla"],
+    ["Big party", "Small dinner"], ["City", "Countryside"], ["Crust on", "Crust off"], ["Comedy", "Mystery"], ["Always 10 minutes early", "Always 10 minutes late"],
+    ["Ketchup", "Mustard"], ["Hot soup", "Fresh salad"], ["Talk to animals", "Speak every language"], ["Roller coaster", "Ferris wheel"], ["Popcorn", "Nachos"],
+    ["Rainy day inside", "Sunny day outside"], ["Take the photo", "Be in the photo"], ["Spicy", "Mild"], ["Make the bed", "Leave it messy"], ["Live in a treehouse", "Live on a boat"],
+  ],
+  holiday: [
+    ["Give gifts", "Get gifts"], ["Real tree", "Artificial tree"], ["Open gifts at night", "Open gifts in the morning"], ["Hot chocolate", "Eggnog"], ["Gift bag", "Wrapping paper"],
+    ["White lights", "Colourful lights"], ["Turkey", "Ham"], ["Snowball fight", "Build a snowman"], ["Holiday movie", "Holiday music"], ["Star on top", "Angel on top"],
+    ["Shop early", "Shop at the last minute"], ["Gingerbread", "Sugar cookies"], ["Ugly sweater", "Fancy outfit"], ["Stay up until midnight", "Asleep by ten"], ["One big gift", "Lots of little gifts"],
+    ["Skating", "Sledding"], ["Homemade gift", "Store-bought gift"], ["Shake the box", "Wait patiently"], ["Leftovers", "The first dinner"], ["Host the party", "Be the guest"],
+  ],
+};
