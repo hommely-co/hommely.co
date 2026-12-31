@@ -14,6 +14,12 @@
     winter: { beat: .56, bar: 3, notes: "G4 1.5 A4 .5 G4 1 E4 3 G4 1.5 A4 .5 G4 1 E4 3 D5 2 D5 1 B4 3 C5 2 C5 1 G4 3 A4 2 A4 1 C5 1.5 B4 .5 A4 1 G4 1.5 A4 .5 G4 1 E4 3 A4 2 A4 1 C5 1.5 B4 .5 A4 1 G4 1.5 A4 .5 G4 1 E4 3 D5 2 D5 1 F5 1.5 D5 .5 B4 1 C5 3 E5 3 C5 1.5 G4 .5 E4 1 G4 1.5 F4 .5 D4 1 C4 6", chords: "C C C C G G C C F F C C F F C C G G C C C G C C" },
     mozart: { beat: .3, bar: 4, notes: "G4 1 D4 .5 G4 1 D4 .5 G4 .5 D4 .5 G4 .5 B4 .5 D5 2 C5 1 A4 .5 C5 1 A4 .5 C5 .5 A4 .5 F#4 .5 A4 .5 D4 2 G4 1 G4 .5 B4 .5 A4 .5 G4 .5 G4 .5 F#4 .5 F#4 1 A4 .5 C5 .5 F#4 .5 A4 .5 G4 1 G4 .5 B4 .5 A4 .5 G4 .5 G4 2", chords: "G G D D G D D G" },
     elise: { beat: .38, bar: 3, notes: "E5 .5 D#5 .5 E5 .5 D#5 .5 E5 .5 B4 .5 D5 .5 C5 .5 A4 1.5 C4 .5 E4 .5 A4 .5 B4 1.5 E4 .5 G#4 .5 B4 .5 C5 1.5 E4 .5 E5 .5 D#5 .5 E5 .5 D#5 .5 E5 .5 B4 .5 D5 .5 C5 .5 A4 1.5 C4 .5 E4 .5 A4 .5 B4 1.5 E4 .5 C5 .5 B4 .5 A4 3", chords: "a a E a a a E a" },
+    // Happy ones, with bass, drums and claps: The Wheels on the Bus (traditional), When the Saints Go Marching In (traditional),
+    // Oh! Susanna (Foster, 1848), and "Happy beat", written for Homfetti.
+    bus: { band: true, beat: .27, bar: 4, lead: 1, notes: "C4 1 F4 1.5 F4 .5 F4 1 F4 1 A4 1 C5 1 A4 1 F4 2 G4 1 E4 1 C4 2 C5 1 A4 1 F4 2 C4 1 F4 1.5 F4 .5 F4 1 F4 1 A4 1 C5 1 A4 1 F4 2 G4 2 C4 2 F4 3", chords: "F F C F F F C F" },
+    saints: { band: true, beat: .24, bar: 4, notes: "C4 1 E4 1 F4 1 G4 5 C4 1 E4 1 F4 1 G4 5 C4 1 E4 1 F4 1 G4 2 E4 2 C4 2 E4 2 D4 6 E4 1 E4 1 D4 2 C4 3 C4 1 E4 2 G4 2 G4 1 F4 4 E4 1 F4 1 G4 2 E4 2 C4 2 D4 2 C4 6", chords: "C C C C C C G G C C F F C G C C" },
+    susanna: { band: true, beat: .26, bar: 4, notes: "C4 .5 D4 .5 E4 1 G4 1 G4 1.5 A4 .5 G4 1 E4 1 C4 1.5 D4 .5 E4 1 E4 1 D4 1 C4 1 D4 3 C4 .5 D4 .5 E4 1 G4 1 G4 1.5 A4 .5 G4 1 E4 1 C4 1.5 D4 .5 E4 1 E4 1 D4 1 D4 1 C4 4", chords: "C C C G C C G C" },
+    happy: { band: true, beat: .25, bar: 4, notes: "G4 .5 E4 .5 G4 .5 C5 1.5 B4 .5 A4 .5 G4 1 E4 .5 F4 .5 G4 .5 A4 .5 G4 1 E4 .5 D4 .5 C4 1 D4 .5 E4 .5 F4 .5 A4 1.5 G4 .5 F4 .5 E4 1 C4 .5 D4 .5 E4 .5 G4 .5 F4 1 D4 .5 B4 .5 C5 3", chords: "C C F C F C G C" },
     garden: { beat: .5, bar: 3, lead: 1, notes: "E4 .5 E4 .5 G4 2 E4 .5 E4 .5 G4 2 E4 .5 G4 .5 C5 1 B4 1 A4 1 A4 1 G4 1 D4 .5 E4 .5 F4 1 D4 1 D4 .5 E4 .5 F4 2 D4 .5 F4 .5 B4 .5 A4 .5 G4 1 B4 1 C5 2 C4 .5 C4 .5 C5 2 A4 .5 F4 .5 G4 2 E4 .5 C4 .5 F4 1 G4 1 A4 1 G4 2 C4 .5 C4 .5 C5 2 A4 .5 F4 .5 G4 2 E4 .5 C4 .5 F4 1 E4 1 D4 1 C4 2", chords: "C C C C G G G C F C F C F C G C" }
   };
   var playing = null;
@@ -50,15 +56,27 @@
       });
     }
     // Everything as [time in beats, frequency, volume, length], then handed to the phone a little ahead of time.
+    var noise = null;
+    function hit(kind, t) { // drums made from scratch: nothing to download or license
+      if (kind === "k") { var o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(45, t + .12); g.gain.setValueAtTime(.55, t); g.gain.exponentialRampToValueAtTime(.001, t + .18); o.connect(g); g.connect(out); o.start(t); o.stop(t + .2); return; }
+      if (!noise) { noise = ac.createBuffer(1, ac.sampleRate * .3, ac.sampleRate); var d = noise.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+      var src = ac.createBufferSource(), f = ac.createBiquadFilter(), gg = ac.createGain(); src.buffer = noise;
+      f.type = kind === "h" ? "highpass" : "bandpass"; f.frequency.value = kind === "h" ? 7000 : 1600;
+      gg.gain.setValueAtTime(kind === "h" ? .05 : .28, t); gg.gain.exponentialRampToValueAtTime(.001, t + (kind === "h" ? .04 : .14));
+      src.connect(f); f.connect(gg); gg.connect(out); src.start(t); src.stop(t + .2);
+    }
+    function bass(fq, t, len) { var o = ac.createOscillator(), g = ac.createGain(); o.type = "triangle"; o.frequency.value = fq; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.32, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g); g.connect(out); o.start(t); o.stop(t + len + .05); }
+    function lead(fq, t, vol, len) { var o = ac.createOscillator(), g = ac.createGain(); o.type = "square"; o.frequency.value = fq; var lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2600; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol * .55, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + Math.min(len, .45)); o.connect(lp); lp.connect(g); g.connect(out); o.start(t); o.stop(t + .5); }
     var ev = [], at = 0, L = T.notes.split(" ");
-    for (var i = 0; i < L.length; i += 2) { ev.push([at, hz(L[i]) * 2, .17, Math.max(1.3, L[i + 1] * T.beat * 1.6)]); at += +L[i + 1]; }
-    T.chords.split(" ").forEach(function (c, b) { for (var k = 0; k < 3; k++) ev.push([(T.lead || 0) + b * T.bar + k, hz(CH[c][k]) * 2, .06, 1.5]); });
+    for (var i = 0; i < L.length; i += 2) { ev.push([at, hz(L[i]) * (T.band ? 1 : 2), .17, Math.max(1.3, L[i + 1] * T.beat * 1.6)]); at += +L[i + 1]; }
+    if (T.band) T.chords.split(" ").forEach(function (c, b) { for (var k = 0; k < T.bar; k++) { var tb = (T.lead || 0) + b * T.bar + k; ev.push([tb, hz(CH[c][0]) / 2, 0, T.beat * 1.6, "b"], [tb, 0, 0, 0, k % 2 ? "s" : "k"], [tb, 0, 0, 0, "h"], [tb + .5, 0, 0, 0, "h"]); } });
+    else T.chords.split(" ").forEach(function (c, b) { for (var k = 0; k < 3; k++) ev.push([(T.lead || 0) + b * T.bar + k, hz(CH[c][k]) * 2, .06, 1.5]); });
     ev.sort(function (a, b) { return a[0] - b[0]; });
     var total = at + T.bar - (T.lead || 0), n = 0, t0 = ac.currentTime + .25, loop = 0;
     playing = me;
     (function feed() {
       if (playing !== me) return;
-      while (true) { var e = ev[n], t = t0 + (loop * total + e[0]) * T.beat; if (t > ac.currentTime + 1.2) break; if (t > ac.currentTime - .05) ping(e[1], Math.max(t, ac.currentTime), e[2], e[3]); if (++n >= ev.length) { n = 0; loop++; } }
+      while (true) { var e = ev[n], t = t0 + (loop * total + e[0]) * T.beat; if (t > ac.currentTime + 1.2) break; if (t > ac.currentTime - .05) { var tt = Math.max(t, ac.currentTime); if (e[4] === "b") bass(e[1], tt, e[3]); else if (e[4]) hit(e[4], tt); else if (T.band) lead(e[1], tt, e[2] * 1.6, e[3] * T.beat); else ping(e[1], tt, e[2], e[3]); } if (++n >= ev.length) { n = 0; loop++; } }
       me.t = setTimeout(feed, 350);
     })();
   }
@@ -138,5 +156,5 @@
     d.innerHTML = '<svg viewBox="0 0 320 180"><defs><linearGradient id="pl-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc7df"/><stop offset=".7" stop-color="#fde3b8"/></linearGradient><linearGradient id="pl-night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2b5e"/><stop offset="1" stop-color="#4a5f9a"/></linearGradient></defs><rect width="320" height="180" fill="url(#pl-sky)"/><circle cx="272" cy="36" r="17" fill="#fff0b8"/><g class="pl-cloud" fill="#fff" opacity=".85"><ellipse cx="70" cy="32" rx="24" ry="8"/><ellipse cx="84" cy="26" rx="15" ry="8"/></g>' + (/sea|kitchen|night|snow|party/.test(spot) ? "" : '<path d="M0 134q70-38 150-14t170-8v68H0z" fill="#a9c98c"/><path d="M0 152q90-12 170-2t150-4v34H0z" fill="#86b36f"/>') + SPOT[spot]() + "</svg>";
     return d;
   }
-  window.HomfettiCards = { place: place, build: build, music: music, names: { winter: "Christmas village", garden: "Garden in bloom" }, tunes: { party: "Celebration (Ode to Joy)", birthday: "Happy Birthday", mozart: "Bright classical (Mozart)", elise: "Für Elise (Beethoven)", canon: "Elegant (Canon)", winter: "Silent Night", garden: "Lullaby (Brahms)", none: "No music" }, ms: 30000 };
+  window.HomfettiCards = { place: place, build: build, music: music, names: { winter: "Christmas village", garden: "Garden in bloom" }, tunes: { bus: "Road trip", saints: "Marching band", susanna: "Sunny day", happy: "Happy beat", party: "Celebration", birthday: "Happy Birthday", mozart: "Bright classical (Mozart)", canon: "Calm (Canon)", winter: "Silent Night", garden: "Lullaby", none: "No music" }, ms: 30000 };
 })();
