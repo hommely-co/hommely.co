@@ -520,6 +520,7 @@
         var sure = false;
         return h("li", { class: "person" }, h("div", null, h("span", { class: "nm", text: "For " + s.to }), h("div", { class: "small muted", text: INFO[s.template].name + " · " + state })),
           h("div", { class: "row end" }, q && q.gone ? null : h("button", { type: "button", class: "btn sm", onclick: function () { X.copy(linkOf(s.id, s.key), "Link copied!"); } }, "Copy link"),
+            q && q.gone ? null : h("button", { type: "button", class: "btn sm ghost", onclick: function (e) { var li = e.currentTarget.closest("li"); if (li.querySelector(".mailbox")) return; var b = emailBox(s, s.to, "en"); b.classList.add("mailbox"); li.append(b); } }, "Email"),
             h("button", { type: "button", class: "btn sm ghost", onclick: function (e) {
               if (!sure && !(q && q.gone)) { sure = true; e.currentTarget.textContent = "Delete for both?"; return; }
               api({ op: "delete", id: s.id, owner: s.owner }).catch(function (x) { if (x.status !== 404) { X.toast(x.message); throw x; } }).then(function () { X.letterGone(s.id); list = list.filter(function (z) { return z.id !== s.id; }); keep(list); rows(st); }, function () {});
@@ -940,10 +941,20 @@
     if (v.people) out.push(T.people[k]); if (v.thing) out.push(T.thing[k]); out.push(T.end[k]);
     return fill(out.join(" "), v).slice(0, 700);
   }
+  function emailBox(s, to, lang) { // Homfetti sends the link itself, from homfettiletter@hommely.co
+    var em = h("input", { type: "email", autocomplete: "email", placeholder: to + "@example.com", "aria-label": "Their email" }), msg = h("p", { class: "small", role: "status" }), go;
+    go = h("button", { type: "button", class: "btn", onclick: function () {
+      msg.textContent = ""; var v = em.value.trim(); if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v)) { msg.textContent = "Please check the email address."; em.focus(); return; }
+      go.disabled = true; go.textContent = "Sending...";
+      api({ op: "mail", id: s.id, owner: s.owner, key: s.key, email: v, lang: lang }).then(function () { msg.textContent = "Sent! " + to + " will get an email from Homfetti with the link."; em.value = ""; go.textContent = "Send another"; go.disabled = false; },
+        function (x) { msg.textContent = x.message; go.textContent = "Send by email"; go.disabled = false; });
+    } }, "Send by email");
+    return h("div", { class: "stack", style: "gap:8px" }, h("b", { text: "Email it to " + to }), h("p", { class: "small muted", text: "Homfetti sends it for you from homfettiletter@hommely.co. We don't keep their address." }), em, h("div", { class: "row" }, go), msg);
+  }
   function sealed(l, s) {
     var url = linkOf(s.id, s.key), text = fill((W[l.lang] || W.en).share, l) + " " + url;
     X.render(h("div", { class: "wrap pad narrow stack" }, h("h1", { text: "Sealed with love!" }), X.say("flit", "Your letter for " + l.to + " is ready to fly. Send the link, and I'll do the rest."),
-      h("div", { class: "card stack" }, h("h3", { text: "Send it to " + l.to }), X.sendButtons(fill((W[l.lang] || W.en).hi, l).split("!")[0] + "!", text), h("label", null, "Or copy the link", h("input", { id: "l-link", readonly: true, value: url, onclick: function (e) { e.target.select(); } })),
+      h("div", { class: "card stack" }, emailBox(s, l.to, l.lang)), h("div", { class: "card stack" }, h("h3", { text: "Or send it another way" }), X.sendButtons(fill((W[l.lang] || W.en).hi, l).split("!")[0] + "!", text), h("label", null, "Or copy the link", h("input", { id: "l-link", readonly: true, value: url, onclick: function (e) { e.target.select(); } })),
         h("p", { class: "small muted", text: "You'll see in Letters when it's opened and how they felt." })),
       h("div", { class: "row" }, h("a", { class: "btn", href: "#/letters" }, "My letters"))));
     window.scrollTo(0, 0);
