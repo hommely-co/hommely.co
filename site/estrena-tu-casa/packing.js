@@ -67,6 +67,16 @@ function priorityLabel(p,t){return p==='1'?t.priority1:p==='2'?t.priority2:t.pri
 function renderItems(t){return state.items.length?state.items.map(function(x){var b=state.boxes.find(function(z){return z.id===x.boxId});var name=b?String(b.room).toUpperCase()+' #'+String(b.number).padStart(3,'0'):t.unassigned;var opts='<option value="">'+escapeHtml(t.unassigned)+'</option>'+state.boxes.map(function(z){return '<option value="'+escapeHtml(z.id)+'" '+(z.id===x.boxId?'selected':'')+'>'+escapeHtml(String(z.room).toUpperCase()+' #'+String(z.number).padStart(3,'0'))+'</option>'}).join('');return '<div class="pack-item" data-searchable="'+escapeHtml((x.name+' '+x.room+' '+name).toLowerCase())+'"><div><b>'+escapeHtml(x.name)+'</b><small>'+escapeHtml(x.room)+' · '+escapeHtml(String(x.quantity))+' · '+escapeHtml(name)+(x.fragile?' · '+escapeHtml(t.fragileText):'')+'</small></div><div class="inline"><label class="pack-msg">'+escapeHtml(t.assign)+' <select data-box-select="'+escapeHtml(x.id)+'">'+opts+'</select></label><button class="btn tiny secondary" data-action="toggle" data-id="'+escapeHtml(x.id)+'">'+escapeHtml(x.packed?t.packed:t.notPacked)+'</button><button class="btn tiny warn" data-action="delete" data-id="'+escapeHtml(x.id)+'">'+escapeHtml(t.remove)+'</button></div></div>'}).join(''):'<p class="empty">'+escapeHtml(t.noItems)+'</p>'}
 
 function renderBoxes(t){return state.boxes.length?state.boxes.map(function(x){return '<div class="pack-box"><div class="inline" style="justify-content:space-between"><strong>'+escapeHtml(String(x.room).toUpperCase())+' #'+String(x.number).padStart(3,'0')+'</strong><button class="btn tiny warn" data-remove-box="'+escapeHtml(x.id)+'">'+escapeHtml(t.remove)+'</button></div><b>'+escapeHtml(x.name)+'</b><div>'+escapeHtml(x.contents)+'</div><small>'+escapeHtml(priorityLabel(x.priority,t))+(x.fragile?' · '+escapeHtml(t.fragileText):'')+'</small></div>'}).join(''):'<p class="empty">'+escapeHtml(t.noBoxes)+'</p>'}
+window.addEventListener('moveInPhotoItems',function(e){
+  var items=Array.isArray(e.detail)?e.detail:[];
+  items.forEach(function(it){
+    if(!it.name||!String(it.name).trim())return;
+    state.items.push({id:id(),name:String(it.name).slice(0,100),room:'kitchen',kind:it.category||'misc',
+      quantity:Math.max(0,Math.min(500,Number(it.quantity)||0)),fragile:!!it.fragile,
+      countConfidence:it.countConfidence||'unknown',packingTip:it.packingTip||'',packed:false,boxId:''});
+  });
+  save();render();var search=$('#packSearch');if(search)search.scrollIntoView({block:'center',behavior:'smooth'});
+});
 $('#lang').addEventListener('click',function(){setTimeout(function(){if(!panel.hidden)render();else btn.textContent=dict().menu},0)});
 render();
 })();
