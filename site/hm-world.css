@@ -247,3 +247,5 @@ a.hw-card:hover,a.hw-card:focus-visible{transform:translateY(-3px);border-color:
 .hw-svc.hw-dp .hw-badge{color:#5a431d;background:#f1e5cc}
 @media (max-width:600px){.hw-head{grid-template-columns:1fr;gap:10px}.hw-mascot{width:72px}.hw-mascot.duo img{width:60px}.hw-head .hw-cta2{grid-column:auto}}
 .hw-names{margin:8px 0 0;font:700 .9rem var(--body,system-ui);letter-spacing:.06em;color:var(--svc,#8a6a35)}
+/* the "Shop from" store picker is a shopping control: not on the homepage (the language link stays) */
+#hm-mk{display:none!important}
