@@ -9,7 +9,7 @@ import { birdOn, birdDay, birdSend, birdCheck } from "../lib/homfetti-bird.mjs";
 
 export const config = { path: "/api/homfetti" };
 
-const memory = new Map();
+const memory = (globalThis.__homfettiMemory ||= new Map()); // shared with Passport when testing locally
 let etagN = 0;
 // Local testing (HOMFETTI_MEMORY=1) keeps groups in memory instead of Netlify Blobs.
 function store() {

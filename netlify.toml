@@ -25,3 +25,13 @@
 [functions.homfetti-together-work]
   external_node_modules = ["ffmpeg-static"]
   included_files = ["node_modules/ffmpeg-static/ffmpeg"]
+
+# Home Passport: private app pages and files are never framed, cached by shared caches or indexed.
+[[headers]]
+  for = "/passport/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "same-origin"
+    Permissions-Policy = "camera=(self), microphone=(), geolocation=()"
+    X-Robots-Tag = "noindex"
+    X-Content-Type-Options = "nosniff"
