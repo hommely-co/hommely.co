@@ -35,7 +35,7 @@ es:{menu:'📦 Empaque y etiquetas',heading:'Toma una foto. La IA hace la lista.
 var $=function(s){return document.querySelector(s)};
 function escapeHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function dict(){var l=document.documentElement.lang||'en';return l.toLowerCase().startsWith('es')?tx.es:tx.en}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){alert('Could not save on this device')}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));window.dispatchEvent(new Event('moveInLocalChange'))}catch(e){alert('Could not save on this device')}}
 function id(){return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7)}
 function roomOpts(){var t=dict();return [['kitchen',t.kitchen],['bedroom',t.bedroom],['bathroom',t.bathroom],['living',t.living],['garage',t.garage],['kids',t.kids],['closet',t.closet],['other',t.other]]}
 function options(arr){return arr.map(function(x){return '<option value="'+escapeHtml(x[0])+'">'+escapeHtml(x[1])+'</option>'}).join('')}
