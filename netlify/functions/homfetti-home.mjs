@@ -44,7 +44,7 @@ async function post({ s, back, m }, body, ip, country) {
       H.asOwner(await homeOf(s, body.id), body.owner);
       const h = await change(s, key, null, (x) => {
         if (body.op === "edit") H.edit(x, body); else if (body.op === "allow") H.allow(x, body.msg, body.on); else if (body.op === "order") H.arrange(x, body.msgs);
-        else if (body.op === "drop") H.drop(x, body.msg); else if (body.op === "link") H.link(x, body.owner, body.what, body); else H.live(x, body.on === true);
+        else if (body.op === "drop") H.drop(x, body.msg); else if (body.op === "link") H.link(x, body.owner, body.what, body); else H.live(x, body.on === true, body.agreed);
         return x;
       });
       if (body.op === "drop") await clear(s, h.id, body.msg);

@@ -2,9 +2,10 @@
 // Secrets: "owner" stays with the organizer; the link for the recipient and the link for guests are made from it,
 // so an organizer who signs in on another phone gets both links back. The server only keeps hashes.
 import { HttpError, id, hash } from "./homfetti-core.mjs";
+import { COLORS } from "./homfetti-letters.mjs"; // the same envelopes as the letters
 
 export const OCCASIONS = ["birthday", "anniversary", "wedding", "baby", "graduation", "farewell", "retirement", "getwell", "thanks", "love", "holiday", "other"];
-export const COLORS = ["rose", "night", "sunny", "lilac"];
+export { COLORS };
 export const REACTIONS = ["love", "laugh", "tears", "hug"];
 export const MAX = { pages: 60, held: 90, text: 600, draftDays: 60, ahead: 370 };
 // What each plan can send. Prices live apart (homfetti-pay.mjs) because the owner can change them.

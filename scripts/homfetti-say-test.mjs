@@ -16,6 +16,8 @@ assert.match(calls[0].system, /Never invent a memory/); assert.match(calls[0].sy
 await post({ ...Q, moment: "grief" }); assert.ok(!/funny/.test(calls.at(-1).messages[0].content), "no jokes about grief"); assert.match(calls.at(-1).model, /haiku/);
 await post({ ...Q, message: "Te extraño.", change: "Less dramatic" }); assert.match(calls.at(-1).messages[0].content, /Te extraño\.[\s\S]*Less dramatic/);
 await post({ to: "Ana", moment: "condolences" }); assert.match(calls.at(-1).messages[0].content, /don't know what to say/);
+await post({ ...Q, moment: undefined, moments: ["miss", "love", "nope", "miss", "birthday", "thanks", "proud"] }); let c4 = calls.at(-1).messages[0].content; assert.match(c4, /I miss you; I love you; A birthday; Thank you\n\(The sender chose all/); assert.ok(!/proud/.test(c4), "up to four things to say");
+await post({ ...Q, moment: undefined, moments: ["birthday", "illness"] }); assert.ok(!/funny/.test(calls.at(-1).messages[0].content), "one hard moment is enough to drop the jokes");
 reply = say({ kind: "care", message: "I'm glad you told me.", tip: "x" }); r = await post(Q); assert.deepEqual([r.kind, r.tip], ["care", ""]);
 let k = 0; reply = () => (k++ ? ok() : say({ kind: "ok", message: "Hi [name of place]", tip: "" })()); assert.equal((await post(Q)).message, "I miss you.", "blanks are written again");
 reply = say({}, { stop_reason: "refusal" }); assert.equal((await post(Q)).kind, "no"); reply = () => new Response("{}", { status: 529 }); assert.equal((await post(Q)).s, 503);

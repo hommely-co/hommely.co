@@ -25,8 +25,10 @@ async function add(h, by, more = {}, mine) {
 const open = (h, key = h.listen) => post({ op: "open", id: h.id, key }), manage = (h) => post({ op: "manage", ...h.o });
 const buy = async (h, plan) => { const c = await post({ op: "checkout", ...h.o, plan, currency: "cad" }); assert.equal(c.st, 200, c.error); return c.url.split("/pay/")[1]; };
 
-// Permission comes first
-assert.equal((await post({ op: "create", to: "Rosa", from: "Ana" })).st, 400); assert.match((await post({ op: "create", to: "Rosa", from: "Ana", ui: "es" })).error, /quiere recibirlo/);
+// Anyone can start alone, with nobody invited. Permission comes before it reaches the person
+const solo = await make({ agreed: undefined }); await add(solo, "Ana", {}, true); let sr = await manage(solo); assert.equal(sr.home.msgs.length, 1); assert.equal(sr.home.agreed, false);
+sr = await post({ op: "live", ...solo.o, on: true }); assert.equal(sr.st, 400); assert.match((await post({ op: "live", ...solo.o, on: true, ui: "es" })).error, /quiere recibirlo/); assert.equal((await open(solo)).st, 404, "nothing opens without permission");
+assert.equal((await post({ op: "live", ...solo.o, on: true, agreed: true })).home.live, true); assert.equal((await open(solo)).st, 200); await post({ op: "live", ...solo.o, on: false }); assert.equal((await post({ op: "live", ...solo.o, on: true })).st, 200, "asked only once");
 let h = await make(); assert.equal((await post({ op: "add", id: h.id, invite: h.invite, by: "Ana", voice: voice() })).st, 400, "consent is needed to add a voice");
 
 // The free letter, start to finish. Each link opens only its own door
