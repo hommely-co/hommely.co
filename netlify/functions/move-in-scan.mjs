@@ -24,6 +24,7 @@ const schema = {
   }
 };
 export default async (req, context) => {
+  if (req.method === "GET") return json(200, { enabled: !!process.env.OPENAI_API_KEY && process.env.MOVE_IN_SCAN_ENABLED === "true" }); // free: no AI call
   if (req.method !== "POST") return json(405, { error: "POST only" });
   if (!process.env.OPENAI_API_KEY || process.env.MOVE_IN_SCAN_ENABLED !== "true") return json(503, { error: "AI_SCAN_NOT_CONFIGURED", message: "Photo analysis is not enabled on this preview yet." });
   const limit = Number(req.headers.get("content-length") || 0);
