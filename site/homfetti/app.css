@@ -203,8 +203,8 @@ details.add summary::-webkit-details-marker{display:none}
   body::before,.tabbar,.top,.foot,.printbar,#toast,.noprint{display:none!important}
   .wrap{max-width:none;padding:0}
   .invite{break-inside:avoid;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .sheet.four{gap:8mm}
-  .sheet.four .invite{height:125mm;align-content:center}
+  .sheet.four{gap:6mm}
+  .sheet.four .invite{height:122mm;align-content:center}
   .sheet.one .invite{min-height:240mm;align-content:center}
 }
 .kick{font:600 1.05rem var(--display);color:var(--flit-d);margin-bottom:10px}

@@ -1,7 +1,8 @@
 // Homfetti API: POST /api/homfetti with JSON { op, ... }.
-// Groups are stored in Netlify Blobs (store "homfetti"), one JSON document per group.
+//   PUT ?g=<group>&as=own|upload   the organizer's own invitation picture   GET ?g=<group>&pic=<id>   show it
+// Groups are stored in Netlify Blobs (store "homfetti"), one JSON document per group; pictures are "i/<group>/<id>".
 import { getStore } from "@netlify/blobs";
-import { createGroup, joinGroup, auth, view, act, HttpError } from "../lib/homfetti-core.mjs";
+import { createGroup, joinGroup, auth, view, act, HttpError, id, lookOf, setPicture, checkPicture, PICTURE } from "../lib/homfetti-core.mjs";
 import { newPlay, due, tick, playAct, playView, inkKey, newInk, inkAct, inkView } from "../lib/homfetti-games.mjs";
 import * as acc from "../lib/homfetti-account.mjs";
 import { birdOn, birdDay, birdSend, birdCheck } from "../lib/homfetti-bird.mjs";
@@ -15,6 +16,9 @@ function store() {
   if (process.env.HOMFETTI_MEMORY) {
     return {
       async getWithMetadata(k) { const v = memory.get(k); return v ? { data: JSON.parse(v.s), etag: v.e } : null; },
+      async get(k) { return memory.get(k)?.b || null; },
+      async set(k, b) { memory.set(k, { b }); },
+      async delete(k) { memory.delete(k); },
       async setJSON(k, data, o = {}) {
         const cur = memory.get(k);
         if (o.onlyIfNew && cur) return { modified: false };
@@ -174,7 +178,40 @@ async function account(s, body, ip) {
   return { groups: d.groups, letters: d.letters, books: d.books, homes: d.homes, families: d.families };
 }
 
+// The organizer's own invitation picture. Anyone with the event's link can see the one in use, like the rest of the invitation.
+async function picture(req, context) {
+  const q = new URL(req.url).searchParams, s = store(), gid = q.get("g");
+  try {
+    if (req.method === "GET") {
+      const { data: g } = await load(s, gid), pid = q.get("pic");
+      const b = pid && Object.values(g.pics || {}).includes(pid) ? await s.get(`i/${gid}/${pid}`, { type: "arrayBuffer" }) : null;
+      if (!b) throw new HttpError(404, "We couldn't find that picture.");
+      return new Response(b, { headers: { "content-type": "image/jpeg", "cache-control": "private, max-age=86400", "x-robots-tag": "noindex", "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'" } });
+    }
+    const [mid, key] = (req.headers.get("x-hf-member") || "").split("."), as = q.get("as");
+    const { data: g } = await load(s, gid);
+    setPicture(g, auth(g, mid, key), as, "check"); // may this person add one? (nothing is saved here)
+    if (Number(req.headers.get("content-length")) > PICTURE.bytes) throw new HttpError(413, "That picture is too big.");
+    const b = new Uint8Array(await req.arrayBuffer());
+    checkPicture(b);
+    const ip = acc.accountId("ip:" + (context?.ip || "local"), await pepper(s)).slice(0, 24);
+    await change(s, "n/pic/" + new Date().toISOString().slice(0, 10) + "/" + ip, () => ({}), (c) => acc.count(c, PICTURE.perIpDay, "That's a lot of pictures for one day. Please try again tomorrow."));
+    const pid = id(16);
+    await s.set(`i/${gid}/${pid}`, b.buffer);
+    let r;
+    try { r = await update(s, gid, (x) => setPicture(x, auth(x, mid, key), as, pid)); }
+    catch (e) { await s.delete(`i/${gid}/${pid}`); throw e; }
+    if (r.out) await s.delete(`i/${gid}/${r.out}`);
+    return json(200, { view: view(r.group, r.group.members.find((m) => m.id === mid)) });
+  } catch (e) {
+    if (e instanceof HttpError) return json(e.status, { error: e.message });
+    console.error("homfetti picture", e);
+    return json(500, { error: "Something went wrong on our side. Please try again." });
+  }
+}
+
 export default async (req, context) => {
+  if (req.method === "PUT" || (req.method === "GET" && new URL(req.url).searchParams.has("pic"))) return picture(req, context);
   if (req.method !== "POST") return json(405, { error: "Use POST." });
   let body;
   try {
@@ -196,7 +233,7 @@ export default async (req, context) => {
         // What someone sees on the invitation before joining: no names of who drew whom, no lists.
         const { data: g } = await load(s, body.groupId);
         return json(200, {
-          group: { id: g.id, type: g.type, name: g.name, date: g.date, budget: g.budget, currency: g.currency, note: g.note, place: g.place, look: g.look || "playful", drawn: !!g.draw, gifts: g.gifts !== false },
+          group: { id: g.id, type: g.type, name: g.name, date: g.date, budget: g.budget, currency: g.currency, note: g.note, place: g.place, ...lookOf(g), drawn: !!g.draw, gifts: g.gifts !== false },
           organizer: g.members.find((m) => m.admin)?.name || "",
           count: g.members.length,
         });
@@ -211,7 +248,9 @@ export default async (req, context) => {
         return json(200, { view: view(g, auth(g, body.memberId, body.key)) });
       }
       case "act": {
-        const { group, out } = await update(s, body.groupId, (g) => act(g, auth(g, body.memberId, body.key), body));
+        let gone = "";
+        const { group, out } = await update(s, body.groupId, (g) => { const had = g.pics?.own, r = act(g, auth(g, body.memberId, body.key), body); gone = had && !g.pics?.own ? had : ""; return r; });
+        if (gone) await s.delete(`i/${group.id}/${gone}`);
         const me = group.members.find((m) => m.id === body.memberId);
         return json(200, { ...out, view: view(group, me) });
       }

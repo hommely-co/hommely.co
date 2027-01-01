@@ -1,6 +1,6 @@
 // Homfetti service worker: makes the app installable and opens fast. Group data is never cached.
-const CACHE = "homfetti-v37";
-const SHELL = ["./", "app.js", "app.css", "games.js", "games.css", "letters.js", "books.js", "books.css", "say.js", "say.css", "media.js", "home.js", "home.css", "memory-words.js", "memory.js", "memory.css", "together.js", "together-art.js", "together.css", "invites.js", "invites.css", "invite-scenes.js", "cards.js", "cards.css", "letters.css", "qrcode.js", "img/pip.svg", "img/flit.svg", "img/spark.svg", "img/nook.svg", "img/icon-192.png"];
+const CACHE = "homfetti-v38";
+const SHELL = ["./", "app.js", "app.css", "games.js", "games.css", "letters.js", "books.js", "books.css", "say.js", "say.css", "media.js", "home.js", "home.css", "memory-words.js", "memory.js", "memory.css", "together.js", "together-art.js", "together.css", "invites.js", "invites.css", "invite-scenes.js", "own.js", "own.css", "cards.js", "cards.css", "letters.css", "qrcode.js", "img/pip.svg", "img/flit.svg", "img/spark.svg", "img/nook.svg", "img/icon-192.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));

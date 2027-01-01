@@ -1,0 +1,38 @@
+/* Create your own invitation (own.js) */
+.own-ways{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.own-ways button,.own-ways a{display:grid;gap:4px;align-content:center;text-align:left;text-decoration:none;font:400 .88rem/1.35 var(--body);color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;min-height:84px}
+.own-ways b{font-size:1rem;line-height:1.2}.own-ways span{color:var(--muted)}
+.own-ways :is(button,a):hover{border-color:var(--flit)}.own-ways [aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--paper2)}
+.own-ways :is(button,a):focus-visible,.own-dot:focus-visible,.own-up:focus-within{outline:3px solid var(--flit);outline-offset:2px}
+.own-ed{border:1.5px solid var(--line);border-radius:18px;padding:16px;background:#fff}
+.own-set{gap:8px}.own-set>b{font-size:.92rem}
+.own-dots{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.own-dot{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(44,36,51,.3);cursor:pointer;padding:0}
+.own-dot[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ink)}
+.own-any{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:.88rem;cursor:pointer;margin-left:4px}
+.own-any input{width:44px;height:44px;padding:3px;border-radius:12px;border:1.5px solid var(--line);background:#fff;cursor:pointer}
+.own-up{position:relative;overflow:hidden;display:inline-flex}.own-file{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.own-warn:empty,.own-ed .err:empty{display:none}.own-warn{font-weight:600;color:var(--spark-d);font-size:.92rem}
+.own-empty{border:1.5px dashed var(--line);border-radius:12px;padding:44px 16px;text-align:center}
+.own-f.of-classic{font-family:'Lora',Georgia,serif}.own-f.of-hand{font:700 1.2rem/1 'Caveat',cursive}.own-f.of-round{font-family:var(--display)}
+/* The blank invitation */
+.invite.look-own{--op:#fff;--oi:#1b1b1f;--of:'Lora',Georgia,serif;background:var(--op);color:var(--oi);border:0;border-radius:10px;box-shadow:0 0 0 1px rgba(44,36,51,.14);padding:48px 34px;gap:14px;font-family:var(--of)}
+.invite.look-own::before,.invite.look-upload::before,.invite.look-upload::after,.invite.look-own::after{content:none}
+.invite.look-own.ob-line::before,.invite.look-own.ob-double::before{content:"";inset:10px;left:10px;top:10px;width:auto;height:auto;border-radius:3px;background:none;border:1.5px solid var(--oi);opacity:.55;pointer-events:none}
+.invite.look-own.ob-double::before{border:5px double var(--oi)}
+.invite.look-own>*{position:relative}
+.invite.look-own.of-modern{--of:var(--body)}.invite.look-own.of-hand{--of:'Caveat',cursive;font-size:1.35rem}.invite.look-own.of-round{--of:var(--display)}
+.invite.look-own h2{font:600 clamp(1.9rem,7vw,3rem)/1.15 var(--of);color:inherit;overflow-wrap:anywhere}
+.invite.look-own.of-modern h2{font-weight:700;letter-spacing:-.02em}.invite.look-own.of-hand h2{font-size:clamp(2.5rem,10vw,3.8rem);line-height:1}
+.own-top{font-size:1.05em;overflow-wrap:anywhere}.own-text{white-space:pre-line;line-height:1.55;overflow-wrap:anywhere;max-width:34em}
+.invite.look-own .url,.invite.look-own .small{color:inherit}
+.invite.look-own.os-left{justify-items:start;text-align:left}
+.invite.look-own .own-pic{width:100%;max-height:420px;object-fit:cover;border-radius:4px}
+/* A finished design, as a picture */
+.invite.look-upload{background:#fff;border:0;border-radius:12px;box-shadow:0 0 0 1px rgba(44,36,51,.14);padding:0 0 18px;gap:12px}
+.invite.look-upload .own-pic{width:100%;height:auto;display:block}
+.own-cap{display:grid;gap:2px;padding:0 18px}.own-cap p{white-space:pre-line;margin-top:6px}
+.sheet .invite.look-upload .own-pic{width:auto;max-width:100%;max-height:190mm}
+.sheet.four .invite.look-upload{padding:0 0 8px;gap:4px}.sheet.four .invite.look-upload .own-pic{max-height:82mm}.sheet.four .invite.look-upload .qr svg{width:74px;height:74px}
+.sheet.four .invite.look-own{padding:22px 18px;gap:6px}.sheet.four .invite.look-own .own-pic{max-height:34mm}.sheet.four .invite.look-own .own-text{font-size:.8em;line-height:1.35;max-height:5.4em;overflow:hidden}
+.own-at:empty{display:none}
