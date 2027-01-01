@@ -2,6 +2,7 @@
 // Requires OPENAI_API_KEY in Netlify environment, and optionally MOVE_IN_SCAN_ENABLED=true.
 // This endpoint is disabled without its server-side key.
 import { getStore } from "@netlify/blobs";
+import { take } from "../lib/daily-cap.mjs";
 export const config = { path: "/api/move-in-scan" };
 const HEAD = { "cache-control": "no-store", "content-type": "application/json; charset=utf-8", "x-content-type-options": "nosniff" };
 const json = (status, data) => new Response(JSON.stringify(data), { status, headers: HEAD });
@@ -24,6 +25,7 @@ const schema = {
   }
 };
 export default async (req, context) => {
+  if (req.method === "GET") return json(200, { enabled: !!process.env.OPENAI_API_KEY && process.env.MOVE_IN_SCAN_ENABLED === "true" }); // free: no AI call
   if (req.method !== "POST") return json(405, { error: "POST only" });
   if (!process.env.OPENAI_API_KEY || process.env.MOVE_IN_SCAN_ENABLED !== "true") return json(503, { error: "AI_SCAN_NOT_CONFIGURED", message: "Photo analysis is not enabled on this preview yet." });
   const limit = Number(req.headers.get("content-length") || 0);
@@ -45,6 +47,8 @@ export default async (req, context) => {
     const key = day + "/" + hash;
     const n = Number((await store.get(key)) || 0);
     if (n >= 5) return json(429, { error: "Daily photo scan limit reached. Try again tomorrow." });
+    // 200 photos a day for everyone together, so the AI bill has a ceiling.
+    if (!(await take(getStore({ name: "move-in-scan-limits", consistency: "strong" }), day))) return json(429, { error: language === "Spanish" ? "Hoy ya se analizaron todas las fotos disponibles. Vuelve mañana, o agrega tus cosas a mano." : "All of today's photo scans have been used. Try again tomorrow, or add your things by hand." });
     await store.set(key, String(n + 1));
   } catch (e) {
     console.error("move-in quota", e);
