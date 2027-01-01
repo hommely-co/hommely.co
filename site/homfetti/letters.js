@@ -14,17 +14,17 @@
     album: { name: "Memories album", blurb: "Photos with a memory for each one.", c: "#8a5200" },
     chronicle: { name: "Chronicle", blurb: "Your story together, told in chapters.", c: "#27418f" }
   };
-  var COLORS = { rose: "Rose", night: "Starry night", sunny: "Sunny", lilac: "Lilac" };
+  var COLORS = { rose: "Rose", night: "Starry night", sunny: "Sunny", lilac: "Lilac", ivory: "Ivory and gold", navy: "Navy and gold", black: "Black and white", sage: "Sage green", kraft: "Brown paper", airmail: "Airmail", garden: "Flower garden", holly: "Christmas green" };
   // What the crew says, in the language of the letter.
   var W = {
     en: { label: "English", tag: "en-US", mail: "You've got a letter!", wake: "Tap anywhere to hear it", hi: "Hello, {to}. There's a letter for you.", from: "It's from {from}, with lots of love.", press: "Press the envelope!", ready: "Press the envelope to open it.", big: "Press the envelope", opening: "Here it comes...",
-      classic: "I'll read it to you.", voice: "Listen. This is {from}'s own voice.", video: "{from} made a video for you.", reel: "{from} made a reel for you.", album: "These are your memories with {from}.", chronicle: "This is the chronicle of {to}.", greet: { winter: "Merry Christmas, {to}", garden: "Thinking of you, {to}" }, tale: { winter: ["Snow is falling on a quiet little village.", "One by one, the windows light up, and the church bell rings.", "Now the tree puts on its colours, and Spark lands on the very top."], garden: ["The sun is coming up over a quiet garden.", "One by one, the flowers open to say good morning.", "And here come the butterflies, just for you."] }, chapter: "Chapter {n}", memory: "Memory {n}", love: "With love, {from}", end: "The end.", feel: "How did your letter make you feel? Tap a picture.", thanks: "I'll tell {from} right away!", love_: "I love it", laugh: "It made me laugh", tears: "Happy tears", hug: "A big hug back",
+      classic: "I'll read it to you.", voice: "Listen. This is {from}'s own voice.", video: "{from} made a video for you.", reel: "{from} made a reel for you.", album: "These are your memories with {from}.", chronicle: "This is the chronicle of {to}.", greet: { winter: "Merry Christmas, {to}", garden: "Thinking of you, {to}", birthday: "Happy birthday, {to}!", beach: "Sunny days, {to}", stars: "Good night, {to}", fireworks: "Let's celebrate, {to}!" }, tale: { winter: ["Snow is falling on a quiet little village.", "One by one, the windows light up, and the church bell rings.", "Now the tree puts on its colours, and Spark lands on the very top."], garden: ["The sun is coming up over a quiet garden.", "One by one, the flowers open to say good morning.", "And here come the butterflies, just for you."], birthday: ["The balloons are up and the party is ready.", "One by one, the candles light up on the cake.", "Make a wish! Today is all about you."], beach: ["The sun is shining on a happy beach.", "The waves roll in, and a little boat sails by.", "Summer is here, and it brought this for you."], stars: ["The night is quiet, and the stars come out.", "Little lanterns float up into the sky.", "Each one carries a wish, just for you."], fireworks: ["The city lights up, one window at a time.", "And then, the sky bursts into colour!", "Everyone is celebrating, and so are we, with you."] }, chapter: "Chapter {n}", memory: "Memory {n}", memories: ["Do you remember this?", "Those days when everything felt easy", "One of my favourite moments with you", "A day I'll never forget", "Us, back then", "This one always makes me smile", "The little things I love", "Still one of the best days", "Remember how we laughed?", "A moment worth keeping", "Those were the days", "Always in my heart"], love: "With love, {from}", end: "The end.", feel: "How did your letter make you feel? Tap a picture.", thanks: "I'll tell {from} right away!", love_: "I love it", laugh: "It made me laugh", tears: "Happy tears", hug: "A big hug back",
       back: "Back", next: "Next", pause: "Pause", play: "Play", again: "Hear it again", aloud: "Read aloud", aloudOff: "Stop reading", storyOf: "A story for {to}, from {from}", tellWait: "The storyteller is getting ready...", tellNo: "The storyteller can't read right now. Here are the words.", voiceOn: "Voices on", help: "No sound? Turn off silent mode and turn up the volume.", voiceOff: "Voices off", close: "Close", once: "Read it again", reply: "Send a letter back", tapPlay: "Tap to play", wait: "Flit is flying as fast as possible...", gone: "This letter can't be opened", share: "Letter for {to}! {from} sent you something special with Homfetti. Tap to open it (turn your sound on):" },
     es: { label: "Español", tag: "es-MX", mail: "¡Tienes una carta!", wake: "Toca la pantalla para escucharla", hi: "Hola, {to}. Tengo una carta para ti.", from: "Es de {from}, con mucho cariño.", press: "¡Presiona el sobre!", ready: "Presiona el sobre para abrirla.", big: "Presiona el sobre", opening: "Aquí viene...",
-      classic: "Te la voy a leer.", voice: "Escucha. Es la voz de {from}.", video: "{from} hizo un video para ti.", reel: "{from} hizo un reel para ti.", album: "Estos son tus recuerdos con {from}.", chronicle: "Esta es la crónica de {to}.", greet: { winter: "Feliz Navidad, {to}", garden: "Pienso en ti, {to}" }, tale: { winter: ["La nieve cae sobre un pueblito tranquilo.", "Una por una se encienden las ventanas, y suena la campana de la iglesia.", "Ahora el árbol se viste de colores, y Spark se posa en lo más alto."], garden: ["El sol sale sobre un jardín tranquilo.", "Una por una, las flores se abren para darte los buenos días.", "Y aquí vienen las mariposas, solo para ti."] }, chapter: "Capítulo {n}", memory: "Recuerdo {n}", love: "Con cariño, {from}", end: "Fin.", feel: "¿Cómo te hizo sentir tu carta? Toca un dibujo.", thanks: "¡Se lo cuento a {from} ahora mismo!", love_: "Me encanta", laugh: "Me hizo reír", tears: "Lágrimas de felicidad", hug: "Un abrazo grande",
+      classic: "Te la voy a leer.", voice: "Escucha. Es la voz de {from}.", video: "{from} hizo un video para ti.", reel: "{from} hizo un reel para ti.", album: "Estos son tus recuerdos con {from}.", chronicle: "Esta es la crónica de {to}.", greet: { winter: "Feliz Navidad, {to}", garden: "Pienso en ti, {to}", birthday: "¡Feliz cumpleaños, {to}!", beach: "Días de sol, {to}", stars: "Buenas noches, {to}", fireworks: "¡A celebrar, {to}!" }, tale: { winter: ["La nieve cae sobre un pueblito tranquilo.", "Una por una se encienden las ventanas, y suena la campana de la iglesia.", "Ahora el árbol se viste de colores, y Spark se posa en lo más alto."], garden: ["El sol sale sobre un jardín tranquilo.", "Una por una, las flores se abren para darte los buenos días.", "Y aquí vienen las mariposas, solo para ti."], birthday: ["Los globos ya están arriba y la fiesta está lista.", "Una por una, se encienden las velas del pastel.", "¡Pide un deseo! Hoy todo es para ti."], beach: ["El sol brilla sobre una playa feliz.", "Llegan las olas y pasa un barquito.", "Llegó el verano, y trajo esto para ti."], stars: ["La noche está tranquila y salen las estrellas.", "Unos farolitos suben al cielo.", "Cada uno lleva un deseo, solo para ti."], fireworks: ["La ciudad se ilumina, ventana por ventana.", "¡Y entonces el cielo se llena de colores!", "Todos celebran, y nosotros también, contigo."] }, chapter: "Capítulo {n}", memory: "Recuerdo {n}", memories: ["¿Te acuerdas de esto?", "Esos días en que todo era fácil", "Uno de mis momentos favoritos contigo", "Un día que nunca olvidaré", "Nosotros, en aquel tiempo", "Esta siempre me hace sonreír", "Las pequeñas cosas que quiero", "Uno de los mejores días", "¿Te acuerdas de cómo nos reímos?", "Un momento para guardar", "Qué tiempos aquellos", "Siempre en mi corazón"], love: "Con cariño, {from}", end: "Fin.", feel: "¿Cómo te hizo sentir tu carta? Toca un dibujo.", thanks: "¡Se lo cuento a {from} ahora mismo!", love_: "Me encanta", laugh: "Me hizo reír", tears: "Lágrimas de felicidad", hug: "Un abrazo grande",
       back: "Atrás", next: "Siguiente", pause: "Pausa", play: "Seguir", again: "Escuchar otra vez", aloud: "Leer en voz alta", aloudOff: "No leer", storyOf: "Un cuento para {to}, de {from}", tellWait: "La narradora se está preparando...", tellNo: "La narradora no puede leer ahora. Aquí están las palabras.", voiceOn: "Voces encendidas", help: "¿No se oye? Quita el modo silencio y sube el volumen.", voiceOff: "Voces apagadas", close: "Cerrar", once: "Leerla otra vez", reply: "Responder con una carta", tapPlay: "Toca para reproducir", wait: "Flit viene volando a toda velocidad...", gone: "Esta carta no se puede abrir", share: "¡Carta para {to}! {from} te mandó algo especial con Homfetti. Toca para abrirla (con sonido):" },
     fr: { label: "Français", tag: "fr-CA", mail: "Tu as une lettre !", wake: "Touche l'écran pour l'écouter", hi: "Bonjour, {to}. J'ai une lettre pour toi.", from: "Elle vient de {from}, avec beaucoup d'amour.", press: "Appuie sur l'enveloppe !", ready: "Appuie sur l'enveloppe pour l'ouvrir.", big: "Appuie sur l'enveloppe", opening: "La voici...",
-      classic: "Je vais te la lire.", voice: "Écoute. C'est la voix de {from}.", video: "{from} a fait une vidéo pour toi.", reel: "{from} a fait un reel pour toi.", album: "Voici tes souvenirs avec {from}.", chronicle: "Voici la chronique de {to}.", greet: { winter: "Joyeux Noël, {to}", garden: "Je pense à toi, {to}" }, tale: { winter: ["La neige tombe sur un petit village tranquille.", "Une à une, les fenêtres s'allument, et la cloche de l'église sonne.", "Le sapin met ses couleurs, et Spark se pose tout en haut."], garden: ["Le soleil se lève sur un jardin tranquille.", "Une à une, les fleurs s'ouvrent pour te dire bonjour.", "Et voici les papillons, rien que pour toi."] }, chapter: "Chapitre {n}", memory: "Souvenir {n}", love: "Avec amour, {from}", end: "Fin.", feel: "Comment te sens-tu après ta lettre ? Touche une image.", thanks: "Je le dis à {from} tout de suite !", love_: "Je l'adore", laugh: "Ça m'a fait rire", tears: "Larmes de joie", hug: "Un gros câlin",
+      classic: "Je vais te la lire.", voice: "Écoute. C'est la voix de {from}.", video: "{from} a fait une vidéo pour toi.", reel: "{from} a fait un reel pour toi.", album: "Voici tes souvenirs avec {from}.", chronicle: "Voici la chronique de {to}.", greet: { winter: "Joyeux Noël, {to}", garden: "Je pense à toi, {to}", birthday: "Joyeux anniversaire, {to} !", beach: "Des jours de soleil, {to}", stars: "Bonne nuit, {to}", fireworks: "On fête ça, {to} !" }, tale: { winter: ["La neige tombe sur un petit village tranquille.", "Une à une, les fenêtres s'allument, et la cloche de l'église sonne.", "Le sapin met ses couleurs, et Spark se pose tout en haut."], garden: ["Le soleil se lève sur un jardin tranquille.", "Une à une, les fleurs s'ouvrent pour te dire bonjour.", "Et voici les papillons, rien que pour toi."], birthday: ["Les ballons sont là et la fête est prête.", "Une à une, les bougies s'allument sur le gâteau.", "Fais un vœu ! Aujourd'hui, tout est pour toi."], beach: ["Le soleil brille sur une plage joyeuse.", "Les vagues arrivent, et un petit bateau passe.", "L'été est là, et il t'apporte ceci."], stars: ["La nuit est calme, et les étoiles apparaissent.", "De petites lanternes montent dans le ciel.", "Chacune porte un vœu, rien que pour toi."], fireworks: ["La ville s'illumine, fenêtre après fenêtre.", "Et puis le ciel explose de couleurs !", "Tout le monde fait la fête, et nous aussi, avec toi."] }, chapter: "Chapitre {n}", memory: "Souvenir {n}", memories: ["Tu te souviens ?", "Ces jours où tout était simple", "Un de mes moments préférés avec toi", "Un jour que je n'oublierai jamais", "Nous, à cette époque", "Celle-ci me fait toujours sourire", "Les petites choses que j'aime", "Un des plus beaux jours", "Tu te rappelles nos fous rires ?", "Un moment à garder", "C'était le bon temps", "Pour toujours dans mon cœur"], love: "Avec amour, {from}", end: "Fin.", feel: "Comment te sens-tu après ta lettre ? Touche une image.", thanks: "Je le dis à {from} tout de suite !", love_: "Je l'adore", laugh: "Ça m'a fait rire", tears: "Larmes de joie", hug: "Un gros câlin",
       back: "Retour", next: "Suivant", pause: "Pause", play: "Continuer", again: "Réécouter", aloud: "Lire à voix haute", aloudOff: "Ne plus lire", storyOf: "Une histoire pour {to}, de {from}", tellWait: "La conteuse se prépare...", tellNo: "La conteuse ne peut pas lire maintenant. Voici les mots.", voiceOn: "Voix activées", help: "Pas de son ? Désactive le mode silencieux et monte le volume.", voiceOff: "Voix coupées", close: "Fermer", once: "La relire", reply: "Répondre par une lettre", tapPlay: "Touche pour lire", wait: "Flit vole à toute vitesse...", gone: "Impossible d'ouvrir cette lettre", share: "Une lettre pour {to} ! {from} t'envoie quelque chose de spécial avec Homfetti. Touche pour l'ouvrir (avec le son) :" }
   };
   var ICON = {
@@ -106,6 +106,22 @@
     });
     return out;
   }
+  // A long part is read a sentence or two at a time: the first words come soon, and one slow answer can't silence a whole story.
+  function sentences(t) {
+    var out = [];
+    (t.match(/[^.!?…]+[.!?…]*["”»')]*\s*|[.!?…]+/g) || []).forEach(function (s) {
+      s = s.trim();
+      while (s.length > 230) { var c = Math.max(s.lastIndexOf(", ", 200), s.lastIndexOf("; ", 200)) + 1; if (c < 60) c = s.lastIndexOf(" ", 200); if (c < 60) c = 200; out.push(s.slice(0, c)); s = s.slice(c).trim(); }
+      if (!s) return; if (out.length && ((out[out.length - 1] + s).length < 110 || !/[a-z0-9\u00c0-\uffff]/i.test(s))) out[out.length - 1] += " " + s; else out.push(s);
+    });
+    return out;
+  }
+  // The parts of a story with the rest that follows each: [text, milliseconds]. Longest after a title or a paragraph.
+  function rests(t) {
+    var out = [];
+    String(t || "").split(/\n+/).forEach(function (p) { p = p.replace(/\s+/g, " ").trim(); if (!p) return; sentences(p).forEach(function (s) { out.push([s, 650]); }); out[out.length - 1][1] = 1250; });
+    return out;
+  }
   // Shows the lines one after another at reading pace, without a voice: [who, text]. Returns a stop function.
   function showLines(lines, each, done) {
     var q = [], dead = false, timer = null, i = 0;
@@ -124,7 +140,7 @@
   // l: the letter. media(name): promise of a blob URL. opts: { preview, onopen, onreact, onclose }
   function show(l, media, opts) {
     if (!opts.list) close();
-    var w = W[l.lang] || W.en, on = true, stop = null, at = -1, scenes = [], paused = false, clip = null, ended = false, before = document.activeElement;
+    var w = Object.assign({}, W[l.lang] || W.en, opts.words), on = true, stop = null, at = -1, scenes = [], paused = false, clip = null, ended = false, before = document.activeElement;
     var root = h("div", { class: "lt lt-" + l.color, role: "dialog", "aria-modal": "true", lang: w.tag, "aria-label": fill(w.share.split("!")[0], l) });
     function t(k, more) { return fill(w[k], Object.assign({}, l, more)); }
     function bird(who) { return h("div", { class: "bird b-" + who }, X.img(who)); }
@@ -133,15 +149,17 @@
     var own = h("audio", { preload: "auto" }); // the sender's own voice; woken by the first tap so the phone lets it play later
     function hasOwn() { return !!(opts.lines || (l.said && l.said.length) || (l.rec && (l.rec.hello || l.rec.read)) || l.pages.some(function (p) { return p.say !== null && p.say !== undefined; })); }
     // live: the storyteller reads what has no recording, asked for while the letter is open. Always, unless the sender chose words only.
-    var auto = l.reader !== "quiet", live = auto && !opts.list, told = {}, queued = false;
-    function voiceOf(text) {
-      return told[text] || (told[text] = tell(text, l.lang).then(function (r) { return r.ok ? r.blob() : answer(r); }).then(function (b) { return URL.createObjectURL(new Blob([b], { type: "audio/mpeg" })); })
-        .catch(function (e) { delete told[text]; if (live) { live = false; label(); if (open === self) tip.textContent = w.tellNo; } throw e; }));
+    var auto = l.reader !== "quiet", live = auto && !opts.list, told = {}, missed = 0, queued = false;
+    function voiceOf(text) { // one lost sentence is tried again, and doesn't end the story
+      function get() { return tell(text, l.lang).then(function (r) { return r.ok ? r.blob() : answer(r); }); }
+      return told[text] || (told[text] = get().catch(function (e) { if (e.status === 429 || e.status === 503 || open !== self) throw e; return new Promise(function (ok) { setTimeout(ok, 1500); }).then(get); }).then(function (b) { missed = 0; return URL.createObjectURL(new Blob([b], { type: "audio/mpeg" })); })
+        .catch(function (e) { delete told[text]; missed++; if (live && (e.status === 429 || e.status === 503 || missed > 2)) { live = false; label(); if (open === self) tip.textContent = w.tellNo; } throw e; }));
     }
     function ahead() { // gets the next lines ready, two at a time
       if (queued) return; queued = true;
-      var list = show(l, media, { list: true }).slice(0, -4).filter(function (x) { return !cloned[x.t]; }), i = 0;
-      function one() { if (i < list.length && live && open === self) voiceOf(list[i++].t).then(one, function () {}); }
+      var list = show(l, media, { list: true, pages: opts.pages, words: opts.words }).slice(0, -4).filter(function (x) { return !cloned[x.t]; }), i = 0;
+      list = list.reduce(function (all, x) { return all.concat(rests(x.p).map(function (s) { return s[0]; })); }, []);
+      function one() { if (i < list.length && live && open === self) voiceOf(list[i++]).then(one, one); }
       one(); one();
     }
     function flat(x) { return String(x || "").replace(/\s+/g, " ").trim(); }
@@ -152,6 +170,7 @@
       if (stop) stop();
       if (l.reader === "flit" || l.reader === "spark") lines = lines.map(function (x) { return x[0] === "pip" ? [l.reader].concat(x.slice(1)) : x; });
       lines = lines.map(function (x) { var f = flat(x[1]); return x[2] || !f ? x : cloned[f] ? [x[0], x[1], cloned[f]] : live ? [x[0], x[1], "~" + f] : x; });
+      lines = lines.reduce(function (all, x) { return all.concat(x[2] && x[2].charAt(0) === "~" ? rests(x[1]).map(function (s) { return [x[0], s[0], "~" + s[0], s[1]]; }) : [x]); }, []);
       var dead = false, halt = null, n = 0;
       stop = function () { dead = true; if (halt) halt(); };
       (function step() {
@@ -161,7 +180,7 @@
         halt = showLines(some, who1, step);
       })();
       function mine(x, next) {
-        var moved = false, asked = x[2].charAt(0) === "~", wd = setTimeout(late, asked ? 50000 : 6000), soon = asked ? setTimeout(function () { tip.textContent = w.tellWait; }, 900) : 0;
+        var moved = false, asked = x[2].charAt(0) === "~", wd = setTimeout(late, asked ? 150000 : 6000), soon = asked ? setTimeout(function () { tip.textContent = w.tellWait; }, 900) : 0;
         function late() { if (!moved && own.paused) wordsOnly(); }
         function calm() { clearTimeout(soon); if (tip.textContent === w.tellWait) tip.textContent = ""; }
         function end() { clearTimeout(wd); calm(); own.onended = own.onerror = null; own.pause(); root.classList.remove("hearing"); }
@@ -171,7 +190,7 @@
         (asked ? voiceOf(x[2].slice(1)) : media(x[2])).then(function (u) {
           if (moved || dead) return;
           clearTimeout(wd); wd = setTimeout(late, 6000); calm(); root.classList.add("hearing");
-          own.onended = function () { if (moved) return; moved = true; end(); setTimeout(function () { if (!dead) next(); }, 350); };
+          own.onended = function () { if (moved) return; moved = true; end(); setTimeout(function () { if (!dead) next(); }, x[3] || 350); };
           own.onerror = wordsOnly; own.src = u; var p = own.play(); if (p) p.catch(wordsOnly);
         }).catch(wordsOnly);
       }
@@ -251,19 +270,21 @@
         } else add("s-title", [["pip", lead]], [h("small", { text: l.from }), h("h2", { text: lead })]);
         if (clip) add("s-clip", [], [l.template === "voice" ? h("div", { class: "wave", "aria-hidden": "true" }, [1, 2, 3, 4, 5, 6, 7].map(function () { return h("i"); })) : null, clip,
           h("button", { type: "button", class: "lt-play", onclick: function () { playClip(); } }, w.tapPlay)], { clip: true });
-        l.pages.forEach(function (p, i) {
+        if (opts.pages) opts.pages({ add: add, photo: photo, chime: chime, pop: pop, next: function () { go(1); }, talk: function (lines) { talk(lines); }, h: X.h, img: X.img }); // a celebration book brings its own pages
+        else l.pages.forEach(function (p, i) {
           function sayOf(q) { return q.say === null || q.say === undefined ? [] : ["s" + q.say]; }
-          var name = pics ? t("memory", { n: i + 1 }) : t("chapter", { n: i + 1 });
+          var name = pics ? (w.memories ? w.memories[i % w.memories.length] : t("memory", { n: i + 1 })) : t("chapter", { n: i + 1 }); // warm words, not "Memory 1, Memory 2"
           if (l.template === "reel") {
             return add("s-reel", [["pip", p.text || name].concat(sayOf(p))], [p.photo === null ? null : photo(p.photo, p.text || name), p.text || p.when ? h("div", { class: "cap" }, p.when ? h("small", { text: p.when }) : null, p.text ? h("p", { text: p.text }) : null) : null], { gap: 900 });
           }
           var head = p.title, said = [];
-          said.push(["pip", (l.book ? "" : name + ". ") + (l.book ? [p.title] : [p.when, p.place, p.title]).filter(Boolean).join(". ")]);
+          said.push(["pip", (l.book ? "" : (/[.?!]$/.test(name) ? name + " " : name + ". ")) + (l.book ? [p.title] : [p.when, p.place, p.title]).filter(Boolean).join(". ")]);
           if (sayOf(p).length) said = [["pip", p.text || name].concat(sayOf(p))];
           else if (p.text) said.push([l.template === "album" ? "flit" : "pip", p.text]);
           add(l.template === "album" ? "s-photo" : "s-chapter", said, [
             l.template === "chronicle" ? h("small", { text: (l.book ? [p.place, p.when] : [name, p.when, p.place]).filter(Boolean).join(" · ") }) : null,
             head && l.template === "chronicle" ? h("h2", { text: head }) : null,
+            l.template === "album" ? h("h2", { class: "mem-h", text: name }) : null,
             p.photo !== null && p.photo !== undefined ? h("figure", null, photo(p.photo, p.text || p.title), l.template === "album" && (p.when || p.title) ? h("figcaption", { text: [p.title, p.when].filter(Boolean).join(" · ") }) : null) : null,
             l.template === "chronicle" && (p.photo === null || p.photo === undefined) && p.spot ? window.HomfettiCards.place(p.spot) : null,
             p.text ? h("p", { class: "tx", text: p.text }) : null, l.book ? h("b", { class: "pg", "aria-hidden": "true", text: i + 1 }) : null]);
@@ -276,7 +297,7 @@
         })),
         h("div", { class: "row lt-after" },
           h("button", { type: "button", class: "btn sm", onclick: function () { scene(0); } }, w.once),
-          opts.preview ? null : h("a", { class: "btn sm", href: "#/letters", onclick: function () { X.replyTo = l.from; } }, w.reply))], { last: true });
+          opts.preview ? null : opts.after ? h("a", { class: "btn sm", href: opts.after }, w.reply) : h("a", { class: "btn sm", href: "#/letters", onclick: function () { X.replyTo = l.from; } }, w.reply))], { last: true });
     }
     function react(k, b) {
       chime([784, 988, 1319]); pop();
@@ -314,18 +335,18 @@
       if (calm) { was.classList.add("leaving"); swap = setTimeout(put, 560); } else if (fresh) put();
       [].forEach.call(dots.children, function (d, i) { d.classList.toggle("on", i <= n); });
       root.classList.toggle("last", !!s.last); if (s.last && !ended) { ended = true; pop(); }
-      root.classList.toggle("reel", l.template === "reel" && /s-reel/.test(s.node.className)); if (l.template !== "card") music(l.template === "reel" && on && !s.last);
+      root.classList.toggle("reel", l.template === "reel" && /s-reel/.test(s.node.className)); if (l.template !== "card") { if (l.template === "reel" && l.tune) { var rt = l.tune !== "none" && on && !s.last; if (rt !== tuneOn) { window.HomfettiCards.music(audio, rt ? l.tune : "", .35); tuneOn = rt; } } else music(l.template === "reel" && on && !s.last); }
       root.classList.toggle("carding", !!s.card);
-      if (l.template === "card") { if (!resume && s.card) s.fresh(); if (!resume || !tuneOn) { if (on) { if (s.card || !tuneOn) window.HomfettiCards.music(audio, l.scene, s.card ? .55 : .3); tuneOn = true; } else { window.HomfettiCards.music(audio); tuneOn = false; } } }
+      if (l.template === "card") { if (!resume && s.card) s.fresh(); if (!resume || !tuneOn) { if (on) { if (s.card || !tuneOn) (l.tune === "none" ? window.HomfettiCards.music(audio) : window.HomfettiCards.music(audio, l.tune || window.HomfettiCards.sceneTune[l.scene] || l.scene, s.card ? .55 : .3)); tuneOn = true; } else { window.HomfettiCards.music(audio); tuneOn = false; } } }
       // Letters without a voice get the soft music they were promised; it steps aside for a recorded part.
       if (/^(classic|album|chronicle)$/.test(l.template)) {
         var tells = live || l.reader === "story" || (l.reader === "own" && Object.keys(cloned).length > 0), soft = on && !s.lines.some(function (x) { return (x[2] && l.reader !== "story") || (!tells && cloned[flat(x[1])]); });
-        if (soft !== tuneOn) { window.HomfettiCards.music(audio, soft ? (l.template === "chronicle" ? "film" : "garden") : "", l.template === "chronicle" ? (tells ? .32 : .6) : tells ? .13 : .4); tuneOn = soft; }
+        if (soft !== tuneOn) { window.HomfettiCards.music(audio, soft ? (l.template === "chronicle" ? "film" : l.template === "album" && l.tune ? (l.tune === "none" ? "" : l.tune) : "garden") : "", l.template === "chronicle" ? (tells ? .32 : .6) : tells ? .13 : .4); tuneOn = soft; }
       }
       drift(s, resume);
       if (s.card) return card(s, resume);
       if (s.clip) return playClip();
-      wait = setTimeout(function () { if (open !== self) return; talk(s.lines, function () { if (!s.last) wait = setTimeout(function () { if (open === self && !paused) go(1); }, on ? s.gap || 2000 : 2200); }); }, calm ? 1500 : fresh ? 700 : 0);
+      wait = setTimeout(function () { if (open !== self) return; talk(s.lines, function () { if (!s.last && !s.stay) wait = setTimeout(function () { if (open === self && !paused) go(1); }, on ? s.gap || 2000 : 2200); }); }, calm ? 1500 : fresh ? 700 : 0);
     }
     // A page taller than the screen moves down by itself while it's read, until someone moves it with a finger or the wheel.
     var driftT = null;
@@ -370,7 +391,7 @@
       ["love_", "laugh", "tears", "hug"].forEach(function (k) { all.push(["spark", w[k] + ". " + t("thanks")]); });
       return all.map(function (x) {
         var who = x[0] === "pip" && (l.reader === "flit" || l.reader === "spark") ? l.reader : x[0];
-        return { t: flat(x[1]), as: /^(woman|man|story|me)$/.test(l.reader) ? l.reader : who };
+        return { t: flat(x[1]), p: x[1], as: /^(woman|man|story|me)$/.test(l.reader) ? l.reader : who };
       }).filter(function (x) { return x.t && !seen[x.t] && (seen[x.t] = 1); });
     }
     function keys(e) {
@@ -385,6 +406,72 @@
     open = self; if (live) ahead();
     document.documentElement.classList.add("lt-lock"); document.body.append(root);
     door.focus({ preventScroll: true });
+  }
+  // ---------- A Voice from Home: the same letter, for someone who'd rather just listen ----------
+  var EZ = {
+    en: { from: "From {from}", play: "Play", pause: "Pause", start: "Start again", slow: "Slower", norm: "Normal speed", words: "Show the words", noWords: "Hide the words", hug: "Send a hug back", sent: "Your hug is on its way to {from}.", wait: "One moment...", close: "Close", softer: "Quieter", louder: "Louder" },
+    es: { from: "De {from}", play: "Escuchar", pause: "Pausa", start: "Desde el principio", slow: "Más despacio", norm: "Velocidad normal", words: "Ver las palabras", noWords: "Ocultar las palabras", hug: "Mandar un abrazo", sent: "Tu abrazo va en camino a {from}.", wait: "Un momento...", close: "Cerrar", softer: "Más bajo", louder: "Más alto" },
+    fr: { from: "De {from}", play: "Écouter", pause: "Pause", start: "Recommencer", slow: "Plus lentement", norm: "Vitesse normale", words: "Voir les mots", noWords: "Cacher les mots", hug: "Envoyer un câlin", sent: "Ton câlin est en route vers {from}.", wait: "Un moment...", close: "Fermer", softer: "Moins fort", louder: "Plus fort" }
+  };
+  function easy(l, media, opts) {
+    close(); opts = opts || {};
+    function flat(x) { return String(x || "").replace(/\s+/g, " ").trim(); }
+    var w = W[l.lang] || W.en, z = EZ[l.lang] || EZ.en, list = [], at = 0, playing = false, turn = 0, rate = 1, begun = false, fresh = true, timer = 0, said = {}, shown = null, before = document.activeElement;
+    (l.said || []).forEach(function (x, n) { if (x) said[x] = "a" + n; });
+    function put(text, rec, rest) { list.push({ text: text || "", rec: rec || said[flat(text)] || "", photo: shown, rest: rest }); }
+    function read(t) {
+      if (said[flat(t)]) return put(t);
+      var o = []; (t || "").split(/\n+/).forEach(function (p) { p = p.trim(); if (p) pieces(p).forEach(function (s) { var last = o[o.length - 1]; if (last && (last + s).length < 230) o[o.length - 1] += " " + s; else o.push(s); }); });
+      if (o.length && o.every(function (s) { return said[flat(s)]; })) return o.forEach(function (s) { put(s); }); // recorded when it was sent, page by page
+      rests(t).forEach(function (s) { put(s[0], "", s[1]); }); }
+    if (l.rec && l.rec.hello) put(fill(w.hi, l), "h0"); else { put(fill(w.hi, l)); put(fill(w.from, l)); }
+    if (l.video) list.push({ text: "", clip: true });
+    l.pages.forEach(function (p) { if (p.photo !== null && p.photo !== undefined) shown = p.photo; var own = p.say === null || p.say === undefined ? "" : "s" + p.say, head = [p.when, p.place, p.title].filter(Boolean).join(". "); if (own) return put(p.text || p.title, own); if (l.template === "chronicle" && head && p.text) { var was = Object.keys(said).filter(function (x) { return x.slice(-head.length) === flat(head); })[0]; put(head, was && said[was], 1250); } read(p.text || p.title); });
+    if (l.rec && l.rec.read) put(l.message, "r0"); else read(l.message);
+    put(fill(w.love, l)); list = list.filter(function (x) { return x.text || x.rec || x.clip; });
+    var a = h("audio", { preload: "auto" }), film = l.template === "video" ? h("video", { playsinline: true, preload: "auto", class: "ez-film", hidden: true }) : null, pic = h("div", { class: "ez-pic" }), words = h("p", { class: "ez-words" }), note = h("p", { class: "ez-note", role: "status" }), icon = h("span", { "aria-hidden": "true" }), lab = h("b");
+    var big = h("button", { type: "button", class: "ez-play", onclick: function () { if (playing) pause(); else start(); } }, icon, lab);
+    var again = h("button", { type: "button", onclick: function () { at = 0; fresh = true; stopAll(); start(); } }, z.start);
+    var slow = h("button", { type: "button", onclick: function () { rate = rate === 1 ? 0.8 : 1; slow.textContent = rate === 1 ? z.slow : z.norm; [a, film].forEach(function (m) { if (m) m.playbackRate = rate; }); } }, z.slow);
+    var txt = h("button", { type: "button", onclick: function () { words.hidden = !words.hidden; txt.textContent = words.hidden ? z.words : z.noWords; } }, z.noWords);
+    a.volume = .5; var vol = 1, turns = a.volume === .5; a.volume = 1; // iPhones only change volume with their side buttons
+    function louder(d, name) { return turns ? h("button", { type: "button", onclick: function () { vol = Math.max(.2, Math.min(1, vol + d)); [a, film].forEach(function (m) { if (m) m.volume = vol; }); } }, name) : null; }
+    var hug = h("button", { type: "button", class: "ez-hug", hidden: true, onclick: function () { hug.hidden = true; note.textContent = fill(z.sent, l); if (opts.onreact) opts.onreact("hug"); } }, svg("hug"), z.hug);
+    var root = h("div", { class: "ez", role: "dialog", "aria-modal": "true", lang: w.tag, "aria-label": fill(z.from, l) },
+      h("div", { class: "ez-top" }, h("h1", { text: fill(z.from, l) }), h("button", { type: "button", class: "ez-close", onclick: function () { close(); if (opts.onclose) opts.onclose(); } }, z.close)),
+      h("div", { class: "ez-mid" }, pic, film, words, note), h("div", { class: "ez-bar" }, hug, big, h("div", { class: "ez-row" }, again, slow, txt), turns ? h("div", { class: "ez-row two" }, louder(-.2, z.softer), louder(.2, z.louder)) : null));
+    function face() { icon.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + (playing ? "M6 4h4v16H6zM14 4h4v16h-4z" : "M7 3.5v17l14-8.5z") + '"/></svg>'; lab.textContent = playing ? z.pause : z.play; }
+    function stopAll() { clearTimeout(timer); a.pause(); if (film) film.pause(); }
+    function pause() { playing = false; turn++; stopAll(); face(); }
+    function start() {
+      if (!begun) { begun = true; try { a.src = SILENCE; var p = a.play(); if (p) p.catch(function () {}); } catch (e) {} if (opts.onopen) opts.onopen(); } // inside the tap, so the phone lets it play
+      if (at >= list.length) { at = 0; fresh = true; }
+      hug.hidden = true; note.textContent = ""; playing = true; turn++; face(); step();
+    }
+    function look(x) {
+      words.textContent = x.text; if (film) film.hidden = !x.clip; pic.hidden = !!(x.clip && film); if (x.clip) { if (!film) pic.replaceChildren(X.img("pip")); return; }
+      if (x.photo === null) return pic.replaceChildren(X.img("pip"));
+      if (pic.dataset.n === String(x.photo)) return; pic.dataset.n = String(x.photo); var i = h("img", { alt: "", class: "ez-photo" }); pic.replaceChildren(i); media("p" + x.photo).then(function (u) { i.src = u; }, function () { i.remove(); });
+    }
+    // The next part is asked for while this one plays, so a rest is never longer than it should be.
+    function ready(x) { return x.got || (x.got = tell(flat(x.text), l.lang, { calm: true }).then(function (r) { return r.ok ? r.blob() : answer(r); }).catch(function (e) { x.got = null; throw e; })); }
+    function step() {
+      var me = turn, x = list[at];
+      if (!x) { playing = false; face(); hug.hidden = !opts.onreact; return; }
+      look(x); var m = x.clip && film ? film : a;
+      function next() { if (me !== turn) return; m.onended = m.onerror = null; at++; fresh = true; timer = setTimeout(function () { if (me === turn) step(); }, x.rest || 700); }
+      function quiet() { if (me !== turn) return; note.textContent = ""; if (x.text) words.hidden = false, txt.textContent = z.noWords; timer = setTimeout(next, 1200 + x.text.split(/\s+/).length * 420); } // no sound: the words stay long enough to read
+      function go() { if (me !== turn) return; note.textContent = ""; fresh = false; m.playbackRate = rate; m.onended = next; m.onerror = quiet; var p = m.play(); if (p) p.catch(function (e) { if (me !== turn) return; if (e && e.name === "NotAllowedError") pause(); else quiet(); }); }
+      if (!fresh && m.dataset.at === String(at)) return go(); // after a pause, from the same place
+      var soon = setTimeout(function () { if (me === turn) note.textContent = z.wait; }, 700);
+      (x.clip ? media("video") : x.rec ? media(x.rec) : ready(x).then(function (b) { return URL.createObjectURL(new Blob([b], { type: "audio/mpeg" })); }))
+        .then(function (u) { clearTimeout(soon); if (me !== turn) return; var up = list[at + 1]; if (up && up.text && !up.rec && !up.clip) ready(up).catch(function () {}); m.src = u; m.dataset.at = String(at); go(); }, function (e) { clearTimeout(soon); if (me === turn && !x.lost && !x.clip && !x.rec && e.status !== 429 && e.status !== 503) { x.lost = true; note.textContent = z.wait; timer = setTimeout(function () { if (me === turn) step(); }, 1500); } else quiet(); });
+    }
+    function keys(e) { if (e.key === "Escape") close(); }
+    function hide() { if (document.hidden && playing) pause(); }
+    document.addEventListener("keydown", keys); document.addEventListener("visibilitychange", hide);
+    open = { end: function () { turn++; stopAll(); document.removeEventListener("keydown", keys); document.removeEventListener("visibilitychange", hide); root.remove(); document.documentElement.classList.remove("lt-lock"); if (before && before.isConnected) before.focus({ preventScroll: true }); } };
+    face(); look(list[0] || { text: "", photo: null }); document.documentElement.classList.add("lt-lock"); document.body.append(root); big.focus({ preventScroll: true });
   }
   function close() { if (open) { var o = open; open = null; o.end(); } }
 
@@ -408,7 +495,7 @@
       l.pages.forEach(function (q) { if (q.photo !== null) media("p" + q.photo).catch(function () {}); if (q.say !== null && q.say !== undefined) media("s" + q.say).catch(function () {}); });
       X.render(h("div", { class: "wrap pad narrow stack" }, h("h1", { text: "Letter for " + l.to }), h("div", { class: "row" }, h("button", { type: "button", class: "btn spark", onclick: run }, "Open it again"), h("a", { class: "btn ghost", href: "#/letters" }, "Send a letter")),
         h("p", { class: "small muted" }, "Something wrong with this letter? ", h("a", { href: "https://hommely.co/contact" }, "Tell us"), ".")));
-      function run() { show(l, media, { onopen: function () { if (!mine) api({ op: "opened", id: id, key: key }).catch(function () {}); }, onreact: function (k) { if (!mine) api({ op: "react", id: id, key: key, kind: k }).catch(function () {}); } }); }
+      function run() { (l.easy ? easy : show)(l, media, { onopen: function () { if (!mine) api({ op: "opened", id: id, key: key }).catch(function () {}); }, onreact: function (k) { if (!mine) api({ op: "react", id: id, key: key, kind: k }).catch(function () {}); } }); }
       run();
     }).catch(function (e) {
       X.render(h("div", { class: "wrap pad narrow stack" }, h("h1", { text: "This letter can't be opened" }), X.say("flit", e.message), h("div", { class: "row" }, h("a", { class: "btn spark", href: "#/letters" }, "Send a letter"))));
@@ -433,6 +520,7 @@
         var sure = false;
         return h("li", { class: "person" }, h("div", null, h("span", { class: "nm", text: "For " + s.to }), h("div", { class: "small muted", text: INFO[s.template].name + " · " + state })),
           h("div", { class: "row end" }, q && q.gone ? null : h("button", { type: "button", class: "btn sm", onclick: function () { X.copy(linkOf(s.id, s.key), "Link copied!"); } }, "Copy link"),
+            q && q.gone ? null : h("button", { type: "button", class: "btn sm ghost", onclick: function (e) { var li = e.currentTarget.closest("li"); if (li.querySelector(".mailbox")) return; var b = emailBox(s, s.to, "en"); b.classList.add("mailbox"); li.append(b); } }, "Email"),
             h("button", { type: "button", class: "btn sm ghost", onclick: function (e) {
               if (!sure && !(q && q.gone)) { sure = true; e.currentTarget.textContent = "Delete for both?"; return; }
               api({ op: "delete", id: s.id, owner: s.owner }).catch(function (x) { if (x.status !== 404) { X.toast(x.message); throw x; } }).then(function () { X.letterGone(s.id); list = list.filter(function (z) { return z.id !== s.id; }); keep(list); rows(st); }, function () {});
@@ -441,17 +529,17 @@
     }
     X.render(h("div", { class: "wrap pad stack" }, h("h1", { text: X.replyTo ? "Send a letter to " + X.replyTo : "Send a letter" }),
       box, X.say("flit", "I'll fly it over with their name on it, and Spark brings back how they felt. Record your voice and nobody needs to know how to read. Pick a letter:"), shelf(X), X.signinHint()));
-    box.before(storyDoor()); rows();
+    box.before(h("div", { class: "doors sy-doors" }, storyDoor(), h("a", { class: "bigdoor", href: "#/say", style: "--d:var(--teal-d)" }, X.img("pip"), h("b", { text: "Help me say something" }), h("span", { text: "You feel it. I help you find the words." })), h("a", { class: "bigdoor", href: "#/voice-from-home", style: "--d:#7a3b12" }, X.img("flit"), h("b", { text: "A Voice from Home" }), h("span", { text: "One large Play button, and your own voice." })))); rows();
     if (list.length) api({ op: "status", letters: list.map(function (s) { return { id: s.id, owner: s.owner }; }) }).then(function (r) { rows(r.letters); }, function () { rows({}); });
   }
 
   // ---------- Writing one ----------
-  function shrink(file) { // photos become a light JPEG, without the hidden location data
+  function shrink(file, most) { // photos become a light JPEG, without the hidden location data
     return new Promise(function (ok, no) {
       var u = URL.createObjectURL(file), i = new Image();
       i.onerror = function () { URL.revokeObjectURL(u); no(new Error("That photo can't be opened. Try another one.")); };
       i.onload = function () {
-        var max = 1500, q = .84;
+        var max = most || 1500, q = .84;
         (function go() {
           var k = Math.min(1, max / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement("canvas");
           c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k);
@@ -470,11 +558,20 @@
   })();
   function clean(type, voice) { type = (type || "").split(";")[0]; return type || (voice ? "audio/mp4" : "video/mp4"); }
 
+  // Small envelopes to choose from, drawn with the same pieces as the real one. Celebration Books use it too.
+  function envelopes(name, opts, get, set) {
+    var box = h("div", { class: "env-pick", role: "group", "aria-label": name });
+    Object.keys(opts).forEach(function (k) {
+      box.append(h("button", { type: "button", "aria-pressed": String(get() === k), onclick: function (e) { set(k); [].forEach.call(box.children, function (b) { b.setAttribute("aria-pressed", String(b === e.currentTarget)); }); } },
+        h("span", { class: "env-mini lt-" + k, "aria-hidden": "true" }, h("span", { class: "env" }, h("i", { class: "pocket" }), h("i", { class: "flap" }), h("i", { class: "seal" }), h("i", { class: "stamp" }))), h("span", { text: opts[k] })));
+    });
+    return h("div", { class: "stack", style: "gap:8px" }, h("b", { text: name }), box);
+  }
   function write(kind) {
     if (!INFO[kind]) return X.go("#/letters");
     var i = INFO[kind], old = {}; try { old = JSON.parse(localStorage.getItem(DRAFT)) || {}; } catch (e) {}
-    var d = { to: X.replyTo || old.to || "", from: old.from || "", lang: old.lang || (W[(navigator.language || "en").slice(0, 2)] ? navigator.language.slice(0, 2) : "en"), color: old.color || (kind === "chronicle" ? "night" : "rose"), message: old.kind === kind ? old.message || "" : "", pages: [], clip: null, hello: null, read: null, reader: "own", picked: !!old.picked, scene: old.scene || "winter", greeting: old.kind === "card" && old.greeting || "" };
-    X.replyTo = null;
+    var d = { to: X.replyTo || old.to || "", from: old.from || "", lang: old.lang || (W[(navigator.language || "en").slice(0, 2)] ? navigator.language.slice(0, 2) : "en"), color: old.color || (kind === "chronicle" ? "night" : "rose"), message: old.kind === kind ? old.message || "" : "", pages: [], clip: null, hello: null, read: null, reader: "own", picked: !!old.picked, scene: old.scene || "winter", tune: old.kind === kind ? old.tune || "" : "", greeting: old.kind === "card" && old.greeting || "" };
+    X.replyTo = null; d.easy = X.easy !== undefined ? X.easy : old.kind === kind && !!old.easy; X.easy = undefined;
     var made = kind === "chronicle" && X.made || null; X.made = null; d.book = old.kind === kind && old.book || "";
     if (made) Object.assign(d, { to: made.to, from: made.from, lang: made.lang, book: made.book, message: made.last, color: made.color || d.color, reader: "story" });
     if (kind === "chronicle") d.pages = (old.kind === kind && old.pages && old.pages.length ? old.pages : [{}, {}, {}]).map(function (p) { return { title: p.title || "", when: p.when || "", text: p.text || "", place: p.place || "", spot: p.spot || "", intro: p.intro || "", blob: null }; });
@@ -483,12 +580,25 @@
     d.rec = {};
     var err = h("p", { class: "err", role: "alert" }), f = {}, mic = null;
     X.title(i.name);
-    function remember() { try { localStorage.setItem(DRAFT, JSON.stringify({ kind: kind, to: d.to, from: d.from, lang: d.lang, color: d.color, message: d.message, scene: d.scene, reader: d.reader, picked: d.picked, greeting: d.greeting, pages: d.pages.map(function (p) { return { title: p.title, when: p.when, text: p.text, place: p.place, spot: p.spot, intro: p.intro }; }), begin: d.begin, book: d.book })); } catch (e) {} }
+    function remember() { try { localStorage.setItem(DRAFT, JSON.stringify({ kind: kind, to: d.to, from: d.from, lang: d.lang, color: d.color, message: d.message, scene: d.scene, tune: d.tune, reader: d.reader, picked: d.picked, greeting: d.greeting, pages: d.pages.map(function (p) { return { title: p.title, when: p.when, text: p.text, place: p.place, spot: p.spot, intro: p.intro }; }), begin: d.begin, book: d.book, easy: d.easy })); } catch (e) {} }
     function bind(key, attrs, tag) { return h(tag || "input", Object.assign({ oninput: function (e) { d[key] = e.target.value; remember(); } }, attrs)); }
     function chips(name, opts, key) {
       var box = h("div", { class: "typepick", role: "group", "aria-label": name });
       (function draw() { box.replaceChildren.apply(box, Object.keys(opts).map(function (k) { return h("button", { type: "button", class: "chip", "aria-pressed": String(d[key] === k), onclick: function () { d[key] = k; remember(); draw(); } }, opts[k]); })); })();
       return h("div", { class: "stack", style: "gap:8px" }, h("b", { text: name }), box);
+    }
+    function tunePick() { // the sender chooses the music; Listen plays a few seconds of it
+      var T = window.HomfettiCards.tunes, ear = null, box = h("div", { class: "typepick", role: "group", "aria-label": "Music" }), lb;
+      function cur() { return d.tune || (kind === "card" ? (window.HomfettiCards.sceneTune[d.scene] || d.scene) : "hommely"); }
+      function stop() { if (ear) { window.HomfettiCards.music(ear); } if (lb) lb.textContent = "Listen"; playingTune = false; }
+      var playingTune = false;
+      (function draw() { box.replaceChildren.apply(box, Object.keys(T).map(function (k) { return h("button", { type: "button", class: "chip", "aria-pressed": String(cur() === k), onclick: function () { d.tune = k; remember(); stop(); draw(); } }, T[k]); })); })();
+      lb = h("button", { type: "button", class: "btn sm ghost", onclick: function () {
+        if (playingTune) return stop();
+        if (cur() === "none") return;
+        try { ear = ear || new (window.AudioContext || window.webkitAudioContext)(); if (ear.state === "suspended") ear.resume(); window.HomfettiCards.music(ear, cur(), .4); playingTune = true; lb.textContent = "Stop"; setTimeout(function () { if (playingTune) stop(); }, 15000); } catch (e) {}
+      } }, "Listen");
+      return h("div", { class: "stack", style: "gap:8px" }, h("b", { text: "Music" }), box, h("div", { class: "row" }, lb), h("p", { class: "small muted", text: "Happy tunes with a beat, or calm ones. All free for everyone to use, and they can turn the music off." }));
     }
     function pick(accept, text, cb, more) { // a label works as the button, on every phone
       return h("label", { class: "btn ghost lt-file" }, text, h("input", Object.assign({ type: "file", accept: accept, onchange: function (e) { var fs = [].slice.call(e.target.files); e.target.value = ""; if (fs.length) cb(fs); } }, more)));
@@ -535,7 +645,7 @@
       readers.append(h("label", null, "Secret words", i = h("input", { id: "l-voicecode", type: "password", autocomplete: "off", placeholder: "Only for the owner of this voice" })), h("div", { class: "row" }, go), bad);
     }
     function voice1(x, more) {
-      if (x.as === "story") return tell(x.t, d.lang, more);
+      if (x.as === "story") return tell(x.p || x.t, d.lang, more);
       return fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ op: "speak", as: x.as, lang: d.lang, code: x.as === "me" ? vcode() : "", text: x.t }, more)) }).then(null, offline);
     }
     function say1(x) { return voice1(x).then(function (r) { return r.ok ? r.blob() : answer(r); }).then(function (b) { return new Blob([b], { type: "audio/mpeg" }); }); }
@@ -619,9 +729,10 @@
       content.replaceChildren();
       if (kind === "card") {
         var greet = field(d, "greeting", h("span", null, "Words on the card ", h("small", { text: "(optional)" })), { id: "l-greeting", maxlength: 60, placeholder: "Merry Christmas, Ana" });
-        content.append(chips("Scene", window.HomfettiCards.names, "scene"), greet, h("p", { class: "small muted", text: "The picture comes to life for half a minute with a music box. They can touch the windows, the bell or the flowers. Then your message opens." }));
+        content.append(chips("Scene", window.HomfettiCards.names, "scene"), tunePick(), greet, h("p", { class: "small muted", text: "The picture comes to life for half a minute with the music you chose. They can touch the windows, the bell or the flowers. Then your message opens." }));
       }
       if (kind === "album" || kind === "reel") {
+        content.append(tunePick());
         content.append(h("h3", { text: kind === "reel" ? "Your reel" : "Your memories" }), h("p", { class: "small muted", text: (kind === "reel" ? "Up to 12 photos. Tall photos look best. Add a few words to each: " : "Up to 12 photos. ") + "Say what each one shows: the crew reads it aloud, so someone who can't see the photo can enjoy it too." }));
         d.pages.forEach(function (p, n) { content.append(h("div", { class: "lt-page" }, thumb(p), h("div", { class: "stack" }, field(p, "text", kind === "reel" ? "Words on this photo" : "The memory", { maxlength: 700, rows: 2, placeholder: "The two of us at the beach, laughing because..." }, "textarea"), field(p, "when", "When? (optional)", { maxlength: 40, placeholder: "Summer 2019" }), pageVoice(p), tools(n)))); });
         if (d.pages.length < 12) content.append(h("div", { class: "row" }, pick("image/*", d.pages.length ? "Add more photos" : "Add photos", function (fs) { photosOf(fs.slice(0, 12 - d.pages.length), function (b) { d.pages.push({ text: "", when: "", title: "", blob: b }); }); }, { multiple: true })));
@@ -669,13 +780,13 @@
       var out = pages.map(function (p) { var q = { title: p.title.trim(), when: p.when.trim(), place: (p.place || "").trim(), spot: p.spot || "", text: p.text.trim(), photo: null, say: null }; if (own && p.say) { q.say = k; files.push(["s" + k++, p.say.blob]); } if (p.blob) { q.photo = n; files.push(["p" + n++, p.blob]); } return q; });
       var video = null;
       if (d.clip) { var c = Math.ceil(d.clip.blob.size / PART); for (var i = 0; i < c; i++) files.push(["v" + i, d.clip.blob.slice(i * PART, (i + 1) * PART)]); video = { parts: c, type: d.clip.type }; }
-      return { files: files, letter: { template: told ? "classic" : kind, to: d.to.trim(), from: d.from.trim(), lang: d.lang, book: kind === "chronicle" ? (d.book || "").trim() : "", color: d.color, message: d.message.trim(), scene: d.scene, greeting: d.greeting.trim(), reader: d.reader, rec: { hello: !!hello, read: !!read, type: any ? any.type : "audio/mp4" }, pages: out, video: video } };
+      return { files: files, letter: { easy: !!d.easy && kind !== "card", template: told ? "classic" : kind, to: d.to.trim(), from: d.from.trim(), lang: d.lang, book: kind === "chronicle" ? (d.book || "").trim() : "", color: d.color, message: d.message.trim(), scene: d.scene, tune: kind === "card" ? d.tune || "" : kind === "reel" || kind === "album" ? d.tune || "hommely" : "", greeting: d.greeting.trim(), reader: d.reader, rec: { hello: !!hello, read: !!read, type: any ? any.type : "audio/mp4" }, pages: out, video: video } };
     }
     function preview() {
       err.textContent = "";
       try { voiced(); var g = gather(); } catch (e) { err.textContent = e.message; return; }
       var texts = linesFor(g.letter), lines = {}, urls = {}, made = 0;
-      function start() { show(g.letter, function (name) { return Promise.resolve(urls[name] || (name === "video" ? d.clip.url : URL.createObjectURL(g.files.filter(function (x) { return x[0] === name; })[0][1]))); }, { preview: true, lines: texts.length ? lines : null }); }
+      function start() { (g.letter.easy ? easy : show)(g.letter, function (name) { return Promise.resolve(urls[name] || (name === "video" ? d.clip.url : URL.createObjectURL(g.files.filter(function (x) { return x[0] === name; })[0][1]))); }, { preview: true, lines: texts.length ? lines : null }); }
       if (!texts.length || d.reader === "story") { lines = {}; texts = []; return start(); } // the storyteller reads the preview while it's open
       seeBtn.disabled = sendBtn.disabled = true;
       each(texts, function (x, n) {
@@ -723,7 +834,9 @@
         readers, content,
         h("label", null, kind === "classic" ? "Your letter" : kind === "voice" ? h("span", null, "Or write your words ", h("small", { text: "(a storyteller reads them)" })) : h("span", null, "Last words ", h("small", { text: "(optional, read at the end)" })), f.message = bind("message", { id: "l-message", maxlength: 3000, rows: kind === "classic" ? 9 : kind === "voice" ? 6 : 3, placeholder: kind === "classic" ? "Write from the heart..." : "I love you to the moon and back." }, "textarea")),
         readBox,
-        chips("The crew speaks", langs, "lang"), chips("Envelope", COLORS, "color"),
+        chips("The crew speaks", langs, "lang"), envelopes("Choose an envelope", COLORS, function () { return d.color; }, function (k) { d.color = k; remember(); }),
+        window.HomfettiSay ? h("div", null, h("button", { type: "button", class: "btn sm ghost", onclick: function () { window.HomfettiSay.open(X, { to: d.to, lang: d.lang, done: function (text) { f.message.value = d.message = text.slice(0, 3000); remember(); f.message.focus(); } }); } }, "Help me say something")) : null,
+        kind === "card" ? null : (function () { var c = h("input", { type: "checkbox", id: "l-easy", onchange: function (e) { d.easy = e.target.checked; remember(); } }); c.checked = !!d.easy; return h("label", { class: "check ez-pick" }, c, h("span", null, h("b", { text: "Simple listening" }), h("small", { text: " One large Play button, big words and your photos. No envelope, no moving parts. Good for anyone who'd rather just listen." }))); })(),
         err, prog, h("div", { class: "row" }, seeBtn, sendBtn),
         h("p", { class: "small muted", text: "Anyone with the link can open the letter. It's kept for 90 days, then deleted, and you can delete it sooner." })),
       h("div", { class: "row" }, h("a", { class: "btn ghost sm", href: "#/letters" }, "Choose another kind")));
@@ -744,12 +857,32 @@
       (function draw() { box.replaceChildren.apply(box, opts.map(function (o) { var v = o[0], n = o[1] || o[0]; return h("button", { type: "button", class: "chip", "aria-pressed": String(q[key] === v), onclick: function () { q[key] = q[key] === v && other ? "" : v; keepQ(); draw(); if (other && other.value !== undefined) other.value = q[key]; } }, n); })); })();
       return box;
     }
+    // Up to four things to say. Each tap writes its sentence in the box, or takes it out, and the box stays free to edit.
+    function pickSome(key, opts, label, hint, max, rows) {
+      var l = text(key, label, hint, max, rows), f = l.lastChild, box = h("div", { class: "typepick", role: "group", "aria-label": "Pick up to four" });
+      function parts() { return (q[key] || "").match(/[^.!?\n]+[.!?\n]*/g) || []; }
+      function bare(s) { return s.replace(/[.!?\s]+$/, "").trim(); }
+      function has(v) { return parts().some(function (s) { return bare(s) === v; }); }
+      function draw() {
+        box.replaceChildren.apply(box, opts.map(function (v) { var on = has(v); return h("button", { type: "button", class: "chip", "aria-pressed": String(on), onclick: function () {
+          var now = (q[key] || "").trim(), next; err.textContent = "";
+          if (on) next = parts().filter(function (s) { return bare(s) !== v; }).join("").trim();
+          else {
+            if (opts.filter(has).length >= 4) { err.textContent = "Four is enough. Take one off first."; return; }
+            next = (now ? now + (/[.!?]$/.test(now) ? " " : ". ") : "") + v + ".";
+            if (next.length > max) { err.textContent = "There's no room for one more. Shorten your words first."; return; }
+          }
+          f.value = q[key] = next; keepQ(); draw(); var b = box.children[opts.indexOf(v)]; if (b) b.focus({ preventScroll: true });
+        } }, v); }));
+      }
+      f.addEventListener("input", draw); draw(); return [box, l];
+    }
     function both(key, opts, label, hint, max, rows) { var l = text(key, label, hint, max, rows), f = l.lastChild; return [pickOne(key, opts, f), l]; }
     var err = h("p", { class: "err", role: "alert" }), box = h("div", { class: "stack qz" }), bar = h("div", { class: "qdots", "aria-hidden": "true" }), back = h("button", { type: "button", class: "btn ghost", onclick: function () { go(-1); } }, "Back"), next = h("button", { type: "submit", class: "btn spark" });
     var steps = [
       { t: "Who is it for, and who is it from?", need: function () { return (q.to || "").trim() && (q.from || "").trim() ? "" : "Write both names, so the story can say them."; }, d: function () { return [text("to", "To", "Maya and Leo", 40), text("from", "From", "Grandma", 40)]; } },
       { t: function () { return "Who is " + (q.to || "").trim() + " to you?"; }, d: function () { return both("relation", [["my grandchild"], ["my grandchildren"], ["my son"], ["my daughter"], ["my mom"], ["my dad"], ["my partner"], ["my sister"], ["my brother"], ["my niece"], ["my nephew"], ["my best friend"]], "Or say it your way", "my godson", 60).concat([h("b", { text: "The story is for..." }), pickOne("age", [["little", "A little one"], ["big", "An older child"], ["adult", "A grown-up"]])]); } },
-      { t: "What do you want to say?", d: function () { return both("say", [["I love you"], ["I miss you"], ["Thank you"], ["I'm proud of you"], ["Happy birthday"], ["Merry Christmas"], ["Good night"], ["Get well soon"], ["I'm sorry"], ["Welcome to the family"]], "In your own words", "I miss you, and I can't wait to hug you", 300, 3); } },
+      { t: "What do you want to say?", hint: "Pick up to four, or write your own. You can do both.", d: function () { return pickSome("say", ["I love you", "I miss you", "Thank you", "I'm proud of you", "Happy birthday", "Merry Christmas", "Good night", "Get well soon", "I'm sorry", "Welcome to the family"], "In your own words", "I miss you, and I can't wait to hug you", 300, 3); } },
       { t: "Tell me the memory", hint: "Just talk, like you're telling it to a friend. You can use the microphone on your keyboard. Funny little details make the best stories.", need: function () { return (q.memory || "").trim() || (q.say || "").trim() ? "" : "Tell me a little about it, even one sentence."; }, d: function () { return [text("memory", "What happened?", "We built a car out of marshmallows. Leo was the radio and he sang all the way...", 2000, 6)]; } },
       { t: "Where did it happen?", hint: "Real places make it feel real: your city, the house, the backyard, the kitchen. You can leave this empty.", d: function () { return [text("place", "The place", "Our backyard in Toronto, behind the blue house", 100), text("people", "Who was there?", "Maya, Leo, Grandpa and the dog", 140)]; } },
       { t: "How should it feel?", d: function () { return [pickOne("tone", [["sweet", "Sweet"], ["funny", "Funny"], ["adventure", "An adventure"], ["calm", "Calm, for bedtime"]]), h("b", { text: "Language" }), pickOne("lang", Object.keys(W).map(function (k) { return [k, W[k].label]; }))]; } },
@@ -837,17 +970,29 @@
     if (v.people) out.push(T.people[k]); if (v.thing) out.push(T.thing[k]); out.push(T.end[k]);
     return fill(out.join(" "), v).slice(0, 700);
   }
+  function emailBox(s, to, lang) { // Homfetti sends the link itself, from homfettiletter@hommely.co
+    var em = h("input", { type: "email", autocomplete: "email", placeholder: to + "@example.com", "aria-label": "Their email" }), msg = h("p", { class: "small", role: "status" }), go;
+    go = h("button", { type: "button", class: "btn", onclick: function () {
+      msg.textContent = ""; var v = em.value.trim(); if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v)) { msg.textContent = "Please check the email address."; em.focus(); return; }
+      go.disabled = true; go.textContent = "Sending...";
+      api({ op: "mail", id: s.id, owner: s.owner, key: s.key, email: v, lang: lang }).then(function () { msg.textContent = "Sent! " + to + " will get an email from Homfetti with the link."; em.value = ""; go.textContent = "Send another"; go.disabled = false; },
+        function (x) { msg.textContent = x.message; go.textContent = "Send by email"; go.disabled = false; });
+    } }, "Send by email");
+    return h("div", { class: "stack", style: "gap:8px" }, h("b", { text: "Email it to " + to }), h("p", { class: "small muted", text: "Homfetti sends it for you from homfettiletter@hommely.co. We don't keep their address." }), em, h("div", { class: "row" }, go), msg);
+  }
   function sealed(l, s) {
     var url = linkOf(s.id, s.key), text = fill((W[l.lang] || W.en).share, l) + " " + url;
     X.render(h("div", { class: "wrap pad narrow stack" }, h("h1", { text: "Sealed with love!" }), X.say("flit", "Your letter for " + l.to + " is ready to fly. Send the link, and I'll do the rest."),
-      h("div", { class: "card stack" }, h("h3", { text: "Send it to " + l.to }), X.sendButtons(fill((W[l.lang] || W.en).hi, l).split("!")[0] + "!", text), h("label", null, "Or copy the link", h("input", { id: "l-link", readonly: true, value: url, onclick: function (e) { e.target.select(); } })),
+      h("div", { class: "card stack" }, emailBox(s, l.to, l.lang)), h("div", { class: "card stack" }, h("h3", { text: "Or send it another way" }), X.sendButtons(fill((W[l.lang] || W.en).hi, l).split("!")[0] + "!", text), h("label", null, "Or copy the link", h("input", { id: "l-link", readonly: true, value: url, onclick: function (e) { e.target.select(); } })),
         h("p", { class: "small muted", text: "You'll see in Letters when it's opened and how they felt." })),
       h("div", { class: "row" }, h("a", { class: "btn", href: "#/letters" }, "My letters"))));
     window.scrollTo(0, 0);
   }
 
   window.HomfettiLetters = {
-    shelf: shelf, close: close,
+    shelf: shelf, envelopes: envelopes, close: close, shrink: shrink, session: session,
+    // Celebration books open with the same envelope, crew and voices.
+    play: function (l, media, opts, x) { X = Object.assign(X || {}, x); show(l, media, opts); },
     // The account: what was sent from here, and what came back from the other devices.
     mine: function () { var o = {}; sentList().forEach(function (s) { o[s.id] = { key: s.key, owner: s.owner, to: s.to, template: s.template, at: s.at }; }); return o; },
     take: function (all, sent) {
@@ -856,6 +1001,6 @@
       now.forEach(function (s) { if (!ids[s.id] && !sent[s.id]) list.push(s); }); list.sort(function (a, b) { return b.at - a.at; });
       var key = function (l) { return l.map(function (s) { return s.id; }).sort().join(); }, changed = key(list) !== key(now); if (changed) keep(list); return changed;
     },
-    route: function (p, x) { X = Object.assign(X || {}, x); if (p[0] === "l") receive(p[1]); else if (p[0] === "letter") write(p[1]); else if (p[0] === "story") quiz(); else letters(); }
+    route: function (p, x) { X = Object.assign(X || {}, x); if (window.HomfettiLetters.simple) { X.easy = true; window.HomfettiLetters.simple = false; } if (p[0] === "l") receive(p[1]); else if (p[0] === "letter") write(p[1]); else if (p[0] === "story") quiz(); else letters(); }
   };
 })();

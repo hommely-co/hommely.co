@@ -1,13 +1,30 @@
 /* Homfetti animated cards: small painted scenes that come to life with soft music, drawn here in SVG.
-   Melodies are old enough to belong to everyone: Silent Night (Gruber, 1818) and Brahms' Lullaby (1868). */
+   Melodies are old enough to belong to everyone: Silent Night (Gruber, 1818), Brahms' Lullaby (1868), Eine kleine Nachtmusik (Mozart, 1787) and Für Elise (Beethoven, 1810). */
 (function () {
   "use strict";
   // ---------- Music box ----------
   var N = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-  function hz(n) { var m = /^([A-G])(\d)$/.exec(n); return 440 * Math.pow(2, (N[m[1]] + (+m[2] + 1) * 12 - 69) / 12); }
-  var CH = { C: ["C3", "G3", "E4"], G: ["G2", "D3", "B3"], F: ["F2", "C3", "A3"] };
+  function hz(n) { var m = /^([A-G])(#?)(\d)$/.exec(n); return 440 * Math.pow(2, (N[m[1]] + (m[2] ? 1 : 0) + (+m[3] + 1) * 12 - 69) / 12); }
+  var CH = { C: ["C3", "G3", "E4"], G: ["G2", "D3", "B3"], F: ["F2", "C3", "A3"], a: ["A2", "E3", "C4"], e: ["E3", "B3", "G4"], D: ["D3", "A3", "F#4"], E: ["E3", "G#3", "B3"] };
   var TUNES = {
+    // For invitations: Ode to Joy (Beethoven, 1824), Happy Birthday (Hill, 1893) and the Canon in its simplest form (Pachelbel, about 1690).
+    party: { beat: .36, bar: 4, notes: "E4 1 E4 1 F4 1 G4 1 G4 1 F4 1 E4 1 D4 1 C4 1 C4 1 D4 1 E4 1 E4 1.5 D4 .5 D4 2 E4 1 E4 1 F4 1 G4 1 G4 1 F4 1 E4 1 D4 1 C4 1 C4 1 D4 1 E4 1 D4 1.5 C4 .5 C4 2", chords: "C G C G C G C C" },
+    birthday: { beat: .52, bar: 3, lead: 1, notes: "G4 .75 G4 .25 A4 1 G4 1 C5 1 B4 2 G4 .75 G4 .25 A4 1 G4 1 D5 1 C5 2 G4 .75 G4 .25 G5 1 E5 1 C5 1 B4 1 A4 1 F5 .75 F5 .25 E5 1 C5 1 D5 1 C5 2", chords: "C G G C C F C C" },
+    canon: { beat: .5, bar: 4, notes: "E5 4 D5 4 C5 4 B4 4 A4 4 G4 4 A4 4 B4 4 C5 2 E5 2 B4 2 D5 2 A4 2 C5 2 G4 2 B4 2 F4 2 A4 2 E4 2 G4 2 F4 2 A4 2 G4 2 B4 2", chords: "C G a e F C F G C G a e F C F G" },
     winter: { beat: .56, bar: 3, notes: "G4 1.5 A4 .5 G4 1 E4 3 G4 1.5 A4 .5 G4 1 E4 3 D5 2 D5 1 B4 3 C5 2 C5 1 G4 3 A4 2 A4 1 C5 1.5 B4 .5 A4 1 G4 1.5 A4 .5 G4 1 E4 3 A4 2 A4 1 C5 1.5 B4 .5 A4 1 G4 1.5 A4 .5 G4 1 E4 3 D5 2 D5 1 F5 1.5 D5 .5 B4 1 C5 3 E5 3 C5 1.5 G4 .5 E4 1 G4 1.5 F4 .5 D4 1 C4 6", chords: "C C C C G G C C F F C C F F C C G G C C C G C C" },
+    mozart: { beat: .3, bar: 4, notes: "G4 1 D4 .5 G4 1 D4 .5 G4 .5 D4 .5 G4 .5 B4 .5 D5 2 C5 1 A4 .5 C5 1 A4 .5 C5 .5 A4 .5 F#4 .5 A4 .5 D4 2 G4 1 G4 .5 B4 .5 A4 .5 G4 .5 G4 .5 F#4 .5 F#4 1 A4 .5 C5 .5 F#4 .5 A4 .5 G4 1 G4 .5 B4 .5 A4 .5 G4 .5 G4 2", chords: "G G D D G D D G" },
+    elise: { beat: .38, bar: 3, notes: "E5 .5 D#5 .5 E5 .5 D#5 .5 E5 .5 B4 .5 D5 .5 C5 .5 A4 1.5 C4 .5 E4 .5 A4 .5 B4 1.5 E4 .5 G#4 .5 B4 .5 C5 1.5 E4 .5 E5 .5 D#5 .5 E5 .5 D#5 .5 E5 .5 B4 .5 D5 .5 C5 .5 A4 1.5 C4 .5 E4 .5 A4 .5 B4 1.5 E4 .5 C5 .5 B4 .5 A4 3", chords: "a a E a a a E a" },
+    // Happy ones, with bass, drums and claps: The Wheels on the Bus (traditional), When the Saints Go Marching In (traditional),
+    // Oh! Susanna (Foster, 1848), and "Happy beat", written for Homfetti.
+    bus: { band: true, beat: .27, bar: 4, lead: 1, notes: "C4 1 F4 1.5 F4 .5 F4 1 F4 1 A4 1 C5 1 A4 1 F4 2 G4 1 E4 1 C4 2 C5 1 A4 1 F4 2 C4 1 F4 1.5 F4 .5 F4 1 F4 1 A4 1 C5 1 A4 1 F4 2 G4 2 C4 2 F4 3", chords: "F F C F F F C F" },
+    saints: { band: true, beat: .24, bar: 4, notes: "C4 1 E4 1 F4 1 G4 5 C4 1 E4 1 F4 1 G4 5 C4 1 E4 1 F4 1 G4 2 E4 2 C4 2 E4 2 D4 6 E4 1 E4 1 D4 2 C4 3 C4 1 E4 2 G4 2 G4 1 F4 4 E4 1 F4 1 G4 2 E4 2 C4 2 D4 2 C4 6", chords: "C C C C C C G G C C F F C G C C" },
+    susanna: { band: true, beat: .26, bar: 4, notes: "C4 .5 D4 .5 E4 1 G4 1 G4 1.5 A4 .5 G4 1 E4 1 C4 1.5 D4 .5 E4 1 E4 1 D4 1 C4 1 D4 3 C4 .5 D4 .5 E4 1 G4 1 G4 1.5 A4 .5 G4 1 E4 1 C4 1.5 D4 .5 E4 1 E4 1 D4 1 D4 1 C4 4", chords: "C C C G C C G C" },
+    // Hommely's own signature tune.
+    hommely: { band: true, beat: .26, bar: 4, notes: "E4 .5 G4 .5 C5 1 E5 .5 D5 .5 C5 1 A4 .5 C5 .5 F5 1 E5 .5 D5 .5 C5 1 D5 .5 E5 .5 F5 .5 E5 .5 D5 .5 C5 .5 B4 .5 G4 .5 C5 1 G4 .5 E4 .5 C5 2 E4 .5 G4 .5 C5 1 E5 .5 D5 .5 C5 1 A4 .5 C5 .5 F5 1 E5 .5 F5 .5 G5 1 A5 .5 G5 .5 F5 .5 E5 .5 D5 .5 E5 .5 D5 .5 B4 .5 C5 4", chords: "C F G C C F G C" },
+    // Two more written for Homfetti (not the 1952 "Bunny Hop" song): a jumpy one and a skipping one.
+    bunny: { band: true, beat: .24, bar: 4, notes: "C5 .5 G4 .5 E4 .5 G4 .5 C5 .5 D5 .5 E5 1 D5 .5 C5 .5 A4 .5 C5 .5 G4 2 A4 .5 G4 .5 F4 .5 A4 .5 G4 .5 E4 .5 C4 1 D4 .5 E4 .5 F4 .5 D4 .5 G4 2 C5 .5 G4 .5 E4 .5 G4 .5 C5 .5 D5 .5 E5 1 F5 .5 E5 .5 D5 .5 B4 .5 C5 2", chords: "C F F G C C" },
+    hop: { band: true, beat: .26, bar: 4, notes: "E4 .75 G4 .25 C5 .75 G4 .25 E4 .75 G4 .25 C5 1 B4 .75 A4 .25 G4 .75 F4 .25 E4 2 F4 .75 A4 .25 D5 .75 A4 .25 F4 .75 A4 .25 D5 1 C5 .75 B4 .25 A4 .75 B4 .25 C5 2", chords: "C G F C" },
+    happy: { band: true, beat: .25, bar: 4, notes: "G4 .5 E4 .5 G4 .5 C5 1.5 B4 .5 A4 .5 G4 1 E4 .5 F4 .5 G4 .5 A4 .5 G4 1 E4 .5 D4 .5 C4 1 D4 .5 E4 .5 F4 .5 A4 1.5 G4 .5 F4 .5 E4 1 C4 .5 D4 .5 E4 .5 G4 .5 F4 1 D4 .5 B4 .5 C5 3", chords: "C C F C F C G C" },
     garden: { beat: .5, bar: 3, lead: 1, notes: "E4 .5 E4 .5 G4 2 E4 .5 E4 .5 G4 2 E4 .5 G4 .5 C5 1 B4 1 A4 1 A4 1 G4 1 D4 .5 E4 .5 F4 1 D4 1 D4 .5 E4 .5 F4 2 D4 .5 F4 .5 B4 .5 A4 .5 G4 1 B4 1 C5 2 C4 .5 C4 .5 C5 2 A4 .5 F4 .5 G4 2 E4 .5 C4 .5 F4 1 G4 1 A4 1 G4 2 C4 .5 C4 .5 C5 2 A4 .5 F4 .5 G4 2 E4 .5 C4 .5 F4 1 E4 1 D4 1 C4 2", chords: "C C C C G G G C F C F C F C G C" }
   };
   var playing = null;
@@ -29,9 +46,17 @@
       me.t = setTimeout(feed, 500);
     })();
   }
+  var FILES = { ride: "/homfetti/music/happy-little-ride.mp3" }, decoded = {}; // songs recorded as files, owned by Hommely
+  function song(ac, name, quiet) {
+    var me = { out: ac.createGain(), t: 0, src: null }; me.out.gain.value = (quiet || .5) * 1.4; me.out.connect(ac.destination); playing = me;
+    (decoded[name] || (decoded[name] = fetch(FILES[name]).then(function (r) { return r.arrayBuffer(); }).then(function (b) { return new Promise(function (ok, no) { ac.decodeAudioData(b, ok, no); }); })))
+      .then(function (buf) { if (playing !== me) return; var src = ac.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(me.out); src.start(); me.src = src; })
+      .catch(function () { decoded[name] = null; });
+  }
   function music(ac, name, quiet) {
-    if (playing) { var old = playing; playing = null; clearTimeout(old.t); try { old.out.gain.setTargetAtTime(0, ac.currentTime, .15); } catch (e) {} setTimeout(function () { try { old.out.disconnect(); } catch (e) {} }, 900); }
+    if (playing) { var old = playing; playing = null; clearTimeout(old.t); if (old.src) { try { old.src.stop(ac.currentTime + 1); } catch (e) {} } try { old.out.gain.setTargetAtTime(0, ac.currentTime, .15); } catch (e) {} setTimeout(function () { try { old.out.disconnect(); } catch (e) {} }, 900); }
     if (name === "film" && ac) return film(ac, quiet);
+    if (FILES[name] && ac) return song(ac, name, quiet);
     var T = TUNES[name]; if (!T || !ac) return;
     var out = ac.createGain(), echo = ac.createDelay(1), back = ac.createGain(), me = { out: out, t: 0 };
     out.gain.value = quiet || .5; echo.delayTime.value = .31; back.gain.value = .26;
@@ -44,15 +69,44 @@
       });
     }
     // Everything as [time in beats, frequency, volume, length], then handed to the phone a little ahead of time.
+    var noise = null;
+    function hit(kind, t) { // drums made from scratch: nothing to download or license
+      if (kind === "k") { var o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(45, t + .12); g.gain.setValueAtTime(.3, t); g.gain.exponentialRampToValueAtTime(.001, t + .16); o.connect(g); g.connect(out); o.start(t); o.stop(t + .2); return; }
+      if (!noise) { noise = ac.createBuffer(1, ac.sampleRate * .3, ac.sampleRate); var d = noise.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+      var src = ac.createBufferSource(), f = ac.createBiquadFilter(), gg = ac.createGain(); src.buffer = noise;
+      f.type = kind === "h" ? "highpass" : "bandpass"; f.frequency.value = kind === "h" ? 6000 : 1300;
+      gg.gain.setValueAtTime(kind === "h" ? .025 : .13, t); gg.gain.exponentialRampToValueAtTime(.001, t + (kind === "h" ? .05 : .1));
+      src.connect(f); f.connect(gg); gg.connect(out); src.start(t); src.stop(t + .2);
+    }
+    // Warm, natural sounds: a plucked string (Karplus-Strong) for ukulele and guitar, a soft bell on top, a round bass.
+    var strings = {};
+    function string(fq) {
+      var key = Math.round(fq); if (strings[key]) return strings[key];
+      var sr = ac.sampleRate, len = Math.floor(sr * 1.4), b = ac.createBuffer(1, len, sr), y = b.getChannelData(0), N = Math.max(2, Math.round(sr / fq)), i;
+      for (i = 0; i < N; i++) y[i] = (Math.random() * 2 - 1) * .6;
+      for (i = 1; i < N; i++) y[i] = (y[i] + y[i - 1]) * .5; // a softer pick
+      for (i = N; i < len; i++) y[i] = .4985 * (y[i - N] + y[i - N + 1 < i ? i - N + 1 : i - N]);
+      return (strings[key] = b);
+    }
+    function pluck(fq, t, vol, dest) {
+      var src = ac.createBufferSource(), g = ac.createGain(), lp = ac.createBiquadFilter(); src.buffer = string(fq);
+      lp.type = "lowpass"; lp.frequency.value = 3200; g.gain.value = vol;
+      src.connect(lp); lp.connect(g); g.connect(dest || out); src.start(t); src.stop(t + 1.4);
+    }
+    function bell(fq, t, vol) { var o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = fq; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .004); g.gain.exponentialRampToValueAtTime(.0008, t + .7); o.connect(g); g.connect(out); o.start(t); o.stop(t + .75); }
+    function bass(fq, t, len) { var o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter(); o.frequency.value = fq; o2.frequency.value = fq * 2; lp.type = "lowpass"; lp.frequency.value = 500; var g2 = ac.createGain(); g2.gain.value = .25; o2.connect(g2); g2.connect(lp); o.connect(lp); lp.connect(g); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.45, t + .015); g.gain.exponentialRampToValueAtTime(.001, t + Math.max(.35, len)); g.connect(out); o.start(t); o2.start(t); o.stop(t + len + .1); o2.stop(t + len + .1); }
+    function strum(chord, t, vol) { chord.forEach(function (n, k) { pluck(hz(n) * (k ? 2 : 4), t + k * .012, vol); }); }
+    function lead(fq, t, vol, len) { pluck(fq * 2, t, vol * 1.7); bell(fq * 4, t, vol * .12); }
     var ev = [], at = 0, L = T.notes.split(" ");
-    for (var i = 0; i < L.length; i += 2) { ev.push([at, hz(L[i]) * 2, .17, Math.max(1.3, L[i + 1] * T.beat * 1.6)]); at += +L[i + 1]; }
-    T.chords.split(" ").forEach(function (c, b) { for (var k = 0; k < 3; k++) ev.push([(T.lead || 0) + b * T.bar + k, hz(CH[c][k]) * 2, .06, 1.5]); });
+    for (var i = 0; i < L.length; i += 2) { ev.push([at, hz(L[i]) * (T.band ? 1 : 2), .17, Math.max(1.3, L[i + 1] * T.beat * 1.6)]); at += +L[i + 1]; }
+    if (T.band) T.chords.split(" ").forEach(function (c, b) { for (var k = 0; k < T.bar; k++) { var tb = (T.lead || 0) + b * T.bar + k; if (k % 2 === 0) ev.push([tb, hz(CH[c][0]), 0, T.beat * 1.8, "b"], [tb, 0, 0, 0, "k"]); else ev.push([tb, 0, 0, 0, "s"]); ev.push([tb, 0, .16, 0, "u", c], [tb + .5, 0, .08, 0, "u", c], [tb, 0, 0, 0, "h"], [tb + .5, 0, 0, 0, "h"]); } });
+    else T.chords.split(" ").forEach(function (c, b) { for (var k = 0; k < 3; k++) ev.push([(T.lead || 0) + b * T.bar + k, hz(CH[c][k]) * 2, .06, 1.5]); });
     ev.sort(function (a, b) { return a[0] - b[0]; });
     var total = at + T.bar - (T.lead || 0), n = 0, t0 = ac.currentTime + .25, loop = 0;
     playing = me;
     (function feed() {
       if (playing !== me) return;
-      while (true) { var e = ev[n], t = t0 + (loop * total + e[0]) * T.beat; if (t > ac.currentTime + 1.2) break; if (t > ac.currentTime - .05) ping(e[1], Math.max(t, ac.currentTime), e[2], e[3]); if (++n >= ev.length) { n = 0; loop++; } }
+      while (true) { var e = ev[n], t = t0 + (loop * total + e[0]) * T.beat; if (t > ac.currentTime + 1.2) break; if (t > ac.currentTime - .05) { var tt = Math.max(t, ac.currentTime); if (e[4] === "b") bass(e[1], tt, e[3]); else if (e[4] === "u") strum(CH[e[5]], tt, e[2]); else if (e[4]) hit(e[4], tt); else if (T.band) lead(e[1], tt, e[2] * 1.6, e[3] * T.beat); else ping(e[1], tt, e[2], e[3]); } if (++n >= ev.length) { n = 0; loop++; } }
       me.t = setTimeout(feed, 350);
     })();
   }
@@ -82,6 +136,56 @@
       for (i = 0; i < 54; i++) s += '<circle class="cd-snow" style="--d:-' + r(0, 14).toFixed(1) + "s;--t:" + r(8, 15).toFixed(1) + "s;--x:" + r(-40, 40).toFixed(0) + 'px" cx="' + r(0, 400).toFixed(0) + '" cy="-8" r="' + r(1.2, 4.2).toFixed(1) + '" fill="#fff" opacity="' + r(.6, 1).toFixed(2) + '"/>';
       return s;
     },
+    birthday: function () {
+      var s = "", i, C = ["#e8443a", "#f5ba45", "#2a9d8f", "#7b5cc4", "#ef7fa8", "#5aa7ff"];
+      s += '<defs><linearGradient id="cb1" x2="0" y2="1"><stop stop-color="#ffe7c7"/><stop offset=".72" stop-color="#ffd2b0"/><stop offset=".721" stop-color="#e2a877"/><stop offset="1" stop-color="#c98a5a"/></linearGradient><radialGradient id="cb2"><stop stop-color="#fff3b8"/><stop offset="1" stop-color="#fff3b8" stop-opacity="0"/></radialGradient></defs><rect width="400" height="640" fill="url(#cb1)"/>';
+      for (i = 0; i < 2; i++) { var y0 = 40 + i * 46, pts = ""; for (var k = 0; k < 11; k++) { var x = k * 40, yy = y0 + Math.sin(k / 10 * Math.PI) * 30; pts += '<path d="M' + x + " " + yy + "l32 2-15 26z" + '" fill="' + C[(k + i) % 6] + '"/>'; } s += '<path d="M0 ' + y0 + "Q200 " + (y0 + 64) + " 400 " + y0 + '" fill="none" stroke="#a87a54" stroke-width="2"/>' + pts; }
+      [[56, 230, 0], [102, 196, 1], [300, 206, 2], [348, 240, 3], [150, 250, 4], [252, 236, 5], [26, 300, 2], [376, 310, 0]].forEach(function (b, k) { s += '<g class="cd-bal" style="--d:' + (3 + k * .6) + 's"><path d="M' + b[0] + " " + (b[1] + 34) + "q-8 40 4 90" + '" stroke="#a87a54" fill="none" stroke-width="1.5"/><ellipse cx="' + b[0] + '" cy="' + b[1] + '" rx="26" ry="32" fill="' + C[b[2]] + '"/><ellipse cx="' + (b[0] - 9) + '" cy="' + (b[1] - 12) + '" rx="6" ry="9" fill="#fff" opacity=".45"/><path d="M' + (b[0] - 4) + " " + (b[1] + 31) + "h8l-4 6z" + '" fill="' + C[b[2]] + '"/></g>'; });
+      s += '<g transform="translate(200 470)"><rect x="-120" y="40" width="240" height="14" rx="6" fill="#8a5636"/><rect x="-90" y="-10" width="180" height="52" rx="10" fill="#fff6e8"/><path d="M-90 4q22 18 45 0t45 0 45 0 45 0V0q0-10-10-10H-80q-10 0-10 10z" fill="#f08a9a"/><rect x="-62" y="-54" width="124" height="46" rx="9" fill="#fff6e8"/><path d="M-62-42q15 13 31 0t31 0 31 0 31 0v-4q0-8-8-8H-54q-8 0-8 8z" fill="#f5ba45"/>';
+      [-40, -14, 14, 40].forEach(function (x, k) { s += '<rect x="' + (x - 3) + '" y="-82" width="6" height="28" rx="2" fill="' + C[k + 1] + '"/><g class="cd-flame" style="--d:' + (6 + k * .5) + 's"><circle cx="' + x + '" cy="-92" r="16" fill="url(#cb2)"/><path d="M' + x + " -100q8 9 0 15q-8-6 0-15z" + '" fill="#ff9d2e"/></g>'; });
+      s += '</g><g class="cd-gift" transform="translate(50 470)"><rect width="56" height="46" fill="#5aa7ff"/><path d="M24 0h8v46h-8zM0 18h56v8H0z" fill="#ffe08a"/></g><g class="cd-gift" transform="translate(300 476)"><rect width="50" height="40" fill="#ef7fa8"/><path d="M21 0h8v40h-8z" fill="#fff"/></g>';
+      for (i = 0; i < 46; i++) s += '<rect class="cd-snow" style="--d:-' + r(0, 14).toFixed(1) + "s;--t:" + r(7, 13).toFixed(1) + "s;--x:" + r(-40, 40).toFixed(0) + 'px" x="' + r(0, 400).toFixed(0) + '" y="-8" width="6" height="10" rx="1" fill="' + C[i % 6] + '"/>';
+      return s;
+    },
+    beach: function () {
+      var s = "", i;
+      s += '<defs><linearGradient id="cs1" x2="0" y2="1"><stop stop-color="#5fb8ec"/><stop offset=".55" stop-color="#bfe6f6"/><stop offset="1" stop-color="#ffe6bd"/></linearGradient><radialGradient id="cs2"><stop stop-color="#fff6c4"/><stop offset=".4" stop-color="#ffe28a" stop-opacity=".55"/><stop offset="1" stop-color="#ffe28a" stop-opacity="0"/></radialGradient><linearGradient id="cs3" x2="0" y2="1"><stop stop-color="#2f9bc0"/><stop offset="1" stop-color="#1c6f9a"/></linearGradient></defs><rect width="400" height="640" fill="url(#cs1)"/>';
+      s += '<g class="cd-sun"><circle cx="300" cy="140" r="120" fill="url(#cs2)"/><circle cx="300" cy="140" r="40" fill="#ffd34d"/></g>';
+      [[40, 80, .9, 0], [210, 60, .7, -12]].forEach(function (c) { s += '<g class="cd-cloud" style="--d:' + c[3] + 's"><g transform="translate(' + c[0] + " " + c[1] + ") scale(" + c[2] + ')" fill="#fff"><ellipse cx="40" cy="22" rx="46" ry="17"/><circle cx="26" cy="12" r="17"/><circle cx="52" cy="6" r="22"/></g></g>'; });
+      s += '<rect y="330" width="400" height="170" fill="url(#cs3)"/>';
+      for (i = 0; i < 4; i++) s += '<path class="cd-wave" style="--d:-' + i * 1.5 + 's" d="M-60 ' + (350 + i * 34) + "q25-10 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0" + '" stroke="#e6f6fb" stroke-width="3" fill="none" opacity=".75"/>';
+      s += '<g class="cd-boat"><path d="M120 344h70l-12 18h-46z" fill="#e8443a"/><path d="M156 342V286l32 54z" fill="#fff6e2"/><path d="M150 342v-46l-24 44z" fill="#ffe1a8"/></g>';
+      [[70, 210, 13], [150, 240, 17], [250, 200, 21]].forEach(function (b, k) { s += '<g class="cd-fly" style="--d:' + b[2] + "s;--t:" + (10 + k * 2) + 's"><path d="M' + b[0] + " " + b[1] + "q10-10 20 0q10-10 20 0" + '" stroke="#24324a" stroke-width="3" fill="none" stroke-linecap="round"/></g>'; });
+      s += '<path d="M0 480q120-30 240-6t160-4V640H0z" fill="#f4d79e"/><path d="M0 520q150-24 260-4t140 2V640H0z" fill="#f8e2b3"/>';
+      s += '<g transform="translate(70 470)"><path d="M0 0V-110" stroke="#7a5236" stroke-width="6"/><path d="M0-110q-60-6-74 26 74-14 74-26zM0-110q60-6 74 26-74-14-74-26zM0-110q-28-34-70-26 54 8 70 26zM0-110q28-34 70-26-54 8-70 26z" fill="#3f9a5c"/></g>';
+      s += '<g class="cd-umb" transform="translate(290 520)"><path d="M0 0V-96" stroke="#fff" stroke-width="5"/><path d="M-70-90Q0-150 70-90z" fill="#e8443a"/><path d="M-35-90Q0-150 0-90zM35-90Q0-150 0-90z" fill="#fff" opacity=".85"/></g><rect x="236" y="520" width="80" height="12" rx="6" fill="#5aa7ff"/>';
+      [[130, 560, "#ef7fa8"], [180, 590, "#f5ba45"], [350, 580, "#fff"]].forEach(function (c, k) { s += '<g class="cd-ball" style="--d:' + (8 + k) + 's"><path d="M' + c[0] + " " + c[1] + "q-12-2-12-12 0-10 12-10 12 0 12 10 0 10-12 12z" + '" fill="' + c[2] + '"/></g>'; });
+      return s;
+    },
+    stars: function () {
+      var s = "", i;
+      s += '<defs><linearGradient id="cn1" x2="0" y2="1"><stop stop-color="#0b1236"/><stop offset=".6" stop-color="#3a2a6b"/><stop offset="1" stop-color="#7b4f8f"/></linearGradient><radialGradient id="cn2"><stop stop-color="#fff6d6"/><stop offset=".35" stop-color="#fff1c4" stop-opacity=".5"/><stop offset="1" stop-color="#fff1c4" stop-opacity="0"/></radialGradient><radialGradient id="cn3"><stop stop-color="#ffd27a"/><stop offset="1" stop-color="#ff9d4a"/></radialGradient></defs><rect width="400" height="640" fill="url(#cn1)"/>';
+      for (i = 0; i < 70; i++) s += '<circle class="cd-tw" style="--d:' + r(0, 4).toFixed(1) + 's" cx="' + r(4, 396).toFixed(0) + '" cy="' + r(4, 380).toFixed(0) + '" r="' + r(.6, 2.2).toFixed(1) + '" fill="#fff"/>';
+      s += '<path class="cd-shoot" d="M60 60l70 26" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>';
+      s += '<g class="cd-moon"><circle cx="300" cy="110" r="96" fill="url(#cn2)"/><circle cx="300" cy="110" r="32" fill="#fff8df"/><circle cx="312" cy="102" r="28" fill="#1a1d4a" opacity=".92"/></g>';
+      s += '<path d="M0 470Q100 420 210 452T400 430V640H0z" fill="#2a2556"/>' + house(40, 470, 64, 50, "#d8c3a5", "#6b3f5a", 6) + house(270, 458, 74, 56, "#c9a37f", "#4f3a63", 7.5);
+      s += '<path d="M0 540Q140 500 260 524T400 512V640H0z" fill="#1c1a40"/>';
+      for (i = 0; i < 9; i++) s += '<g class="cd-lantern" style="--d:' + (4 + i * 1.6).toFixed(1) + "s;--t:" + r(14, 20).toFixed(1) + 's"><g transform="translate(' + r(30, 370).toFixed(0) + ' 640)"><circle r="20" fill="#ffb347" opacity=".25"/><path d="M-9-12h18l-3 22h-12z" fill="url(#cn3)"/><path d="M-4 10h8v4h-8z" fill="#7a4a2c"/></g></g>';
+      return s;
+    },
+    fireworks: function () {
+      var s = "", i, C = ["#ffd34d", "#ef7fa8", "#5aa7ff", "#7bd0a0", "#e8443a", "#c9a6ff"];
+      s += '<defs><linearGradient id="cf1" x2="0" y2="1"><stop stop-color="#070b26"/><stop offset=".7" stop-color="#1d2357"/><stop offset="1" stop-color="#3a2f6b"/></linearGradient></defs><rect width="400" height="640" fill="url(#cf1)"/>';
+      for (i = 0; i < 40; i++) s += '<circle class="cd-tw" style="--d:' + r(0, 4).toFixed(1) + 's" cx="' + r(4, 396).toFixed(0) + '" cy="' + r(4, 300).toFixed(0) + '" r="' + r(.6, 1.6).toFixed(1) + '" fill="#fff"/>';
+      [[100, 150, 0, 4], [290, 110, 1, 5.5], [200, 230, 2, 7], [70, 290, 3, 8.5], [330, 260, 4, 10], [170, 100, 5, 11.5]].forEach(function (f) {
+        var g = '<g class="cd-burst" style="--d:' + f[3] + 's"><g transform="translate(' + f[0] + " " + f[1] + ')">';
+        for (var a = 0; a < 16; a++) { var an = a / 16 * Math.PI * 2; g += '<path d="M' + (Math.cos(an) * 12).toFixed(1) + " " + (Math.sin(an) * 12).toFixed(1) + "L" + (Math.cos(an) * 54).toFixed(1) + " " + (Math.sin(an) * 54).toFixed(1) + '" stroke="' + C[f[2]] + '" stroke-width="3" stroke-linecap="round"/><circle cx="' + (Math.cos(an) * 60).toFixed(1) + '" cy="' + (Math.sin(an) * 60).toFixed(1) + '" r="2.6" fill="' + C[(f[2] + 2) % 6] + '"/>'; }
+        s += g + '<circle r="8" fill="#fff"/></g></g>';
+      });
+      var x = 0, k = 0; while (x < 400) { var w = 34 + (k * 17) % 30, ht = 90 + (k * 53) % 120; s += '<rect x="' + x + '" y="' + (560 - ht) + '" width="' + w + '" height="' + (ht + 80) + '" fill="' + (k % 2 ? "#141a3f" : "#1b2250") + '"/>'; for (var yy = 572 - ht; yy < 550; yy += 18) for (var xx = x + 6; xx < x + w - 8; xx += 12) if ((xx + yy + k) % 3) s += '<g class="cd-win" style="--d:' + r(2, 14).toFixed(1) + 's"><rect x="' + xx + '" y="' + yy + '" width="6" height="8" fill="#2b2f52"/><rect class="lit" x="' + xx + '" y="' + yy + '" width="6" height="8" fill="#ffd873"/></g>'; x += w + 2; k++; }
+      s += '<rect y="600" width="400" height="40" fill="#0d1130"/>';
+      return s;
+    },
     garden: function () {
       var s = "", i, C = ["#e8664f", "#f5ba45", "#7b5cc4", "#ef7fa8", "#fff"], F = [[34, 560, 1.1, 120], [84, 592, .9, 96], [128, 556, 1.25, 150], [176, 600, .85, 90], [222, 566, 1.15, 134], [270, 598, .95, 100], [318, 560, 1.2, 146], [366, 590, 1, 112]];
       s += '<defs><linearGradient id="cg1" x2="0" y2="1"><stop stop-color="#7cc4ec"/><stop offset=".7" stop-color="#fbe3c2"/><stop offset="1" stop-color="#ffd0ae"/></linearGradient><radialGradient id="cg2"><stop stop-color="#fff3b8"/><stop offset=".4" stop-color="#ffe28a" stop-opacity=".55"/><stop offset="1" stop-color="#ffe28a" stop-opacity="0"/></radialGradient><linearGradient id="cg3" x2="0" y2="1"><stop stop-color="#9ccf6c"/><stop offset="1" stop-color="#4f9350"/></linearGradient></defs><rect width="400" height="640" fill="url(#cg1)"/>';
@@ -106,7 +210,7 @@
     pic.innerHTML = '<svg viewBox="0 0 400 640" preserveAspectRatio="xMidYMax slice">' + SCENE[name]() + "</svg>";
     box.append(pic, h("div", { class: "cd-flit" }, img("flit")), h("div", { class: "cd-pip" }, img("pip")), h("div", { class: "cd-spark" }, img("spark")), h("div", { class: "cd-words", text: greeting }));
     // Little surprises: touch anything in the picture
-    pic.addEventListener("click", function (e) { var g = e.target.closest(".cd-win,.cd-bell,.cd-ball,.cd-bloom,.cd-top,.cd-sun,.cd-moon"); if (g) { g.classList.remove("cd-hop"); void g.getBoundingClientRect(); g.classList.add("cd-hop"); } tap(!!g); });
+    pic.addEventListener("click", function (e) { var g = e.target.closest(".cd-win,.cd-bell,.cd-ball,.cd-bloom,.cd-top,.cd-sun,.cd-moon,.cd-bal,.cd-flame,.cd-gift,.cd-umb,.cd-boat,.cd-lantern,.cd-burst"); if (g) { g.classList.remove("cd-hop"); void g.getBoundingClientRect(); g.classList.add("cd-hop"); } tap(!!g); });
     return box;
   }
   // ---------- Places for a story: small painted pictures of a house, a town, a backyard... ----------
@@ -132,5 +236,5 @@
     d.innerHTML = '<svg viewBox="0 0 320 180"><defs><linearGradient id="pl-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc7df"/><stop offset=".7" stop-color="#fde3b8"/></linearGradient><linearGradient id="pl-night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2b5e"/><stop offset="1" stop-color="#4a5f9a"/></linearGradient></defs><rect width="320" height="180" fill="url(#pl-sky)"/><circle cx="272" cy="36" r="17" fill="#fff0b8"/><g class="pl-cloud" fill="#fff" opacity=".85"><ellipse cx="70" cy="32" rx="24" ry="8"/><ellipse cx="84" cy="26" rx="15" ry="8"/></g>' + (/sea|kitchen|night|snow|party/.test(spot) ? "" : '<path d="M0 134q70-38 150-14t170-8v68H0z" fill="#a9c98c"/><path d="M0 152q90-12 170-2t150-4v34H0z" fill="#86b36f"/>') + SPOT[spot]() + "</svg>";
     return d;
   }
-  window.HomfettiCards = { place: place, build: build, music: music, names: { winter: "Christmas village", garden: "Garden in bloom" }, ms: 30000 };
+  window.HomfettiCards = { place: place, build: build, music: music, names: { winter: "Christmas village", garden: "Garden in bloom", birthday: "Birthday party", beach: "Summer beach", stars: "Starry night", fireworks: "Fireworks" }, sceneTune: { winter: "winter", garden: "garden", birthday: "birthday", beach: "bus", stars: "canon", fireworks: "party" }, tunes: { ride: "Happy little ride", hommely: "Hommely theme", bus: "Road trip", bunny: "Bunny hop", hop: "Hop along", saints: "Marching band", susanna: "Sunny day", happy: "Happy beat", party: "Celebration", birthday: "Happy Birthday", mozart: "Bright classical (Mozart)", canon: "Calm (Canon)", winter: "Silent Night", garden: "Lullaby", none: "No music" }, ms: 30000 };
 })();

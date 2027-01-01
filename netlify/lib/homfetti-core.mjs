@@ -3,6 +3,38 @@
 // own link, and the server only keeps a hash of it.
 import { createHash, randomBytes } from "node:crypto";
 
+// How the invitation card looks. Events made before this was added have none, and keep the playful card.
+export const LOOKS = ["gold", "navy", "leaves", "modern", "blush", "black", "winter", "playful"];
+// "Create your own invitation": "own" starts blank (colours, lettering, maybe a photo), "upload" is a finished design as a picture.
+export const OWN_LOOKS = ["own", "upload"];
+const HEX = /^#[0-9a-f]{6}$/i, oneOf = (v, list) => (list.includes(v) ? v : list[0]);
+const ownCard = (o) => {
+  o = o && typeof o === "object" ? o : {};
+  return {
+    top: str(o.top, 80), paper: HEX.test(o.paper) ? o.paper : "#ffffff", ink: HEX.test(o.ink) ? o.ink : "#1b1b1f",
+    font: oneOf(o.font, ["classic", "modern", "hand", "round"]), frame: oneOf(o.frame, ["line", "double", "none"]),
+    side: oneOf(o.side, ["center", "left"]), details: o.details !== false,
+  };
+};
+export const PICTURE = { bytes: 1.6e6, perEvent: 60, perIpDay: 40 };
+// Saves the name of a picture that was just stored, and gives back the one it replaces.
+export function setPicture(group, me, slot, pid) {
+  if (!me.admin) throw new HttpError(403, "Only the organizer can do that.");
+  if (!OWN_LOOKS.includes(slot)) throw bad("That picture can't be added.");
+  group.picN = (group.picN || 0) + 1;
+  if (group.picN > PICTURE.perEvent) throw new HttpError(429, "This event has changed its picture too many times.");
+  const old = group.pics?.[slot] || "";
+  group.pics = { ...group.pics, [slot]: pid };
+  group.look = slot;
+  if (slot === "own") group.own ||= ownCard();
+  return old;
+}
+export function checkPicture(b) {
+  if (!b.length || b.length > PICTURE.bytes) throw new HttpError(413, "That picture is too big.");
+  if (!(b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff)) throw bad("That picture can't be used. Try another one.");
+}
+// What the invitation looks like, for anyone who can see it. Only the picture in use is given out.
+export const lookOf = (g) => ({ look: g.look || "playful", own: g.look === "own" ? g.own : undefined, pic: (OWN_LOOKS.includes(g.look) && g.pics?.[g.look]) || undefined });
 export const EVENT_TYPES = {
   "secret-santa": { draw: true },
   "secret-friend": { draw: true },
@@ -95,7 +127,8 @@ export function createGroup(body) {
     v: 1, id: id(10), type, createdAt: Date.now(),
     name: str(body.name, 70, true, "group name"),
     date: date(body.date), budget: num(body.budget, 1e6), currency: str(body.currency, 4) || "$",
-    note: longStr(body.note, 600), place: str(body.place, 120),
+    note: longStr(body.note, 600), place: str(body.place, 120), look: LOOKS.includes(body.look) || body.look === "own" ? body.look : "playful",
+    ...(body.look === "own" ? { own: ownCard(body.own) } : {}),
     // false = just information: invitation, updates and who brings what, no wish lists or budget.
     gifts: EVENT_TYPES[type].draw || EVENT_TYPES[type].honoree || EVENT_TYPES[type].kids || EVENT_TYPES[type].order ? true : body.gifts !== false,
     members: [member], exclusions: [], draw: null, items: [], questions: [], updates: [], bring: [],
@@ -155,7 +188,7 @@ export function view(group, me) {
     me: { id: me.id, name: me.name, admin: isAdmin, kids: myKids },
     group: {
       id: group.id, type: group.type, name: group.name, date: group.date, budget: group.budget,
-      currency: group.currency, note: group.note, place: group.place, createdAt: group.createdAt,
+      currency: group.currency, note: group.note, place: group.place, ...lookOf(group), createdAt: group.createdAt,
       gifts: group.gifts !== false,
       draw: group.draw ? { at: group.draw.at, count: Object.keys(pairs).length } : null,
       exclusions: isAdmin ? group.exclusions : [],
@@ -364,6 +397,9 @@ export function act(group, me, body) {
       if (body.budget !== undefined) group.budget = num(body.budget, 1e6);
       if (body.note !== undefined) group.note = longStr(body.note, 600);
       if (body.place !== undefined) group.place = str(body.place, 120);
+      if (LOOKS.includes(body.look) || body.look === "own" || (body.look === "upload" && group.pics?.upload)) group.look = body.look;
+      if (body.own !== undefined || (group.look === "own" && !group.own)) group.own = ownCard(body.own);
+      if (body.dropPic === true && group.pics?.own) delete group.pics.own;
       if (body.currency !== undefined) group.currency = str(body.currency, 4) || "$";
       if (body.gifts !== undefined && !EVENT_TYPES[group.type].draw) group.gifts = !!body.gifts;
       return {};

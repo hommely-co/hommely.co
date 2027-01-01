@@ -1,20 +1,24 @@
 // Homfetti API: POST /api/homfetti with JSON { op, ... }.
-// Groups are stored in Netlify Blobs (store "homfetti"), one JSON document per group.
+//   PUT ?g=<group>&as=own|upload   the organizer's own invitation picture   GET ?g=<group>&pic=<id>   show it
+// Groups are stored in Netlify Blobs (store "homfetti"), one JSON document per group; pictures are "i/<group>/<id>".
 import { getStore } from "@netlify/blobs";
-import { createGroup, joinGroup, auth, view, act, HttpError } from "../lib/homfetti-core.mjs";
+import { createGroup, joinGroup, auth, view, act, HttpError, id, lookOf, setPicture, checkPicture, PICTURE } from "../lib/homfetti-core.mjs";
 import { newPlay, due, tick, playAct, playView, inkKey, newInk, inkAct, inkView } from "../lib/homfetti-games.mjs";
 import * as acc from "../lib/homfetti-account.mjs";
 import { birdOn, birdDay, birdSend, birdCheck } from "../lib/homfetti-bird.mjs";
 
 export const config = { path: "/api/homfetti" };
 
-const memory = new Map();
+const memory = (globalThis.__homfettiMemory ||= new Map()); // shared with Passport when testing locally
 let etagN = 0;
 // Local testing (HOMFETTI_MEMORY=1) keeps groups in memory instead of Netlify Blobs.
 function store() {
   if (process.env.HOMFETTI_MEMORY) {
     return {
       async getWithMetadata(k) { const v = memory.get(k); return v ? { data: JSON.parse(v.s), etag: v.e } : null; },
+      async get(k) { return memory.get(k)?.b || null; },
+      async set(k, b) { memory.set(k, { b }); },
+      async delete(k) { memory.delete(k); },
       async setJSON(k, data, o = {}) {
         const cur = memory.get(k);
         if (o.onlyIfNew && cur) return { modified: false };
@@ -96,8 +100,8 @@ async function pepper(s) {
   await s.setJSON("x/pepper", acc.newPepper(), { onlyIfNew: true });
   return (await s.getWithMetadata("x/pepper", { type: "json" })).data;
 }
-// Forgive spaces, line breaks or quotes picked up while copying the key.
-const mailKey = () => (process.env.RESEND_API_KEY || "").replace(/[\s"']/g, "");
+// Forgive spaces, line breaks or quotes picked up while copying the key, and the name with an S that is in Netlify.
+const mailKey = () => (process.env.RESEND_API_KEY || process.env.RESEND_API_KEYS || "").replace(/[\s"']/g, "");
 const canEmail = () => !!(birdOn() || mailKey() || process.env.HOMFETTI_MEMORY);
 async function sendCode(email, code) {
   if (birdOn()) return birdSend(email); // Bird makes its own code; ours is never used
@@ -139,27 +143,80 @@ async function account(s, body, ip) {
     }
     if (out === "wrong") throw new HttpError(400, "That code isn't right. Check the newest email.");
     if (out !== "ok") throw new HttpError(400, "That code no longer works. Ask for a new one.");
-    const { d, out: token } = await change(s, "a/" + aid, acc.newAccount, (a) => { acc.merge(a, body); acc.mergeLetters(a, body); return acc.openSession(a); });
-    return { acct: aid, token, groups: d.groups, letters: d.letters };
+    const { d, out: token } = await change(s, "a/" + aid, acc.newAccount, (a) => { acc.merge(a, body); acc.mergeLetters(a, body); acc.mergeBooks(a, body); acc.mergeHomes(a, body); acc.mergeFamilies(a, body); return acc.openSession(a); });
+    return { acct: aid, token, groups: d.groups, letters: d.letters, books: d.books, homes: d.homes, families: d.families };
+  }
+  // Save link: an account with no email. keyStart makes one; keyOpen opens it on another phone or browser.
+  const mergeAll = (a) => { acc.merge(a, body); acc.mergeLetters(a, body); acc.mergeBooks(a, body); acc.mergeHomes(a, body); acc.mergeFamilies(a, body); };
+  const giveBack = (aid, d, token, extra) => ({ acct: aid, token, groups: d.groups, letters: d.letters, books: d.books, homes: d.homes, families: d.families, ...extra });
+  if (body.op === "keyStart" || body.op === "keyOpen") {
+    const pk = await pepper(s), hour = new Date().toISOString().slice(0, 13);
+    await change(s, "n/key/" + hour + "/" + acc.accountId("ip:" + ip, pk).slice(0, 24), () => ({}), (c) => acc.count(c, body.op === "keyStart" ? 10 : 30, "Too many tries. Please wait an hour."));
+    if (body.op === "keyStart") {
+      const sk = acc.newSaveKey();
+      const { d, out: token } = await change(s, "a/" + sk.acct, acc.newAccount, (a) => { a.keyHash = acc.saveKeyHash(sk.key); a.byLink = true; mergeAll(a); return acc.openSession(a); });
+      return giveBack(sk.acct, d, token, { key: sk.key });
+    }
+    const k = isAcct(body.acct), got = await s.getWithMetadata(k, { type: "json" });
+    if (!acc.saveKeyFits(got?.data, body.key)) throw new HttpError(400, "This save link doesn't work. Check that you copied all of it.");
+    const { d, out: token } = await change(s, k, acc.newAccount, (a) => { if (!acc.saveKeyFits(a, body.key)) throw new HttpError(400, "This save link doesn't work."); mergeAll(a); return acc.openSession(a); });
+    return giveBack(body.acct, d, token);
   }
   const key = isAcct(body.acct);
   const cur = await s.getWithMetadata(key, { type: "json" });
   acc.checkSession(cur?.data, body.token);
+  if (body.op === "keyMake") { // a new save link for this account; the old one stops working
+    const sk = acc.newSaveKey(); await change(s, key, acc.newAccount, (a) => { acc.checkSession(a, body.token); a.keyHash = acc.saveKeyHash(sk.key); });
+    return { key: sk.key };
+  }
   if (body.op === "signout") { await change(s, key, acc.newAccount, (a) => acc.closeSession(a, body.token)); return { ok: true }; }
   // "sync": save only when something changed
-  const all = (x) => JSON.stringify([x.groups, x.gone, x.letters, x.lettersGone]), before = all(cur.data);
-  acc.merge(cur.data, body); acc.mergeLetters(cur.data, body);
-  if (all(cur.data) === before) return { groups: cur.data.groups, letters: cur.data.letters };
-  const { d } = await change(s, key, acc.newAccount, (a) => { acc.checkSession(a, body.token); acc.merge(a, body); acc.mergeLetters(a, body); });
-  return { groups: d.groups, letters: d.letters };
+  const all = (x) => JSON.stringify([x.groups, x.gone, x.letters, x.lettersGone, x.books, x.booksGone, x.homes, x.homesGone, x.families, x.familiesGone]), before = all(cur.data);
+  acc.merge(cur.data, body); acc.mergeLetters(cur.data, body); acc.mergeBooks(cur.data, body); acc.mergeHomes(cur.data, body); acc.mergeFamilies(cur.data, body);
+  if (all(cur.data) === before) return { groups: cur.data.groups, letters: cur.data.letters, books: cur.data.books, homes: cur.data.homes, families: cur.data.families };
+  const { d } = await change(s, key, acc.newAccount, (a) => { acc.checkSession(a, body.token); acc.merge(a, body); acc.mergeLetters(a, body); acc.mergeBooks(a, body); acc.mergeHomes(a, body); acc.mergeFamilies(a, body); });
+  return { groups: d.groups, letters: d.letters, books: d.books, homes: d.homes, families: d.families };
+}
+
+// The organizer's own invitation picture. Anyone with the event's link can see the one in use, like the rest of the invitation.
+async function picture(req, context) {
+  const q = new URL(req.url).searchParams, s = store(), gid = q.get("g");
+  try {
+    if (req.method === "GET") {
+      const { data: g } = await load(s, gid), pid = q.get("pic");
+      const b = pid && Object.values(g.pics || {}).includes(pid) ? await s.get(`i/${gid}/${pid}`, { type: "arrayBuffer" }) : null;
+      if (!b) throw new HttpError(404, "We couldn't find that picture.");
+      return new Response(b, { headers: { "content-type": "image/jpeg", "cache-control": "private, max-age=86400", "x-robots-tag": "noindex", "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'" } });
+    }
+    const [mid, key] = (req.headers.get("x-hf-member") || "").split("."), as = q.get("as");
+    const { data: g } = await load(s, gid);
+    setPicture(g, auth(g, mid, key), as, "check"); // may this person add one? (nothing is saved here)
+    if (Number(req.headers.get("content-length")) > PICTURE.bytes) throw new HttpError(413, "That picture is too big.");
+    const b = new Uint8Array(await req.arrayBuffer());
+    checkPicture(b);
+    const ip = acc.accountId("ip:" + (context?.ip || "local"), await pepper(s)).slice(0, 24);
+    await change(s, "n/pic/" + new Date().toISOString().slice(0, 10) + "/" + ip, () => ({}), (c) => acc.count(c, PICTURE.perIpDay, "That's a lot of pictures for one day. Please try again tomorrow."));
+    const pid = id(16);
+    await s.set(`i/${gid}/${pid}`, b.buffer);
+    let r;
+    try { r = await update(s, gid, (x) => setPicture(x, auth(x, mid, key), as, pid)); }
+    catch (e) { await s.delete(`i/${gid}/${pid}`); throw e; }
+    if (r.out) await s.delete(`i/${gid}/${r.out}`);
+    return json(200, { view: view(r.group, r.group.members.find((m) => m.id === mid)) });
+  } catch (e) {
+    if (e instanceof HttpError) return json(e.status, { error: e.message });
+    console.error("homfetti picture", e);
+    return json(500, { error: "Something went wrong on our side. Please try again." });
+  }
 }
 
 export default async (req, context) => {
+  if (req.method === "PUT" || (req.method === "GET" && new URL(req.url).searchParams.has("pic"))) return picture(req, context);
   if (req.method !== "POST") return json(405, { error: "Use POST." });
   let body;
   try {
     const text = await req.text();
-    if (text.length > 80000 || (text.length > 20000 && !/"op":"(sync|signinCheck)"/.test(text))) return json(413, { error: "That's too much text." });
+    if (text.length > 80000 || (text.length > 20000 && !/"op":"(sync|signinCheck|keyStart|keyOpen)"/.test(text))) return json(413, { error: "That's too much text." });
     body = JSON.parse(text || "{}");
   } catch { return json(400, { error: "Bad request." }); }
 
@@ -176,7 +233,7 @@ export default async (req, context) => {
         // What someone sees on the invitation before joining: no names of who drew whom, no lists.
         const { data: g } = await load(s, body.groupId);
         return json(200, {
-          group: { id: g.id, type: g.type, name: g.name, date: g.date, budget: g.budget, currency: g.currency, note: g.note, place: g.place, drawn: !!g.draw, gifts: g.gifts !== false },
+          group: { id: g.id, type: g.type, name: g.name, date: g.date, budget: g.budget, currency: g.currency, note: g.note, place: g.place, ...lookOf(g), drawn: !!g.draw, gifts: g.gifts !== false },
           organizer: g.members.find((m) => m.admin)?.name || "",
           count: g.members.length,
         });
@@ -191,7 +248,9 @@ export default async (req, context) => {
         return json(200, { view: view(g, auth(g, body.memberId, body.key)) });
       }
       case "act": {
-        const { group, out } = await update(s, body.groupId, (g) => act(g, auth(g, body.memberId, body.key), body));
+        let gone = "";
+        const { group, out } = await update(s, body.groupId, (g) => { const had = g.pics?.own, r = act(g, auth(g, body.memberId, body.key), body); gone = had && !g.pics?.own ? had : ""; return r; });
+        if (gone) await s.delete(`i/${group.id}/${gone}`);
         const me = group.members.find((m) => m.id === body.memberId);
         return json(200, { ...out, view: view(group, me) });
       }
@@ -220,7 +279,7 @@ export default async (req, context) => {
         await s.setJSON("k/" + g.id, inkAct(ink, body));
         return json(200, { ok: true });
       }
-      case "signinInfo": case "signinStart": case "signinCheck": case "sync": case "signout":
+      case "signinInfo": case "signinStart": case "signinCheck": case "sync": case "signout": case "keyStart": case "keyOpen": case "keyMake":
         return json(200, await account(s, body, context?.ip || "local"));
       default:
         return json(400, { error: "Unknown request." });

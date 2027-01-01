@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<defs>
+<radialGradient id="pipBBody" cx="0.36" cy="0.3" r="0.8"><stop offset="0" stop-color="#FFE9A3"></stop><stop offset="0.45" stop-color="#F5BA45"></stop><stop offset="1" stop-color="#B9740F"></stop></radialGradient>
+<radialGradient id="pipBBelly" cx="0.4" cy="0.3" r="0.8"><stop offset="0" stop-color="#FFF9E6"></stop><stop offset="1" stop-color="#EBC777"></stop></radialGradient>
+<linearGradient id="pipBWing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0B24A"></stop><stop offset="1" stop-color="#A9670C"></stop></linearGradient>
+<radialGradient id="pipBEye" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#55535F"></stop><stop offset="1" stop-color="#141318"></stop></radialGradient>
+<linearGradient id="pipBBeak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF8F74"></stop><stop offset="1" stop-color="#C4472F"></stop></linearGradient>
+<filter id="pipBBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter>
+<filter id="pipBSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"></feGaussianBlur></filter>
+</defs>
+<circle cx="40" cy="50" r="6" fill="#E8664F"></circle><rect x="190" y="40" rx="2" fill="#2A9D8F" transform="rotate(20 195 45)"></rect><circle cx="205" cy="186" r="5" fill="#7B5EA7"></circle><rect x="28" y="176" width="10" height="10" rx="2" fill="#E8664F" transform="rotate(-15 33 181)"></rect><rect x="60" y="24" width="10" height="10" rx="2" fill="#F2B544" transform="rotate(30 65 29)"></rect><circle cx="170" cy="22" r="5" fill="#E8664F"></circle><rect x="208" y="110" width="9" height="9" rx="2" fill="#7B5EA7" transform="rotate(-20 212 114)"></rect><circle cx="22" cy="118" r="5" fill="#2A9D8F"></circle><ellipse cx="120" cy="216" rx="44" ry="7" fill="#7A5410" opacity="0.22" filter="url(#pipBBlur)"></ellipse>
+<g transform="translate(0 -14)"><path d="M112 74 q4 -22 18 -24 q-4 14 2 24" fill="url(#pipBWing)"></path><path d="M106 194 l-6 12 M134 194 l6 12" stroke="#C4472F" stroke-width="6" stroke-linecap="round"></path><ellipse cx="120" cy="135" rx="72" ry="68" fill="url(#pipBBody)"></ellipse>
+<ellipse cx="120" cy="160" rx="44" ry="36" fill="url(#pipBBelly)"></ellipse><path d="M54 126 q-28 10 -18 40 q24 -4 30 -26z" fill="url(#pipBWing)" transform="rotate(50 56 130)"></path><path d="M186 126 q28 10 18 40 q-24 -4 -30 -26z" fill="url(#pipBWing)" transform="rotate(-50 184 130)"></path><ellipse cx="94" cy="92" rx="24" ry="13" fill="#FFFFFF" opacity="0.55" transform="rotate(-25 94 92)" filter="url(#pipBSoft)"></ellipse><path d="M89 123 q9 -12 18 0 M133 123 q9 -12 18 0" stroke="#1A1820" stroke-width="5" stroke-linecap="round" fill="none"></path><circle cx="84" cy="139" r="9" fill="#F28F7C" opacity="0.6" filter="url(#pipBSoft)"></circle><circle cx="156" cy="139" r="9" fill="#F28F7C" opacity="0.6" filter="url(#pipBSoft)"></circle><path d="M108 130 l12 -2 l12 2 l-12 18z" fill="url(#pipBBeak)" stroke="#E0624A" stroke-width="3" stroke-linejoin="round"></path><path d="M112 134 l8 8 l8 -8z" fill="#8E2A1A"></path></g>
+
+</svg>

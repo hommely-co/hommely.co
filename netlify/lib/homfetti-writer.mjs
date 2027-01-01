@@ -1,8 +1,13 @@
 // The story writer: a few answers in, a short illustrated story out. Uses Claude through Netlify's AI Gateway, which
-// sets ANTHROPIC_API_KEY and ANTHROPIC_BASE_URL by itself. Photos are never sent, only their short captions.
+// sets ANTHROPIC_API_KEY and ANTHROPIC_BASE_URL by itself, or on some sites only NETLIFY_AI_GATEWAY_KEY and _URL. Photos are never sent, only their short captions.
 import { HttpError } from "./homfetti-core.mjs";
 import { SPOTS, LANGS } from "./homfetti-letters.mjs";
-export const writerOn = () => !!(process.env.ANTHROPIC_API_KEY && process.env.ANTHROPIC_BASE_URL) && process.env.HOMFETTI_WRITER !== "off";
+export function gateway() {
+  const e = process.env, own = e.ANTHROPIC_API_KEY && e.ANTHROPIC_BASE_URL, url = own ? e.ANTHROPIC_BASE_URL : e.NETLIFY_AI_GATEWAY_URL || e.NETLIFY_AI_GATEWAY_BASE_URL, key = own ? e.ANTHROPIC_API_KEY : e.NETLIFY_AI_GATEWAY_KEY;
+  return url && key ? { key, url: url.replace(/\/+$/, ""), own: !!own } : null;
+}
+let door = ""; // where the shared gateway keeps Claude, found once
+export const writerOn = () => !!gateway() && process.env.HOMFETTI_WRITER !== "off";
 const FINE = process.env.HOMFETTI_WRITER_MODEL || "claude-sonnet-5-6", QUICK = "claude-haiku-5-5";
 export const FINE_MONTH = Number(process.env.HOMFETTI_WRITER_FINE) || 25; // the best writer for the first stories of the month, then the light one
 export const MONTH = Number(process.env.HOMFETTI_WRITER_MONTHLY) || 400;
@@ -73,11 +78,14 @@ export function readStory(text, q) {
   if (!pages.length) throw new HttpError(422, "I can only write kind, personal stories. Please change your answers and try again.");
   return { book: line(j.book, 60), pages, last: line(j.last, 500) };
 }
-async function call(model, body) {
-  return fetch(process.env.ANTHROPIC_BASE_URL.replace(/\/$/, "") + "/v1/messages", {
-    method: "POST", headers: { "content-type": "application/json", "x-api-key": process.env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
+export async function call(model, body) {
+  const g = gateway(), ask = (path) => fetch(g.url + path + "/v1/messages", {
+    method: "POST", headers: { "content-type": "application/json", "x-api-key": g.key, "anthropic-version": "2023-06-01" },
     body: JSON.stringify({ model, max_tokens: 6000, system: SYSTEM, ...body }), signal: AbortSignal.timeout(50000),
   });
+  if (g.own || door) return ask(g.own ? "" : door === "/" ? "" : door);
+  let r = await ask(""); if (r.status !== 404 && r.status !== 405) { door = "/"; return r; }
+  r = await ask("/anthropic"); if (r.status !== 404 && r.status !== 405) door = "/anthropic"; return r;
 }
 export async function writeStory(q, fine) {
   const model = fine ? FINE : QUICK, messages = [{ role: "user", content: askFor(q) }];

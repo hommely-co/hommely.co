@@ -22,13 +22,13 @@
     "new-home": { label: "New home", color: "var(--teal)", honoree: true, blurb: "Housewarming list and invitations.", name: "Housewarming", say: "New keys, new nest! Let's make a housewarming list so friends know what you really need." },
     "new-years-eve": { noBudget: true, label: "New Year's Eve party", color: "var(--pip)", blurb: "Invitations, RSVPs and who brings what.", name: "New Year's Eve party", say: "Three, two, one, confetti! Let's invite everyone and make a list of what the party needs, so friends can say \"I'll bring that\"." },
     "family": { label: "Family wish lists all year", color: "var(--flit)", blurb: "A private family group for every occasion.", name: "Our family", say: "One private place for the whole family's wish lists, all year long. Birthdays, holidays, just because." },
-    "game-night": { game: true, noBudget: true, label: "Family game night", color: "var(--flit)", blurb: "Four live games, everyone on their own phone.", name: "Family game night", say: "Type your name, tap the button, and I'll take you straight to the games. No gifts, no lists, just fun!" },
+    "game-night": { game: true, noBudget: true, label: "Family game night", color: "var(--flit)", blurb: "Live party games, everyone on their own phone.", name: "Family game night", say: "Type your name, tap the button, and I'll take you straight to the games. No gifts, no lists, just fun!" },
     "get-together": { noBudget: true, label: "Party & get-together", color: "var(--spark)", tpl: true, blurb: "Invitations, updates and who brings what.", name: "Our get-together", say: "Pick a template and I'll fill in the invitation, what to wear and the food list. You can change anything." },
     "work-event": { noBudget: true, label: "Work event", color: "var(--teal)", tpl: true, blurb: "Office parties, team lunches and potlucks.", name: "Office party", say: "Office party, team lunch or potluck: I'll send the invitation, the dress code and who brings what to the whole team." },
-    "other": { label: "Create your own", color: "var(--pip)", tpl: true, blurb: "Start from a template or from scratch.", name: "Our celebration", say: "Any reason is a good reason to celebrate! Start from a template below, or from scratch, and make it yours." }
+    "other": { label: "Something else", color: "var(--pip)", tpl: true, blurb: "Start from a template or from scratch.", name: "Our celebration", say: "Any reason is a good reason to celebrate! Start from a template below, or from scratch, and make it yours." }
   };
   var ORDER = ["game-night", "secret-santa", "secret-friend", "white-elephant", "christmas-family", "nino-dios", "santa-letter", "valentines", "birthday", "baby-shower", "wedding", "new-home", "new-years-eve", "get-together", "work-event", "family", "other"];
-  // Templates for "Create your own", parties and work events: they fill in the invitation and,
+  // Templates for "Something else", parties and work events: they fill in the invitation and,
   // once the group exists, post the first updates and the "who brings what" list.
   var TEMPLATES = [
     { id: "potluck", label: "Potluck dinner", name: "Potluck dinner", note: "Everyone brings a dish to share!", updates: [["food", "Please bring a dish to share. Check the list so we don't all bring dessert!"]], bring: [["Main dish", 2], ["Salad", 1], ["Side dish", 2], ["Dessert", 2], ["Drinks", 2]] },
@@ -230,31 +230,67 @@
   }
   function sync() {
     var m = meGet(); if (!m) return Promise.resolve();
-    var groups = saved(), gone = m.gone || {}, back = m.back || {}, letters = window.HomfettiLetters.mine(), lgone = m.lgone || [];
-    return api({ op: "sync", acct: m.acct, token: m.token, groups: groups, gone: gone, back: back, letters: letters, lettersGone: lgone }).then(function (r) {
+    var groups = saved(), gone = m.gone || {}, back = m.back || {}, letters = window.HomfettiLetters.mine(), lgone = m.lgone || [], books = window.HomfettiBooks.mine(), bgone = m.bgone || [], homes = window.HomfettiHome.mine(), hgone = m.hgone || [], fams = window.HomfettiMemory.mine(), fgone = m.fgone || [];
+    return api({ op: "sync", acct: m.acct, token: m.token, groups: groups, gone: gone, back: back, letters: letters, lettersGone: lgone, books: books, booksGone: bgone, homes: homes, homesGone: hgone, families: fams, familiesGone: fgone }).then(function (r) {
       var now = meGet(); if (!now || now.token !== m.token) return;
       Object.keys(gone).forEach(function (k) { if (now.gone && now.gone[k] === gone[k]) delete now.gone[k]; });
       Object.keys(back).forEach(function (k) { if (now.back) delete now.back[k]; });
       if (now.lgone) now.lgone = now.lgone.filter(function (k) { return lgone.indexOf(k) < 0; });
+      if (now.bgone) now.bgone = now.bgone.filter(function (k) { return bgone.indexOf(k) < 0; });
+      if (now.fgone) now.fgone = now.fgone.filter(function (k) { return fgone.indexOf(k) < 0; });
+      if (now.hgone) now.hgone = now.hgone.filter(function (k) { return hgone.indexOf(k) < 0; });
       meSet(now);
-      var newLetters = window.HomfettiLetters.take(r.letters, letters);
+      var newLetters = window.HomfettiLetters.take(r.letters, letters), newBooks = window.HomfettiBooks.take(r.books, books), newHomes = window.HomfettiHome.take(r.homes, homes), newFams = window.HomfettiMemory.take(r.families, fams);
       var a = document.activeElement, typing = a && /INPUT|TEXTAREA|SELECT/.test(a.tagName);
-      if ((takeGroups(r.groups, groups) || newLetters) && !typing && /^(#\/(mine|events|games|letters|me)?)?$/.test(location.hash)) route();
+      if ((takeGroups(r.groups, groups) || newLetters || newBooks || newHomes || newFams) && !typing && /^(#\/(mine|events|games|letters|books|voice-from-home|family|me)?)?$/.test(location.hash)) route();
     }, function (e) { if (e.status === 401) { meSet(null); if (location.hash === "#/me") route(); } });
   }
   document.addEventListener("visibilitychange", function () { if (!document.hidden) sync(); });
 
   // Letters tell the account when one is sent or deleted.
   function letterGone(id) { var m = meGet(); if (!m) return; m.lgone = (m.lgone || []).concat(id); meSet(m); clearTimeout(syncSoon); syncSoon = setTimeout(sync, 400); }
+  function bookGone(id) { var m = meGet(); if (!m) return; m.bgone = (m.bgone || []).concat(id); meSet(m); letterSent(); }
+  function homeGone(id) { var m = meGet(); if (!m) return; m.hgone = (m.hgone || []).concat(id); meSet(m); letterSent(); }
+  function familyGone(id) { var m = meGet(); if (!m) return; m.fgone = (m.fgone || []).concat(id); meSet(m); letterSent(); }
   function letterSent() { if (meGet()) { clearTimeout(syncSoon); syncSoon = setTimeout(sync, 400); } }
 
+  // ---- Save link: keep everything without email ----
+  function local() {
+    var groups = saved(), back = {}; Object.keys(groups).forEach(function (k) { back[k] = 1; });
+    return { groups: groups, back: back, letters: window.HomfettiLetters.mine(), books: window.HomfettiBooks.mine(), homes: window.HomfettiHome.mine(), families: window.HomfettiMemory.mine() };
+  }
+  function takeAll(r, L) { takeGroups(r.groups, L.groups); window.HomfettiLetters.take(r.letters, L.letters); window.HomfettiBooks.take(r.books, L.books); window.HomfettiHome.take(r.homes, L.homes); window.HomfettiMemory.take(r.families, L.families); }
+  function keyUrl(acct, key) { return base() + "#/key/" + acct + "." + key; }
+  function saveLinkBox(url) {
+    var qr = null;
+    if (window.qrcode) { try { var q = qrcode(0, "M"); q.addData(url); q.make(); qr = h("div", { class: "qr", style: "max-width:190px" }); qr.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) { qr = null; } }
+    return h("div", { class: "stack" },
+      say("pip", "This is your save link. Open it on any phone or computer and all your letters, pictures and stories come back. Keep it safe and don't share it: anyone with it can see your things."),
+      h("div", { class: "linkbox" }, h("input", { readonly: true, value: url, "aria-label": "Your save link", onfocus: function (e) { e.target.select(); } }), h("button", { class: "btn sm", onclick: function () { copy(url, "Save link copied. Keep it somewhere safe!"); } }, "Copy")),
+      h("div", { class: "row" },
+        h("a", { class: "btn ghost sm", href: "mailto:?subject=" + encodeURIComponent("My Homfetti save link") + "&body=" + encodeURIComponent("My Homfetti save link (don't share it):\n" + url) }, "Email it to myself"),
+        h("a", { class: "btn ghost sm", target: "_blank", rel: "noopener", href: "https://wa.me/?text=" + encodeURIComponent("My Homfetti save link (don't share it): " + url) }, "Send to my WhatsApp")),
+      qr ? h("div", { class: "stack", style: "gap:4px" }, h("p", { class: "small muted", text: "Or scan this with your other phone:" }), qr) : null);
+  }
+  function openKey(raw) {
+    var i = raw.indexOf("."), acct = raw.slice(0, i), key = raw.slice(i + 1), L = local();
+    history.replaceState(null, "", "#/me");
+    render(h("div", { class: "wrap pad narrow stack" }, say("flit", "Bringing your things back...")));
+    api(Object.assign({ op: "keyOpen", acct: acct, key: key }, L)).then(function (r) {
+      meSet({ acct: r.acct, token: r.token, email: "", saveKey: key }); takeAll(r, L); toast("Welcome back! Everything is here."); route();
+    }, function (e) { render(h("div", { class: "wrap pad narrow stack" }, say("pip", e.message), h("a", { class: "btn", href: "#/me" }, "OK"))); });
+  }
   function signinCard() {
     var from = "";
     var box = h("div"), m = meGet(), email = "";
     function show() { box.replaceChildren(h.apply(null, ["div", { class: "card stack" }].concat([].slice.call(arguments)))); }
     if (m) {
-      show(h("h3", { text: "You're signed in" }), h("p", { text: "Your letters, events and games are saved to " + m.email + " and show up wherever you sign in." }),
-        h("div", { class: "row" }, h("button", { class: "btn ghost sm", onclick: function () { api({ op: "signout", acct: m.acct, token: m.token }).catch(function () {}); meSet(null); toast("Signed out. Everything stays on this device."); route(); } }, "Sign out")));
+      var out = h("button", { class: "btn ghost sm", onclick: function () { api({ op: "signout", acct: m.acct, token: m.token }).catch(function () {}); meSet(null); toast("Signed out. Everything stays on this device."); route(); } }, "Sign out");
+      var linkArea = h("div");
+      function newLink() { api({ op: "keyMake", acct: m.acct, token: m.token }).then(function (r) { m.saveKey = r.key; meSet(m); linkArea.replaceChildren(saveLinkBox(keyUrl(m.acct, r.key))); }, function (e) { toast(e.message); }); }
+      if (m.saveKey) linkArea.append(saveLinkBox(keyUrl(m.acct, m.saveKey)));
+      show(h("h3", { text: "You're saved" }), h("p", { text: m.email ? "Your letters, events and games are saved to " + m.email + " and show up wherever you sign in." : "Your letters, pictures, stories, events and games are saved. Use your save link to open them on another phone or computer." }),
+        linkArea, h("div", { class: "row" }, m.saveKey ? null : h("button", { class: "btn sm", onclick: newLink }, "Get my save link"), m.saveKey ? h("button", { class: "btn ghost sm", onclick: function () { if (confirm("Make a new save link? The old one will stop working.")) newLink(); } }, "New save link") : null, out));
       return box;
     }
     function form(btnText, busyText, onsend, err, kids) {
@@ -267,7 +303,7 @@
     function start() { return api({ op: "signinStart", email: email }); }
     function askEmail() {
       var i, err = h("p", { class: "err", role: "alert" });
-      show(h("h3", { text: "One sign-in for everything" }), h("p", { text: "Keep your letters, events and games together, on your phone and your computer. No password: we email you a code." }),
+      show(h("h3", { text: "Or sign in with email" }), h("p", { text: "No password: we email you a code." }),
         form("Email me a code", "Sending...", function () { email = i.value.trim(); return start().then(askCode); }, err,
           h("label", null, "Your email", i = h("input", { id: "me-email", type: "email", required: true, maxlength: 200, autocomplete: "email", placeholder: "you@example.com", value: email || null }))));
     }
@@ -276,9 +312,9 @@
       show(h("h3", { text: "Check your email" }), h("p", { text: "We sent a 6-digit code to " + email + "." + (from ? " The email comes from " + from + "." : "") + " If you don't see it, look in your spam folder." }),
         form("Sign in", "Signing in...", function () {
           var groups = saved(), back = {}; Object.keys(groups).forEach(function (k) { back[k] = 1; });
-          var letters = window.HomfettiLetters.mine();
-          return api({ op: "signinCheck", email: email, code: i.value, groups: groups, back: back, letters: letters }).then(function (r) {
-            meSet({ acct: r.acct, token: r.token, email: email }); takeGroups(r.groups, groups); window.HomfettiLetters.take(r.letters, letters);
+          var letters = window.HomfettiLetters.mine(), books = window.HomfettiBooks.mine(), homes = window.HomfettiHome.mine(), fams = window.HomfettiMemory.mine();
+          return api({ op: "signinCheck", email: email, code: i.value, groups: groups, back: back, letters: letters, books: books, homes: homes, families: fams }).then(function (r) {
+            meSet({ acct: r.acct, token: r.token, email: email }); takeGroups(r.groups, groups); window.HomfettiLetters.take(r.letters, letters); window.HomfettiBooks.take(r.books, books); window.HomfettiHome.take(r.homes, homes); window.HomfettiMemory.take(r.families, fams);
             toast("You're signed in!"); route();
           });
         }, err, h("label", null, "Your code", i = h("input", { id: "me-code", required: true, inputmode: "numeric", autocomplete: "one-time-code", maxlength: 9, placeholder: "123456" }))),
@@ -287,29 +323,43 @@
           h("button", { type: "button", class: "btn ghost sm", onclick: askEmail }, "Change email")));
       i.focus();
     }
-    show(h("h3", { text: "One sign-in for everything" }), h("p", { class: "muted", text: "One moment..." }));
-    api({ op: "signinInfo" }).then(function (r) { from = r.from || ""; if (r.ready) askEmail(); else later("Sign-in opens soon. Until then, everything you make is saved on this device."); }).catch(function (e) { later(e.message); });
-    function later(t) { show(h("h3", { text: "One sign-in for everything" }), h("p", { text: t })); }
-    return box;
+    var linkCard = h("div", { class: "card stack" }, h("h3", { text: "Save everything with a link" }), h("p", { text: "No email needed. Get a private link that brings back your letters, pictures and stories on any phone or computer." }),
+      h("div", { class: "row" }, h("button", { class: "btn flit", onclick: function (e) {
+        var b = e.currentTarget, L = local(); b.disabled = true; b.textContent = "Saving...";
+        api(Object.assign({ op: "keyStart" }, L)).then(function (r) { meSet({ acct: r.acct, token: r.token, email: "", saveKey: r.key }); takeAll(r, L); toast("Saved! Keep your save link safe."); route(); },
+          function (x) { b.disabled = false; b.textContent = "Get my save link"; toast(x.message); });
+      } }, "Get my save link")));
+    var wrapAll = h("div", { class: "stack" }, linkCard, box);
+    show(h("h3", { text: "Or sign in with email" }), h("p", { class: "muted", text: "One moment..." }));
+    api({ op: "signinInfo" }).then(function (r) { from = r.from || ""; if (r.ready) askEmail(); else later("Email sign-in opens soon. The save link works now."); }).catch(function (e) { later(e.message); });
+    function later(t) { show(h("h3", { text: "Or sign in with email" }), h("p", { text: t })); }
+    return wrapAll;
   }
 
   // ---------- Router ----------
   var current = { gid: null, tab: "home", view: null };
   var poll = null;
   function route() {
-    clearInterval(poll); poll = null; window.HomfettiLetters.close();
+    clearInterval(poll); poll = null; window.HomfettiLetters.close(); window.HomfettiInvites.close(); window.HomfettiHome.close();
     var p = (location.hash || "#/").slice(1).split("/").filter(Boolean);
-    var here = !p.length ? "home" : /^(letters|letter|l|story)$/.test(p[0]) ? "letters" : p[0] === "games" || (p[0] === "g" && p[2] === "games") || p[1] === "game-night" ? "games" : /^(mine|events|new|g)$/.test(p[0]) ? "events" : p[0] === "me" ? "me" : "";
+    var here = !p.length ? "home" : /^(say|voice-from-home|letters|letter|l|story|books|book|b|add|plans|home|join|listen|family|together)$/.test(p[0]) ? "letters" : p[0] === "games" || (p[0] === "g" && p[2] === "games") || p[1] === "game-night" ? "games" : /^(mine|events|new|g|invites|invite|design)$/.test(p[0]) ? "events" : p[0] === "me" ? "me" : "";
     [].forEach.call(document.querySelectorAll("[data-nav]"), function (a) { if (a.getAttribute("data-nav") === here) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     document.getElementById("nav-me").textContent = meGet() ? "My stuff" : "Sign in";
     window.scrollTo(0, 0);
     if (!p.length) return home();
-    if (p[0] === "new") return newGroup(p[1]);
+    if (p[0] === "new") return newGroup(p[1] === "own" ? "other" : p[1], p[1] === "own" ? (p[2] === "upload" ? "upload" : "own") : "");
     if (p[0] === "mine" || p[0] === "events") return mine();
     if (p[0] === "games") return gameTime();
+    if (p[0] === "key" && p[1]) return openKey(p[1]);
     if (p[0] === "me") return myStuff();
     if (p[0] === "privacy") return privacy();
     if (p[0] === "letters" || p[0] === "letter" || p[0] === "l" || p[0] === "story") return window.HomfettiLetters.route(p, LX());
+    if (/^(voice-from-home|home|join|listen)$/.test(p[0])) return window.HomfettiHome.route(p, LX());
+    if (p[0] === "say") return window.HomfettiSay.route(LX());
+    if (p[0] === "together") return window.HomfettiTogether.route(p, LX());
+    if (/^(books|book|b|add|plans|pay|owner)$/.test(p[0])) return window.HomfettiBooks.route(p, LX());
+    if (p[0] === "family" || p[0] === "visit") return window.HomfettiMemory.route(p, LX());
+    if (/^(invites|invite|design|i)$/.test(p[0])) return window.HomfettiInvites.route(p, LX());
     if (p[0] === "g" && p[1]) {
       var gid = p[1].toLowerCase();
       if (p[2] === "k" && p[3]) {
@@ -319,11 +369,12 @@
         return group(gid, "home");
       }
       if (p[2] === "print") return printInvite(gid, p[3] === "4" ? 4 : 1);
+      if (p[2] === "design") return designPage(gid, p[3]);
       return group(gid, p[2] || "home");
     }
     home();
   }
-  function LX() { return { h: h, img: img, say: say, toast: toast, copy: copy, sendButtons: sendButtons, render: render, go: go, title: title, base: base, letterGone: letterGone, letterSent: letterSent, signinHint: signinHint }; } // for letters.js
+  function LX() { return { h: h, img: img, say: say, toast: toast, copy: copy, sendButtons: sendButtons, render: render, go: go, title: title, base: base, letterGone: letterGone, letterSent: letterSent, bookGone: bookGone, homeGone: homeGone, familyGone: familyGone, signinHint: signinHint, saveGroup: save }; } // for letters.js
   window.addEventListener("hashchange", route);
   window.addEventListener("unhandledrejection", function (e) { if (e.reason && e.reason.handled) e.preventDefault(); });
   function go(hash) { if (location.hash === hash) route(); else location.hash = hash; }
@@ -345,6 +396,11 @@
           h("a", { class: "bigdoor", href: "#/letters", style: "--d:var(--flit-d)" }, img("flit"), h("b", { text: "Send a letter" }), h("span", { text: "Your memories, told like a story that opens with a press." })),
           h("a", { class: "bigdoor", href: "#/new", style: "--d:var(--spark-d)" }, img("spark"), h("b", { text: "Create an event" }), h("span", { text: "Invitations, wish lists and gift draws for any celebration." })),
           h("a", { class: "bigdoor", href: "#/games", style: "--d:var(--teal-d)" }, img("pip"), h("b", { text: "Play a game" }), h("span", { text: "Family games, everyone on their own phone." }))),
+        window.HomfettiSay.door(LX()),
+        window.HomfettiBooks.door(LX()),
+        window.HomfettiInvites.door(LX()),
+        window.HomfettiMemory.door(LX()),
+        window.HomfettiTogether.door(LX()),
         h("div", { class: "row" }, mineList.length ? h("a", { class: "btn ghost sm", href: "#/events" }, "My events (" + mineList.length + ")") : null, Object.keys(window.HomfettiLetters.mine()).length ? h("a", { class: "btn ghost sm", href: "#/letters" }, "My letters (" + Object.keys(window.HomfettiLetters.mine()).length + ")") : null, h("a", { class: "btn ghost sm", href: "#/me" }, meGet() ? "My stuff" : "Sign in"))
       ),
       h("section", { class: "wrap hero" },
@@ -440,15 +496,25 @@
   }
 
   // ---------- Create ----------
-  function newGroup(type) {
-    title("Create an event");
+  function newGroup(type, mode) { // mode: "own" or "upload" when they came to make their own invitation
+    var ownFirst = !!mode;
+    title(ownFirst ? "Create your own invitation" : "Create an event");
     var sel = T[type] ? type : null; // nothing picked until they choose: not every celebration is Secret Santa
     var err = h("p", { class: "err", role: "alert" });
     var f = {};
     var chips = h("div", { class: "typepick", role: "group", "aria-label": "Celebration" });
     var pipSay = h("div");
     var honoreeRow = h("label", { class: "check" }, f.honoree = h("input", { type: "checkbox" }), h("span", { text: "This celebration is for me (it's my registry or party)" }));
-    var tpl = null, lastSel;
+    var tpl = null, lastSel, look = "", lookNow = function () { return mode ? "" : look || LOOK_FOR[sel] || "playful"; }, looks = lookPick(lookNow, function (k) { look = k; mode = ""; paintOwn(); }), ways = ownWays(function () { return mode; }, function (k) { look = ""; mode = k; paintOwn(); }), ownBox = h("div"), ready = h("div", { class: "stack", style: "gap:8px" }, h("b", { text: "Or pick a ready design" }), looks),
+      looksRow = h("div", { class: "stack", style: "gap:12px" }, ownFirst ? null : h("b", { text: "Choose your invitation" }), ways, ownBox, ownFirst ? null : ready, h("p", { class: "small muted", text: "You can change it later." }));
+    var own = window.HomfettiOwn.fill(), pic = {}, picUrl = {}, ed = null, nameAt = h("div", { class: "own-at" }), noteAt = h("div", { class: "own-at" });
+    function preview() { return inviteCard({ type: sel, name: f.name.value, date: f.date.value, place: f.place.value, note: f.note.value, look: mode, own: own }, f.me.value, "", false, picUrl[mode]); }
+    function paintOwn() { // the title and the message are written right next to the blank invitation
+      ways.mark(); looks.mark(); nameAt.append(f.nameLbl); noteAt.append(f.noteLbl); ed = null;
+      if (!mode) { ownBox.replaceChildren(); return; }
+      ed = window.HomfettiOwn.editor({ h: h, mode: mode, own: own, url: picUrl[mode] || "", preview: preview, pick: function (b, u) { pic[mode] = b; picUrl[mode] = u; err.textContent = ""; }, drop: function () { delete pic[mode]; delete picUrl[mode]; } }, mode === "own" ? h("div", { class: "stack" }, f.nameLbl, f.noteLbl) : null);
+      ownBox.replaceChildren(ed);
+    }
     var giftsRow = h("label", { class: "check" }, f.gifts = h("input", { type: "checkbox", checked: true, onchange: function () { paint(); } }), h("span", { text: "This event includes gifts (wish lists and a budget). Leave it off if it's just information." }));
     var tplRow = h("div", { class: "stack" }), lettersRow = h("div", { class: "stack" });
     function paintTpl() {
@@ -462,6 +528,7 @@
             if (x.name) f.name.value = x.name; else if (x.id === "blank") f.name.value = "";
             f.note.value = x.note;
             paintTpl();
+            if (ed) ed.show();
             if (x.id === "blank") f.name.focus();
           } }, x.label);
         })),
@@ -479,8 +546,8 @@
       lettersRow.replaceChildren(); lettersRow.hidden = ["santa-letter", "nino-dios"].indexOf(sel) < 0;
       if (!lettersRow.hidden) add(lettersRow, [h("b", { text: "Pick a letter template" }), h("p", { class: "small muted", text: "It says their name, opens with a press and reads itself aloud. It can be from Santa or Niño Dios to a child, or from a child to them." }), window.HomfettiLetters.shelf(LX()), h("b", { text: "Or start a group with the children's wish lists" })]);
       var tt = T[sel] || {};
-      pipSay.replaceChildren(say(tt.draw ? "pip" : (tt.honoree ? "flit" : "pip"), tt.say || "Pick your celebration above, or \"Create your own\" to start from a template."));
-      honoreeRow.hidden = !tt.honoree;
+      pipSay.replaceChildren(say(tt.draw ? "pip" : (tt.honoree ? "flit" : "pip"), tt.say || "Pick your celebration above, or \"Something else\" to start from a template."));
+      honoreeRow.hidden = !tt.honoree; looksRow.hidden = !sel || !!tt.game; looks.mark(); if (tt.game && mode) { mode = ""; paintOwn(); } if (ed) ed.show();
       paintTpl();
       // Gifts are optional: some events are just information (invitation, updates, who brings what).
       giftsRow.hidden = !sel || !!tt.game || !!tt.draw || !!tt.honoree || !!tt.kids || !!tt.order;
@@ -493,8 +560,9 @@
     var form = h("form", { class: "card stack", onsubmit: function (e) {
       e.preventDefault(); err.textContent = "";
       if (!sel) { err.textContent = "Pick what you're celebrating first."; chips.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
-      var btn = form.querySelector("button[type=submit]"); btn.disabled = true; btn.textContent = "Getting the confetti ready...";
-      api({ op: "create", type: sel, name: f.name.value, organizer: f.me.value, date: f.date.value, budget: f.budget.value, place: f.place.value, note: f.note.value, honoree: f.honoree.checked ? "me" : "", gifts: giftsRow.hidden ? !T[sel].game : f.gifts.checked })
+      if (mode === "upload" && !pic.upload) { err.textContent = "Add your design first, or pick another way to make your invitation."; looksRow.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+      var btn = form.querySelector("button[type=submit]"), file = pic[mode], slot = mode; btn.disabled = true; btn.textContent = "Getting the confetti ready...";
+      api({ op: "create", type: sel, name: f.name.value, organizer: f.me.value, date: f.date.value, budget: f.budget.value, place: f.place.value, note: f.note.value, look: mode === "own" ? "own" : mode ? "modern" : lookNow(), own: mode === "own" ? own : undefined, honoree: f.honoree.checked ? "me" : "", gifts: giftsRow.hidden ? !T[sel].game : f.gifts.checked })
         .then(function (r) {
           save(r.groupId, { memberId: r.memberId, key: r.key, name: r.view.group.name, type: r.view.group.type, date: r.view.group.date, me: r.view.me.name, admin: true });
           current.fresh = r.groupId;
@@ -504,18 +572,21 @@
             tpl.updates.forEach(function (u) { steps.push({ action: "postUpdate", kind: u[0], text: u[1] }); });
             tpl.bring.forEach(function (b) { steps.push({ action: "addBring", title: b[0], qty: b[1] }); });
           }
+          var first = file ? sendPicture(r.groupId, slot, file).catch(function () { return sendPicture(r.groupId, slot, file); }).catch(function (x) { setTimeout(function () { toast("Your event is ready, but the picture didn't upload. Add it again under Change the design."); }, 600); }) : Promise.resolve();
           return steps.reduce(function (pr, st) {
             return pr.then(function () { st.op = "act"; st.groupId = r.groupId; st.memberId = r.memberId; st.key = r.key; return api(st).catch(function () {}); });
-          }, Promise.resolve()).then(function () { go("#/g/" + r.groupId + (T[sel].game ? "/games" : "")); });
+          }, first).then(function () { go("#/g/" + r.groupId + (T[sel].game ? "/games" : "")); });
         })
         .catch(function (x) { err.textContent = x.message; btn.disabled = false; btn.textContent = "Create my event"; });
     } },
-      h("div", { class: "stack", style: "gap:8px" }, h("b", { text: "Pick your celebration" }), chips),
+      ownFirst ? looksRow : null,
+      h("div", { class: "stack", style: "gap:8px" }, h("b", { text: ownFirst ? "What are you celebrating?" : "Pick your celebration" }), chips),
       lettersRow,
       pipSay,
       tplRow,
-      h("label", null, h("span", null, "Name on the invitation ", h("small", { text: "(write anything you like)" })), f.name = h("input", { required: true, maxlength: 70, value: sel ? T[sel].name : "", autocomplete: "off", placeholder: "e.g. The Garcia Game Night" })),
+      add2(nameAt, f.nameLbl = h("label", null, h("span", null, "Name on the invitation ", h("small", { text: "(write anything you like)" })), f.name = h("input", { required: true, maxlength: 70, value: sel ? T[sel].name : "", autocomplete: "off", placeholder: "e.g. The Garcia Game Night" }))),
       h("label", null, "Your name", f.me = h("input", { required: true, maxlength: 40, autocomplete: "given-name", placeholder: "e.g. Pilar" })),
+      ownFirst ? null : looksRow,
       honoreeRow,
       giftsRow,
       h("div", { class: "grid2" },
@@ -523,14 +594,16 @@
         f.budgetLbl = h("label", null, "Gift budget per person ", h("small", { text: "(optional)" }), f.budget = h("input", { type: "number", min: 0, step: "1", inputmode: "decimal", placeholder: "30" }))
       ),
       h("label", null, "Where ", h("small", { text: "(optional)" }), f.place = h("input", { maxlength: 120, placeholder: "Grandma's house, or online" })),
-      h("label", null, "A note for everyone ", h("small", { text: "(optional)" }), f.note = h("textarea", { maxlength: 600, placeholder: "Bring your ugliest sweater!" })),
+      add2(noteAt, f.noteLbl = h("label", null, "A note for everyone ", h("small", { text: "(optional)" }), f.note = h("textarea", { maxlength: 600, placeholder: "Bring your ugliest sweater!" }))),
       err,
       h("button", { class: "btn spark", type: "submit" }, "Create my event"),
       h("p", { class: "small muted", text: "No account or password needed. You'll get a private link to come back to your event from any device." })
     );
-    paint();
-    render(h("div", { class: "wrap pad narrow stack" }, h("h1", { text: "Create an event" }), form));
-    if (sel) f.me.focus(); // otherwise the phone scrolls past the choices
+    function add2(box, el) { box.append(el); return box; }
+    form.addEventListener("input", function (e) { if (ed && !e.target.closest(".own-dots")) ed.show(); });
+    paint(); paintOwn();
+    render(h("div", { class: "wrap pad narrow stack" }, h("h1", { text: ownFirst ? "Create your own invitation" : "Create an event" }), form));
+    if (sel && !ownFirst) f.me.focus(); // otherwise the phone scrolls past the choices
   }
 
   // ---------- My events, game time, my stuff ----------
@@ -544,14 +617,15 @@
     }));
   }
   function mineIds(games) { var s = saved(); return Object.keys(s).filter(function (k) { return games === undefined || (s[k].type === "game-night") === games; }).sort(function (a, b) { return (s[b].seen || 0) - (s[a].seen || 0); }); }
-  function signinHint() { return meGet() ? null : h("div", { class: "card row", style: "justify-content:space-between" }, h("p", { style: "margin:0;flex:1 1 200px", text: "Sign in once to keep your letters, events and games together on every device." }), h("a", { class: "btn flit sm", href: "#/me" }, "Sign in")); }
+  function signinHint() { return meGet() ? null : h("div", { class: "card row", style: "justify-content:space-between" }, h("p", { style: "margin:0;flex:1 1 200px", text: "Save your letters, pictures, events and games on every device. No email needed." }), h("a", { class: "btn flit sm", href: "#/me" }, "Sign in")); }
   function mine() {
     title("Events");
     var ids = mineIds(false);
     render(h("div", { class: "wrap pad narrow stack" },
       h("h1", { text: "Events" }),
       h("p", { class: "muted", text: "Birthdays, Secret Santa, baby showers, dinners: send invitations, share wish lists and draw names." }),
-      h("div", { class: "row" }, h("a", { class: "btn spark", href: "#/new" }, "Create an event")),
+      h("div", { class: "row" }, h("a", { class: "btn spark", href: "#/new" }, "Create an event"), h("a", { class: "btn ghost", href: "#/new/own" }, "Create your own invitation")),
+      window.HomfettiInvites.door(LX()),
       h("h2", { text: "My events" }),
       ids.length ? groupRows(ids, "Open", "") : say("pip", "No events here yet. Create one, or open the invitation link a friend sent you."),
       signinHint()));
@@ -571,7 +645,7 @@
     render(h("div", { class: "wrap pad stack" }, h("h1", { text: "Game time!" }), form,
       nights.length ? h("h2", { text: "My game nights" }) : null, nights.length ? groupRows(nights, "Play", "/games") : null,
       others.length ? h("h2", { text: "Play with my events" }) : null, others.length ? groupRows(others, "Play", "/games") : null,
-      h("h2", { text: "The four games" }), window.HomfettiGames.shelf(h, img, function () { form.scrollIntoView({ behavior: "smooth", block: "center" }); me.focus({ preventScroll: true }); }), window.HomfettiGames.howTo(h), signinHint()));
+      h("h2", { text: "The games" }), window.HomfettiGames.shelf(h, img, function () { form.scrollIntoView({ behavior: "smooth", block: "center" }); me.focus({ preventScroll: true }); }), window.HomfettiGames.howTo(h), signinHint()));
   }
   function myStuff() {
     var m = meGet(), n = Object.keys(window.HomfettiLetters.mine()).length, ev = mineIds(false).length, ga = mineIds(true).length;
@@ -579,7 +653,7 @@
     function go1(href, name, count, none) { return h("a", { class: "tile", href: href }, h("b", { text: name + (count ? " (" + count + ")" : "") }), h("span", { text: count ? "Open" : none })); }
     render(h("div", { class: "wrap pad narrow stack" }, h("h1", { text: m ? "My stuff" : "Sign in" }), m ? null : signinCard(),
       m ? null : h("h2", { text: "On this device" }),
-      h("div", { class: "tiles" }, go1("#/letters", "My letters", n, "None yet. Send the first one."), go1("#/events", "My events", ev, "None yet. Create one."), go1("#/games", "My games", ga, "None yet. Start playing.")),
+      h("div", { class: "tiles" }, go1("#/letters", "My letters", n, "None yet. Send the first one."), go1("#/books", "My celebration books", Object.keys(window.HomfettiBooks.mine()).length, "None yet. Start one."), go1("#/family", "My family memories", Object.keys(window.HomfettiMemory.mine()).length, "None yet. Start one."), go1("#/events", "My events", ev, "None yet. Create one."), go1("#/games", "My games", ga, "None yet. Start playing.")),
       m ? signinCard() : null,
       h("p", { class: "small muted", text: "You can use everything without signing in. It's then remembered only on this device." })));
   }
@@ -590,10 +664,16 @@
       h("h1", { text: "Your privacy" }),
       say("pip", "Short version: I keep only what your group needs, and I never sell it."),
       h("div", { class: "card stack" },
-        h("p", { text: "Homfetti stores each group's name, date, budget and note, the first names people choose, their wish-list items, who marked what as bought, the secret draw, anonymous questions, and the latest game and family scores. That's it: no phone number or password, and no email address unless you choose to sign in." }),
+        h("p", { text: "Homfetti stores each group's name, date, budget and note, the first names people choose, their wish-list items, who marked what as bought, the secret draw, anonymous questions, the picture of an invitation the organizer makes (anyone with the event's link can see it), and the latest game and family scores. That's it: no phone number or password, and no email address unless you choose to sign in." }),
         h("p", { text: "Each person gets a private link. Anyone who has your personal link can act as you in that group, so share only the group invitation link, never your personal one." }),
         h("p", { text: "Signing in is optional. If you do, we use your email only to send your sign-in code, through an email service (Bird or Resend), which may keep a record that a code was sent to it. Homfetti keeps a scrambled version of your address, and the list of your events, games and sent letters with their private links, so they show up wherever you sign in." }),
-        h("p", { text: "Letters, with their photos, videos and recordings, are kept for 90 days so they can be opened, and then deleted. Anyone with the link can open them. If a letter is read by a cloned voice, its words are sent to a voice service called ElevenLabs to make the recording. If you use the story quiz, your answers and photo captions (never the photos) are sent to an AI service (Claude, by Anthropic, through Netlify) to write the story. If you choose Pip, Flit, Spark or another natural voice, the words of the letter and the names are sent to Google Cloud to make the recording. The Story time voice is made on our own site, without an outside voice service. Whoever sent a letter can delete it at any time, and can see when it was opened and the reaction that was chosen." }),
+        h("p", { text: "Letters, with their photos, videos and recordings, are kept for 90 days so they can be opened, and then deleted. Anyone with the link can open them. If a letter is read by a cloned voice, its words are sent to a voice service called ElevenLabs to make the recording. If you use the story quiz, your answers and photo captions (never the photos) are sent to an AI service (Claude, by Anthropic, through Netlify) to write the story. If you choose Pip, Flit, Spark or another natural voice, the words of the letter and the names are sent to Google Cloud to make the recording. The Story time voice reads letters aloud, also while you are listening. When our natural narrator is on, the words it reads are sent to Google Cloud to make the sound; otherwise the voice is made on our own site. Whoever sent a letter can delete it at any time, and can see when it was opened and the reaction that was chosen." }),
+        h("p", { text: "When you use Help me say something, your answers and the message are sent to an AI service (Claude, by Anthropic, through Netlify) to write it. Homfetti doesn't keep them. If you speak instead of typing, your browser turns your voice into words, and it may use its maker's service (such as Google or Apple) to do it." }),
+        h("p", { text: "Celebration books keep the pages, photos and recordings that guests add. Only the organizer and the person with the book's link can open them. A free book is deleted 90 days after it's sent, a paid one after 1 or 2 years, and one that's never sent after 60 days (1 year if it was paid for). Guests can take their own page back from the phone they used, and the organizer can delete the whole book. Please ask a parent before adding a photo of someone else's child. Payments are made on Stripe's page: we never see or keep card numbers. We keep the order, its amount and country, and a scrambled version of the buyer's email." }),
+        h("p", { text: "A Voice from Home collections keep the recordings, photos, short videos and words that the organizer and relatives add. Only the organizer, the person it's for and whoever the organizer gives the helper link can open them, and the organizer can turn off or replace any link. A relative's message is heard only after the organizer says yes. Whoever added a message can take it back from the phone they used, and the organizer can download or delete everything at any time. Recordings are kept for 90 days with the free offer, and for 1 to 3 years with a paid one, then deleted. Words read by a narrator are turned into sound on our own site, or by Google Cloud or ElevenLabs when one of those is set up, and the recording is marked as made by AI. We don't ask for health information; please don't add any." }),
+        h("p", { text: "Memory Lane keeps a family's photos, recordings, videos, stories and names privately. Only the people the organizer invites can see them, and an adult approves anything that shows a child. Nothing there is shown publicly, used in advertising or used to recognize faces or voices. If someone uses the memory helper or a translation, the words of that memory (never the photos or recordings) are sent to an AI service (Claude, by Anthropic, through Netlify). If a written memory is read aloud, its words may be sent to Google Cloud to make the sound. A free family space is deleted 180 days after the last time someone in the family uses it; a paid one is kept for 1 or 3 years. Anyone can take back what they added or leave, and the organizer can save a copy of everything or delete it all at any time." }),
+        h("p", { text: "Together, Anywhere keeps the videos, voices, photos and words that relatives send. Nobody can see them without the private link, and the organizer approves each one before it's shared. We make a lighter copy of every video and delete the original, together with the hidden location a phone writes in it. Written words are translated or read aloud by AI only if the person who wrote them said yes. Faces and voices are never copied or changed. Whoever sent a message can take it back at any time from the phone they used, and a film that had it inside is deleted too. A child may only appear with the permission of a parent or guardian. Something that's never sent is deleted after 90 days (1 year if it was paid for), a free one 90 days after it's sent or opens, and a paid one after 1 or 2 years." }),
+        h("p", { text: "Interactive invitations keep the names, photos, recordings and details the organizer adds, the replies, and what guests share. Anyone with the private link can open the invitation. What a guest adds is shown to others only after the organizer says yes, and guests can take back their reply or what they added from the phone they used. A gift card keeps the gift's name, and its code and PIN if there are any, and anyone with its private link can see them. We don't sell the gift or check the code. One that's never shared is deleted after 60 days (later if it was paid for); a shared one is kept for 90 days to 3 years, depending on the plan, or longer if the event is further away. The organizer can delete everything at any time." }),
         h("p", { text: "Your personal links are remembered in this browser so you don't have to sign in. Clearing your browser data forgets them, so keep a copy of your personal link." }),
         h("p", { text: "When you tap a store or idea link, you leave Homfetti; some links are affiliate links that may earn Hommely a small commission at no cost to you." }),
         h("p", null, "Want your group deleted? The organizer can remove people anytime, or ", h("a", { href: "https://hommely.co/contact", text: "contact us" }), " and we'll delete the whole group.")
@@ -684,17 +764,89 @@
     }).catch(failed);
   }
 
-  function inviteCard(g, organizer, url, withQr) {
+  // The looks of an event's invitation. Grown-up ones come first; the playful one is for children and silly parties.
+  var LOOKS = { gold: "Classic gold", navy: "Midnight and gold", leaves: "Garden leaves", modern: "Modern", blush: "Soft blush", black: "Black and white", winter: "Winter green", playful: "Playful" };
+  var LOOK_FOR = { "wedding": "gold", "birthday": "gold", "baby-shower": "blush", "new-home": "leaves", "new-years-eve": "navy", "work-event": "modern", "christmas-family": "winter", "get-together": "leaves", "family": "modern", "other": "gold" };
+  function lookPick(get, set) {
+    var box = h("div", { class: "env-pick look-pick", role: "group", "aria-label": "Invitation design" });
+    Object.keys(LOOKS).forEach(function (k) {
+      box.append(h("button", { type: "button", "data-look": k, onclick: function () { set(k); mark(); } }, h("span", { class: "look-mini look-" + k, "aria-hidden": "true" }, k === "playful" ? img("flit") : h("i"), h("b", { text: "You're invited" }), h("s")), h("span", { text: LOOKS[k] })));
+    });
+    function mark() { [].forEach.call(box.children, function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-look") === get())); }); }
+    mark(); box.mark = mark; return box;
+  }
+  // Two ways to make your own: the same two buttons when creating, on the event, and on its design page.
+  function ownWays(get, set) {
+    var box = h("div", { class: "own-ways", role: "group", "aria-label": "Create your own invitation" }, [["own", "Start from a blank invitation", "Your words, colours and lettering."], ["upload", "Upload your own design", "A picture you already made."]].map(function (x) {
+      return h("button", { type: "button", "data-way": x[0], onclick: function () { set(x[0]); } }, h("b", { text: x[1] }), h("span", { text: x[2] }));
+    }));
+    var all = h("div", { class: "stack", style: "gap:8px" }, h("b", { text: "Create your own invitation" }), box);
+    all.mark = function () { [].forEach.call(box.children, function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-way") === get())); }); };
+    all.mark(); return all;
+  }
+  function picAddress(g) { return g.pic ? API + "?g=" + g.id + "&pic=" + g.pic : ""; }
+  function sendPicture(gid, slot, blob) {
+    var cred = saved()[gid];
+    return fetch(API + "?g=" + gid + "&as=" + slot, { method: "PUT", headers: { "content-type": "image/jpeg", "x-hf-member": cred.memberId + "." + cred.key }, body: blob }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || "The picture didn't upload. Please try again."); return j; });
+    }, function () { throw new Error("You seem to be offline. Check your connection and try again."); });
+  }
+  // The organizer's page for an invitation of their own, once the event exists.
+  function designPage(gid, mode) {
+    var cred = saved()[gid];
+    if (!cred || !cred.key) return joinScreen(gid);
+    loading();
+    api({ op: "view", groupId: gid, memberId: cred.memberId, key: cred.key }).then(function (r) {
+      var g = r.view.group, boss = (r.view.members.filter(function (m) { return m.admin; })[0] || {}).name || "";
+      if (!r.view.me.admin) return go("#/g/" + gid);
+      title("Create your own invitation");
+      mode = mode === "upload" || mode === "own" ? mode : g.look === "upload" ? "upload" : "own";
+      var own = window.HomfettiOwn.fill(g.own), blob = {}, url = {}, drop = false, f = {}, err = h("p", { class: "err", role: "alert" }), box = h("div"), ed;
+      if (g.pic) url[g.look] = picAddress(g);
+      var words = h("div", { class: "stack" },
+        h("label", null, "Name on the invitation", f.name = h("input", { required: true, maxlength: 70, value: g.name, autocomplete: "off" })),
+        h("label", null, "A note for everyone ", h("small", { text: "(optional)" }), f.note = h("textarea", { maxlength: 600 })));
+      f.note.value = g.note || "";
+      var ways = ownWays(function () { return mode; }, function (k) { mode = k; paint(); });
+      function paint() {
+        ways.mark();
+        ed = window.HomfettiOwn.editor({ h: h, mode: mode, own: own, url: url[mode] || "",
+          preview: function () { return inviteCard(Object.assign({}, g, { look: mode, own: own, name: f.name.value, date: f.date.value, place: f.place.value, note: f.note.value }), boss, "", false, url[mode] || ""); },
+          pick: function (b, u) { blob[mode] = b; url[mode] = u; err.textContent = ""; }, drop: function () { delete blob.own; delete url.own; drop = true; } }, words);
+        if (mode === "upload") ed.append(words);
+        box.replaceChildren(ed);
+      }
+      var form = h("form", { class: "card stack", onsubmit: function (e) {
+        e.preventDefault(); err.textContent = "";
+        if (mode === "upload" && !url.upload) { err.textContent = "Add your design first."; return; }
+        var b = form.querySelector("button[type=submit]"); b.disabled = true; b.textContent = "Saving...";
+        (blob[mode] ? sendPicture(gid, mode, blob[mode]) : Promise.resolve()).then(function () {
+          delete blob[mode];
+          return api({ op: "act", action: "editGroup", groupId: gid, memberId: cred.memberId, key: cred.key, look: mode, own: mode === "own" ? own : undefined, dropPic: mode === "own" && drop && !url.own, name: f.name.value, date: f.date.value, place: f.place.value, note: f.note.value });
+        }).then(function () { toast("Your invitation is saved."); go("#/g/" + gid); }, function (x) { err.textContent = x.message; b.disabled = false; b.textContent = "Save my invitation"; });
+      }, oninput: function (e) { if (!e.target.closest(".own-dots")) ed.show(); } },
+        ways, box,
+        h("div", { class: "grid2" }, h("label", null, "Date", f.date = h("input", { type: "date", value: g.date || "" })), h("label", null, "Where", f.place = h("input", { maxlength: 120, value: g.place || "" }))),
+        err, h("div", { class: "row" }, h("button", { class: "btn spark", type: "submit" }, "Save my invitation"), h("a", { class: "btn ghost", href: "#/g/" + gid }, "Cancel")));
+      paint();
+      render(h("div", { class: "wrap pad narrow stack" }, h("h1", { text: "Create your own invitation" }), form));
+    }).catch(failed);
+  }
+  function inviteCard(g, organizer, url, withQr, pic) { // pic: a picture not saved yet
     var t = T[g.type] || T.other;
     var qr = null;
     if (withQr && window.qrcode) {
       try { var q = qrcode(0, "M"); q.addData(url); q.make(); qr = h("div", { class: "qr" }); qr.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) { qr = null; }
     }
-    return h("div", { class: "invite" },
-      img(g.type === "secret-santa" || g.type === "secret-friend" || g.type === "valentines" ? "pip" : "flit", "m"),
+    if (pic === undefined) pic = picAddress(g);
+    if (g.look === "own" || (g.look === "upload" && pic)) return window.HomfettiOwn.card({ h: h, g: g, organizer: organizer, when: niceDate(g.date), pic: pic,
+      tail: withQr ? [qr, h("div", { class: "small", text: "Scan to join and RSVP" }), h("div", { class: "url", text: url.replace(/^https?:\/\//, "") })] : null });
+    var look = LOOKS[g.look] ? g.look : g.look === "upload" ? "modern" : "playful";
+    return h("div", { class: "invite look-" + look },
+      look !== "playful" ? h("i", { class: "orn", "aria-hidden": "true" }) : img(g.type === "secret-santa" || g.type === "secret-friend" || g.type === "valentines" ? "pip" : "flit", "m"),
       h("div", { class: "who", text: organizer ? organizer + " invites you to" : "You're invited to" }),
       h("h2", { text: g.name }),
-      h("div", { class: "small", text: t.label }),
+      g.type === "other" ? null : h("div", { class: "small", text: t.label }),
       g.date ? h("div", { class: "when", text: niceDate(g.date) }) : null,
       g.place ? h("div", { text: g.place }) : null,
       g.budget ? h("div", { class: "small", text: "Gift budget: " + money(g.budget, g.currency) }) : null,
@@ -729,11 +881,11 @@
           )
         ),
         h("div", { class: "row noprint" },
-          h("button", { class: "btn spark sm", onclick: function () {
+          h("button", { class: "btn sm " + (current.tab === "games" ? "ghost" : "spark"), onclick: function () {
             if (current.tab !== "home") { current.tab = "home"; history.replaceState(null, "", "#/g/" + g.id); render(groupPage(current.view)); }
             var el = document.getElementById("invite"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
           } }, "Send invitations"),
-          h("a", { class: "btn flit sm", href: "#/g/" + g.id + "/print" }, "Print invitations"))
+          h("a", { class: "btn sm " + (current.tab === "games" ? "ghost" : "flit"), href: "#/g/" + g.id + "/print" }, "Print invitations"))
       ),
       tabbar,
       h("div", { class: "panel", role: "tabpanel" }, panel(v))
@@ -826,6 +978,8 @@
     var inviteBlock = h("div", { class: "card stack", id: "invite" },
       h("h3", { text: "Send invitations" }),
       nameForm,
+      t.game ? null : inviteCard(g, (v.members.filter(function (m) { return m.admin; })[0] || {}).name || "", "", false),
+      me.admin && !t.game ? h("details", { class: "add" }, h("summary", { text: "Change the design" }), h("div", { class: "stack" }, ownWays(function () { return g.look; }, function (k) { go("#/g/" + g.id + "/design/" + k); }), h("b", { text: "Or pick a ready design" }), lookPick(function () { return g.look || "playful"; }, function (k) { act({ action: "editGroup", look: k }, "Your invitation is now " + LOOKS[k]).catch(function () {}); }))) : null,
       say("flit", me.admin ? "I'll fly your invitation anywhere! Send this link to everyone: WhatsApp, email, text, or print it. They join from their own phone, no app or account needed." : "Know someone who should join? Send them the group invitation link."),
       shareButtons(g, inviteUrl(g.id))
     );
@@ -964,8 +1118,8 @@
 
   function shareButtons(g, url) {
     var t = T[g.type] || T.other;
-    var msg = "You're invited to " + g.name + (g.date ? " on " + niceDate(g.date) : "") + "! Join our " + t.label + " group on Homfetti to add your wish list" + (t.draw ? " and be in the name draw" : "") + ":";
-    if (t.game) msg = "You're invited to " + g.name + (g.date ? " on " + niceDate(g.date) : "") + "! Four fun games to play together. Tap the link, type your name and get your phone ready:";
+    var msg = "You're invited to " + g.name + (g.date ? " on " + niceDate(g.date) : "") + "! Join our " + (g.type === "other" ? "" : t.label + " ") + "group on Homfetti to add your wish list" + (t.draw ? " and be in the name draw" : "") + ":";
+    if (t.game) msg = "You're invited to " + g.name + (g.date ? " on " + niceDate(g.date) : "") + "! Fun games to play together. Tap the link, type your name and get your phone ready:";
     var btns = [];
     if (navigator.share) btns.push(h("button", { class: "btn flit sm", onclick: function () { navigator.share({ title: g.name, text: msg, url: url }).catch(function () {}); } }, "Share"));
     btns.push(h("a", { class: "btn teal sm", target: "_blank", rel: "noopener", href: "https://wa.me/?text=" + encodeURIComponent(msg + " " + url) }, "WhatsApp"));
@@ -1381,7 +1535,7 @@
     var hadOld = !!navigator.serviceWorker.controller, fresh = false, reg = null, looked = Date.now();
     var useFresh = function () {
       var a = document.activeElement;
-      if (!fresh || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) || document.querySelector(".stage") || /^#\/(new|l\/|letter)/.test(location.hash)) return;
+      if (!fresh || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) || document.querySelector(".stage, .ml-form, .ml-stage, .vh, .iv-open, .ivp-form") || /^#\/(new|l\/|letter|visit|together)/.test(location.hash)) return;
       fresh = false; location.reload();
     };
     navigator.serviceWorker.addEventListener("controllerchange", function () { if (hadOld) { fresh = true; useFresh(); } hadOld = true; });

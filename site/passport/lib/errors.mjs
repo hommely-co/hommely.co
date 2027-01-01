@@ -1,0 +1,25 @@
+// Error messages in both languages. The server sends { code, error } in the person's language; the app can also look codes up.
+export const ERR = {
+  SIGN_IN: { en: "Please sign in again.", es: "Vuelve a iniciar sesión, por favor." },
+  VAULT_NOT_CONFIGURED: { en: "Passport storage isn't configured on this site yet, so nothing can be saved. (For the site owner: set PASSPORT_VAULT_KEY in Netlify.)", es: "El almacenamiento de Passport todavía no está configurado en este sitio, así que no se puede guardar nada. (Para el dueño del sitio: configura PASSPORT_VAULT_KEY en Netlify.)" },
+  BAD_REQUEST: { en: "Something in that request wasn't right. Please try again.", es: "Algo en esa solicitud no estaba bien. Inténtalo otra vez." },
+  NOT_FOUND: { en: "We couldn't find that record. It may have been removed.", es: "No encontramos ese registro. Puede que se haya borrado." },
+  TOO_BIG: { en: "That file is too big. The limit is 4 MB.", es: "Ese archivo es demasiado grande. El límite es 4 MB." },
+  FILE_TYPE: { en: "Only photos (JPEG, PNG, WebP, HEIC) and PDF files can be added.", es: "Solo se pueden agregar fotos (JPEG, PNG, WebP, HEIC) y archivos PDF." },
+  FILE_UNSAFE: { en: "This PDF has scripts, embedded files or a password, so it can't be added. Save a plain copy (Print → Save as PDF) and try again.", es: "Este PDF tiene scripts, archivos incrustados o contraseña, así que no se puede agregar. Guarda una copia simple (Imprimir → Guardar como PDF) e inténtalo otra vez." },
+  LIMIT: { en: "That's a lot for one day. Please try again tomorrow.", es: "Es mucho por hoy. Inténtalo otra vez mañana." },
+  CONFLICT: { en: "Your Passport changed on another device. Please try again.", es: "Tu Passport cambió en otro dispositivo. Inténtalo otra vez." },
+  AI_NOT_CONFIGURED: { en: "Automatic reading isn't set up on this site yet. You can fill in the details yourself.", es: "La lectura automática todavía no está configurada en este sitio. Puedes escribir los datos tú." },
+  AI_FORMAT: { en: "This photo format can't be read automatically. Fill in the details yourself, or add a JPEG or PDF.", es: "Este formato de foto no se puede leer automáticamente. Escribe los datos tú o agrega un JPEG o PDF." },
+  AI_TIMEOUT: { en: "Reading the file took too long. Try again, or fill in the details yourself.", es: "Leer el archivo tardó demasiado. Inténtalo otra vez o escribe los datos tú." },
+  AI_BUSY: { en: "The reader is busy right now. Try again in a minute, or fill in the details yourself.", es: "El lector está ocupado ahora. Inténtalo en un minuto o escribe los datos tú." },
+  AI_BAD: { en: "The reader couldn't make sense of this file. Try again, or fill in the details yourself.", es: "El lector no pudo entender este archivo. Inténtalo otra vez o escribe los datos tú." },
+  AI_UNREADABLE: { en: "This file couldn't be read. Try a clearer photo, or fill in the details yourself.", es: "No se pudo leer este archivo. Prueba con una foto más clara o escribe los datos tú." },
+  OAUTH_NOT_CONFIGURED: { en: "Email connection isn't available yet on this site.", es: "La conexión con el correo todavía no está disponible en este sitio." },
+  EMAIL_NOT_CONNECTED: { en: "Connect your email first.", es: "Primero conecta tu correo." },
+  EMAIL_FAILED: { en: "The email service didn't answer. Try again.", es: "El servicio de correo no respondió. Inténtalo otra vez." },
+  CONFIRM: { en: "Type the confirmation word exactly to continue.", es: "Escribe la palabra de confirmación tal cual para continuar." },
+  SERVER: { en: "Something went wrong on our side. Please try again.", es: "Algo salió mal de nuestro lado. Inténtalo otra vez." },
+  LINK: { en: "This link doesn't work or has expired. Open the file again from your Passport.", es: "Este enlace no funciona o ya venció. Abre el archivo otra vez desde tu Passport." },
+};
+export const msg = (code, lang) => (ERR[code] || ERR.SERVER)[lang === "es" ? "es" : "en"];

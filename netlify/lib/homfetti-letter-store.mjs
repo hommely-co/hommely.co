@@ -4,8 +4,8 @@ import { HttpError } from "./homfetti-core.mjs";
 import { isId } from "./homfetti-letters.mjs";
 
 const mem = new Map(); let n = 0;
-export function letterStore() {
-  if (!process.env.HOMFETTI_MEMORY) return getStore({ name: "homfetti-letters", consistency: "strong" });
+export function letterStore(name = "homfetti-letters") {
+  if (!process.env.HOMFETTI_MEMORY) return getStore({ name, consistency: "strong" });
   return {
     async getWithMetadata(k) { const v = mem.get(k); return v ? { data: JSON.parse(v.d), etag: v.e } : null; },
     async setJSON(k, d, o = {}) {
