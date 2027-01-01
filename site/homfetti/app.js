@@ -503,7 +503,7 @@
     var chips = h("div", { class: "typepick", role: "group", "aria-label": "Celebration" });
     var pipSay = h("div");
     var honoreeRow = h("label", { class: "check" }, f.honoree = h("input", { type: "checkbox" }), h("span", { text: "This celebration is for me (it's my registry or party)" }));
-    var tpl = null, lastSel;
+    var tpl = null, lastSel, look = "", lookNow = function () { return look || LOOK_FOR[sel] || "playful"; }, looks = lookPick(lookNow, function (k) { look = k; }), looksRow = h("div", { class: "stack", style: "gap:8px" }, h("b", { text: "Choose your invitation" }), looks, h("p", { class: "small muted", text: "You can change it later." }));
     var giftsRow = h("label", { class: "check" }, f.gifts = h("input", { type: "checkbox", checked: true, onchange: function () { paint(); } }), h("span", { text: "This event includes gifts (wish lists and a budget). Leave it off if it's just information." }));
     var tplRow = h("div", { class: "stack" }), lettersRow = h("div", { class: "stack" });
     function paintTpl() {
@@ -535,7 +535,7 @@
       if (!lettersRow.hidden) add(lettersRow, [h("b", { text: "Pick a letter template" }), h("p", { class: "small muted", text: "It says their name, opens with a press and reads itself aloud. It can be from Santa or Niño Dios to a child, or from a child to them." }), window.HomfettiLetters.shelf(LX()), h("b", { text: "Or start a group with the children's wish lists" })]);
       var tt = T[sel] || {};
       pipSay.replaceChildren(say(tt.draw ? "pip" : (tt.honoree ? "flit" : "pip"), tt.say || "Pick your celebration above, or \"Create your own\" to start from a template."));
-      honoreeRow.hidden = !tt.honoree;
+      honoreeRow.hidden = !tt.honoree; looksRow.hidden = !sel || !!tt.game; looks.mark();
       paintTpl();
       // Gifts are optional: some events are just information (invitation, updates, who brings what).
       giftsRow.hidden = !sel || !!tt.game || !!tt.draw || !!tt.honoree || !!tt.kids || !!tt.order;
@@ -549,7 +549,7 @@
       e.preventDefault(); err.textContent = "";
       if (!sel) { err.textContent = "Pick what you're celebrating first."; chips.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
       var btn = form.querySelector("button[type=submit]"); btn.disabled = true; btn.textContent = "Getting the confetti ready...";
-      api({ op: "create", type: sel, name: f.name.value, organizer: f.me.value, date: f.date.value, budget: f.budget.value, place: f.place.value, note: f.note.value, honoree: f.honoree.checked ? "me" : "", gifts: giftsRow.hidden ? !T[sel].game : f.gifts.checked })
+      api({ op: "create", type: sel, name: f.name.value, organizer: f.me.value, date: f.date.value, budget: f.budget.value, place: f.place.value, note: f.note.value, look: lookNow(), honoree: f.honoree.checked ? "me" : "", gifts: giftsRow.hidden ? !T[sel].game : f.gifts.checked })
         .then(function (r) {
           save(r.groupId, { memberId: r.memberId, key: r.key, name: r.view.group.name, type: r.view.group.type, date: r.view.group.date, me: r.view.me.name, admin: true });
           current.fresh = r.groupId;
@@ -571,6 +571,7 @@
       tplRow,
       h("label", null, h("span", null, "Name on the invitation ", h("small", { text: "(write anything you like)" })), f.name = h("input", { required: true, maxlength: 70, value: sel ? T[sel].name : "", autocomplete: "off", placeholder: "e.g. The Garcia Game Night" })),
       h("label", null, "Your name", f.me = h("input", { required: true, maxlength: 40, autocomplete: "given-name", placeholder: "e.g. Pilar" })),
+      looksRow,
       honoreeRow,
       giftsRow,
       h("div", { class: "grid2" },
@@ -746,14 +747,26 @@
     }).catch(failed);
   }
 
+  // The looks of an event's invitation. Grown-up ones come first; the playful one is for children and silly parties.
+  var LOOKS = { gold: "Classic gold", navy: "Midnight and gold", leaves: "Garden leaves", modern: "Modern", blush: "Soft blush", black: "Black and white", winter: "Winter green", playful: "Playful" };
+  var LOOK_FOR = { "wedding": "gold", "birthday": "gold", "baby-shower": "blush", "new-home": "leaves", "new-years-eve": "navy", "work-event": "modern", "christmas-family": "winter", "get-together": "leaves", "family": "modern", "other": "gold" };
+  function lookPick(get, set) {
+    var box = h("div", { class: "env-pick look-pick", role: "group", "aria-label": "Invitation design" });
+    Object.keys(LOOKS).forEach(function (k) {
+      box.append(h("button", { type: "button", "data-look": k, onclick: function () { set(k); mark(); } }, h("span", { class: "look-mini look-" + k, "aria-hidden": "true" }, k === "playful" ? img("flit") : h("i"), h("b", { text: "You're invited" }), h("s")), h("span", { text: LOOKS[k] })));
+    });
+    function mark() { [].forEach.call(box.children, function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-look") === get())); }); }
+    mark(); box.mark = mark; return box;
+  }
   function inviteCard(g, organizer, url, withQr) {
     var t = T[g.type] || T.other;
     var qr = null;
     if (withQr && window.qrcode) {
       try { var q = qrcode(0, "M"); q.addData(url); q.make(); qr = h("div", { class: "qr" }); qr.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) { qr = null; }
     }
-    return h("div", { class: "invite" },
-      img(g.type === "secret-santa" || g.type === "secret-friend" || g.type === "valentines" ? "pip" : "flit", "m"),
+    var look = LOOKS[g.look] ? g.look : "playful";
+    return h("div", { class: "invite look-" + look },
+      look !== "playful" ? h("i", { class: "orn", "aria-hidden": "true" }) : img(g.type === "secret-santa" || g.type === "secret-friend" || g.type === "valentines" ? "pip" : "flit", "m"),
       h("div", { class: "who", text: organizer ? organizer + " invites you to" : "You're invited to" }),
       h("h2", { text: g.name }),
       h("div", { class: "small", text: t.label }),
@@ -888,6 +901,8 @@
     var inviteBlock = h("div", { class: "card stack", id: "invite" },
       h("h3", { text: "Send invitations" }),
       nameForm,
+      t.game ? null : inviteCard(g, (v.members.filter(function (m) { return m.admin; })[0] || {}).name || "", "", false),
+      me.admin && !t.game ? h("details", { class: "add" }, h("summary", { text: "Change the design" }), lookPick(function () { return g.look || "playful"; }, function (k) { act({ action: "editGroup", look: k }, "Your invitation is now " + LOOKS[k]).catch(function () {}); })) : null,
       say("flit", me.admin ? "I'll fly your invitation anywhere! Send this link to everyone: WhatsApp, email, text, or print it. They join from their own phone, no app or account needed." : "Know someone who should join? Send them the group invitation link."),
       shareButtons(g, inviteUrl(g.id))
     );

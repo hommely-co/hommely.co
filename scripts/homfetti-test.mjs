@@ -61,6 +61,10 @@ assert.equal(auth(group, org, orgKey).name, "Pilar");
 console.log("homfetti: all checks passed");
 
 // White elephant order + questionnaire
+// The invitation's look: chosen at the start, changed later by the organizer only, and playful for events that never chose
+const ev = createGroup({ type: "wedding", name: "Ana & Leo", organizer: "Ana", look: "gold" }), evBoss = ev.group.members[0], evIn = joinGroup(ev.group, { name: "Guest" }).memberId, evGuest = ev.group.members.find((m) => m.id === evIn);
+assert.equal(view(ev.group, evGuest).group.look, "gold"); act(ev.group, evBoss, { action: "editGroup", look: "navy" }); act(ev.group, evBoss, { action: "editGroup", look: "nope" }); assert.equal(ev.group.look, "navy"); assert.equal(ev.group.name, "Ana & Leo");
+assert.throws(() => act(ev.group, evGuest, { action: "editGroup", look: "black" })); delete ev.group.look; assert.equal(view(ev.group, evBoss).group.look, "playful");
 const we = createGroup({ type: "white-elephant", name: "Office swap", organizer: "Boss" });
 for (const n of ["A", "B", "C"]) joinGroup(we.group, { name: n });
 act(we.group, we.group.members[0], { action: "drawOrder" });

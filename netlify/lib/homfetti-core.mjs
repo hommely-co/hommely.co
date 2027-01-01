@@ -3,6 +3,8 @@
 // own link, and the server only keeps a hash of it.
 import { createHash, randomBytes } from "node:crypto";
 
+// How the invitation card looks. Events made before this was added have none, and keep the playful card.
+export const LOOKS = ["gold", "navy", "leaves", "modern", "blush", "black", "winter", "playful"];
 export const EVENT_TYPES = {
   "secret-santa": { draw: true },
   "secret-friend": { draw: true },
@@ -95,7 +97,7 @@ export function createGroup(body) {
     v: 1, id: id(10), type, createdAt: Date.now(),
     name: str(body.name, 70, true, "group name"),
     date: date(body.date), budget: num(body.budget, 1e6), currency: str(body.currency, 4) || "$",
-    note: longStr(body.note, 600), place: str(body.place, 120),
+    note: longStr(body.note, 600), place: str(body.place, 120), look: LOOKS.includes(body.look) ? body.look : "playful",
     // false = just information: invitation, updates and who brings what, no wish lists or budget.
     gifts: EVENT_TYPES[type].draw || EVENT_TYPES[type].honoree || EVENT_TYPES[type].kids || EVENT_TYPES[type].order ? true : body.gifts !== false,
     members: [member], exclusions: [], draw: null, items: [], questions: [], updates: [], bring: [],
@@ -155,7 +157,7 @@ export function view(group, me) {
     me: { id: me.id, name: me.name, admin: isAdmin, kids: myKids },
     group: {
       id: group.id, type: group.type, name: group.name, date: group.date, budget: group.budget,
-      currency: group.currency, note: group.note, place: group.place, createdAt: group.createdAt,
+      currency: group.currency, note: group.note, place: group.place, look: group.look || "playful", createdAt: group.createdAt,
       gifts: group.gifts !== false,
       draw: group.draw ? { at: group.draw.at, count: Object.keys(pairs).length } : null,
       exclusions: isAdmin ? group.exclusions : [],
@@ -364,6 +366,7 @@ export function act(group, me, body) {
       if (body.budget !== undefined) group.budget = num(body.budget, 1e6);
       if (body.note !== undefined) group.note = longStr(body.note, 600);
       if (body.place !== undefined) group.place = str(body.place, 120);
+      if (LOOKS.includes(body.look)) group.look = body.look;
       if (body.currency !== undefined) group.currency = str(body.currency, 4) || "$";
       if (body.gifts !== undefined && !EVENT_TYPES[group.type].draw) group.gifts = !!body.gifts;
       return {};
