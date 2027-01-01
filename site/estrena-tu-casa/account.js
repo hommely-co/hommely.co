@@ -63,7 +63,7 @@ try{
  if(x.saved&&x.data){
   if(JSON.stringify(phone)===JSON.stringify(x.data)){canSave=true;changed=false;signed();notice(t().saved);return}
   if(empty(phone)){canSave=true;load(x.data);return}
-  cloudCopy=x.data;choice();return;
+  cloudCopy=x.data;modal.hidden=false;choice();notice(t().chooseText);return;
  }
  canSave=true;changed=true;signed();await save();
 }catch(err){canSave=false;signed();notice(err.message||t().offline)}
