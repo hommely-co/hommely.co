@@ -254,13 +254,43 @@
   function familyGone(id) { var m = meGet(); if (!m) return; m.fgone = (m.fgone || []).concat(id); meSet(m); letterSent(); }
   function letterSent() { if (meGet()) { clearTimeout(syncSoon); syncSoon = setTimeout(sync, 400); } }
 
+  // ---- Save link: keep everything without email ----
+  function local() {
+    var groups = saved(), back = {}; Object.keys(groups).forEach(function (k) { back[k] = 1; });
+    return { groups: groups, back: back, letters: window.HomfettiLetters.mine(), books: window.HomfettiBooks.mine(), homes: window.HomfettiHome.mine(), families: window.HomfettiMemory.mine() };
+  }
+  function takeAll(r, L) { takeGroups(r.groups, L.groups); window.HomfettiLetters.take(r.letters, L.letters); window.HomfettiBooks.take(r.books, L.books); window.HomfettiHome.take(r.homes, L.homes); window.HomfettiMemory.take(r.families, L.families); }
+  function keyUrl(acct, key) { return base() + "#/key/" + acct + "." + key; }
+  function saveLinkBox(url) {
+    var qr = null;
+    if (window.qrcode) { try { var q = qrcode(0, "M"); q.addData(url); q.make(); qr = h("div", { class: "qr", style: "max-width:190px" }); qr.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) { qr = null; } }
+    return h("div", { class: "stack" },
+      say("pip", "This is your save link. Open it on any phone or computer and all your letters, pictures and stories come back. Keep it safe and don't share it: anyone with it can see your things."),
+      h("div", { class: "linkbox" }, h("input", { readonly: true, value: url, "aria-label": "Your save link", onfocus: function (e) { e.target.select(); } }), h("button", { class: "btn sm", onclick: function () { copy(url, "Save link copied. Keep it somewhere safe!"); } }, "Copy")),
+      h("div", { class: "row" },
+        h("a", { class: "btn ghost sm", href: "mailto:?subject=" + encodeURIComponent("My Homfetti save link") + "&body=" + encodeURIComponent("My Homfetti save link (don't share it):\n" + url) }, "Email it to myself"),
+        h("a", { class: "btn ghost sm", target: "_blank", rel: "noopener", href: "https://wa.me/?text=" + encodeURIComponent("My Homfetti save link (don't share it): " + url) }, "Send to my WhatsApp")),
+      qr ? h("div", { class: "stack", style: "gap:4px" }, h("p", { class: "small muted", text: "Or scan this with your other phone:" }), qr) : null);
+  }
+  function openKey(raw) {
+    var i = raw.indexOf("."), acct = raw.slice(0, i), key = raw.slice(i + 1), L = local();
+    history.replaceState(null, "", "#/me");
+    render(h("div", { class: "wrap pad narrow stack" }, say("flit", "Bringing your things back...")));
+    api(Object.assign({ op: "keyOpen", acct: acct, key: key }, L)).then(function (r) {
+      meSet({ acct: r.acct, token: r.token, email: "", saveKey: key }); takeAll(r, L); toast("Welcome back! Everything is here."); route();
+    }, function (e) { render(h("div", { class: "wrap pad narrow stack" }, say("pip", e.message), h("a", { class: "btn", href: "#/me" }, "OK"))); });
+  }
   function signinCard() {
     var from = "";
     var box = h("div"), m = meGet(), email = "";
     function show() { box.replaceChildren(h.apply(null, ["div", { class: "card stack" }].concat([].slice.call(arguments)))); }
     if (m) {
-      show(h("h3", { text: "You're signed in" }), h("p", { text: "Your letters, events and games are saved to " + m.email + " and show up wherever you sign in." }),
-        h("div", { class: "row" }, h("button", { class: "btn ghost sm", onclick: function () { api({ op: "signout", acct: m.acct, token: m.token }).catch(function () {}); meSet(null); toast("Signed out. Everything stays on this device."); route(); } }, "Sign out")));
+      var out = h("button", { class: "btn ghost sm", onclick: function () { api({ op: "signout", acct: m.acct, token: m.token }).catch(function () {}); meSet(null); toast("Signed out. Everything stays on this device."); route(); } }, "Sign out");
+      var linkArea = h("div");
+      function newLink() { api({ op: "keyMake", acct: m.acct, token: m.token }).then(function (r) { m.saveKey = r.key; meSet(m); linkArea.replaceChildren(saveLinkBox(keyUrl(m.acct, r.key))); }, function (e) { toast(e.message); }); }
+      if (m.saveKey) linkArea.append(saveLinkBox(keyUrl(m.acct, m.saveKey)));
+      show(h("h3", { text: "You're saved" }), h("p", { text: m.email ? "Your letters, events and games are saved to " + m.email + " and show up wherever you sign in." : "Your letters, pictures, stories, events and games are saved. Use your save link to open them on another phone or computer." }),
+        linkArea, h("div", { class: "row" }, m.saveKey ? null : h("button", { class: "btn sm", onclick: newLink }, "Get my save link"), m.saveKey ? h("button", { class: "btn ghost sm", onclick: function () { if (confirm("Make a new save link? The old one will stop working.")) newLink(); } }, "New save link") : null, out));
       return box;
     }
     function form(btnText, busyText, onsend, err, kids) {
@@ -273,7 +303,7 @@
     function start() { return api({ op: "signinStart", email: email }); }
     function askEmail() {
       var i, err = h("p", { class: "err", role: "alert" });
-      show(h("h3", { text: "One sign-in for everything" }), h("p", { text: "Keep your letters, events and games together, on your phone and your computer. No password: we email you a code." }),
+      show(h("h3", { text: "Or sign in with email" }), h("p", { text: "No password: we email you a code." }),
         form("Email me a code", "Sending...", function () { email = i.value.trim(); return start().then(askCode); }, err,
           h("label", null, "Your email", i = h("input", { id: "me-email", type: "email", required: true, maxlength: 200, autocomplete: "email", placeholder: "you@example.com", value: email || null }))));
     }
@@ -293,10 +323,17 @@
           h("button", { type: "button", class: "btn ghost sm", onclick: askEmail }, "Change email")));
       i.focus();
     }
-    show(h("h3", { text: "One sign-in for everything" }), h("p", { class: "muted", text: "One moment..." }));
-    api({ op: "signinInfo" }).then(function (r) { from = r.from || ""; if (r.ready) askEmail(); else later("Sign-in opens soon. Until then, everything you make is saved on this device."); }).catch(function (e) { later(e.message); });
-    function later(t) { show(h("h3", { text: "One sign-in for everything" }), h("p", { text: t })); }
-    return box;
+    var linkCard = h("div", { class: "card stack" }, h("h3", { text: "Save everything with a link" }), h("p", { text: "No email needed. Get a private link that brings back your letters, pictures and stories on any phone or computer." }),
+      h("div", { class: "row" }, h("button", { class: "btn flit", onclick: function (e) {
+        var b = e.currentTarget, L = local(); b.disabled = true; b.textContent = "Saving...";
+        api(Object.assign({ op: "keyStart" }, L)).then(function (r) { meSet({ acct: r.acct, token: r.token, email: "", saveKey: r.key }); takeAll(r, L); toast("Saved! Keep your save link safe."); route(); },
+          function (x) { b.disabled = false; b.textContent = "Get my save link"; toast(x.message); });
+      } }, "Get my save link")));
+    var wrapAll = h("div", { class: "stack" }, linkCard, box);
+    show(h("h3", { text: "Or sign in with email" }), h("p", { class: "muted", text: "One moment..." }));
+    api({ op: "signinInfo" }).then(function (r) { from = r.from || ""; if (r.ready) askEmail(); else later("Email sign-in opens soon. The save link works now."); }).catch(function (e) { later(e.message); });
+    function later(t) { show(h("h3", { text: "Or sign in with email" }), h("p", { text: t })); }
+    return wrapAll;
   }
 
   // ---------- Router ----------
@@ -313,6 +350,7 @@
     if (p[0] === "new") return newGroup(p[1]);
     if (p[0] === "mine" || p[0] === "events") return mine();
     if (p[0] === "games") return gameTime();
+    if (p[0] === "key" && p[1]) return openKey(p[1]);
     if (p[0] === "me") return myStuff();
     if (p[0] === "privacy") return privacy();
     if (p[0] === "letters" || p[0] === "letter" || p[0] === "l" || p[0] === "story") return window.HomfettiLetters.route(p, LX());
@@ -561,7 +599,7 @@
     }));
   }
   function mineIds(games) { var s = saved(); return Object.keys(s).filter(function (k) { return games === undefined || (s[k].type === "game-night") === games; }).sort(function (a, b) { return (s[b].seen || 0) - (s[a].seen || 0); }); }
-  function signinHint() { return meGet() ? null : h("div", { class: "card row", style: "justify-content:space-between" }, h("p", { style: "margin:0;flex:1 1 200px", text: "Sign in once to keep your letters, events and games together on every device." }), h("a", { class: "btn flit sm", href: "#/me" }, "Sign in")); }
+  function signinHint() { return meGet() ? null : h("div", { class: "card row", style: "justify-content:space-between" }, h("p", { style: "margin:0;flex:1 1 200px", text: "Save your letters, pictures, events and games on every device. No email needed." }), h("a", { class: "btn flit sm", href: "#/me" }, "Sign in")); }
   function mine() {
     title("Events");
     var ids = mineIds(false);

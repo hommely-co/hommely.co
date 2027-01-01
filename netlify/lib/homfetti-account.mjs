@@ -136,3 +136,12 @@ export function codeEmail(code) {
     html: `<div style="font-family:Arial,sans-serif;background:#fff8ea;padding:32px 16px;color:#2c2433;text-align:center"><h1 style="font-size:24px;margin:0 0 12px">Your Homfetti code</h1><p style="font-size:40px;font-weight:bold;letter-spacing:8px;margin:16px 0">${code}</p><p style="font-size:16px">Type it on the Homfetti page. It works for 10 minutes.</p><p style="font-size:14px;color:#6d6274">Didn't ask for it? You can ignore this email.</p></div>`,
   };
 }
+
+// A save link: signing in without email. The link holds a random key; only its hash is kept here.
+export const newSaveKey = () => ({ acct: randomBytes(32).toString("hex"), key: randomBytes(24).toString("base64url") });
+export const saveKeyHash = (key) => sha("savekey:" + String(key));
+export function saveKeyFits(a, key) {
+  if (!a || !a.keyHash || typeof key !== "string" || !/^[A-Za-z0-9_-]{20,64}$/.test(key)) return false;
+  const x = Buffer.from(a.keyHash), y = Buffer.from(saveKeyHash(key));
+  return x.length === y.length && timingSafeEqual(x, y);
+}
