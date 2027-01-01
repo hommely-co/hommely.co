@@ -76,7 +76,7 @@
       const result=await res.json().catch(()=>({}));
       if(!res.ok){say(result.error==="AI_SCAN_NOT_CONFIGURED"?t().unavailable:result.error||t().failed);return}
       if(!Array.isArray(result.items)||!result.items.length){say(t().noitems);return}
-      current=result.items.map((it)=>({...it,quantity:Number(it.quantity)||0}));
+      current=result.items.map((it)=>({...it,room:result.room||"",quantity:Number(it.quantity)||0}));
       display();
     }catch(e){say(t().failed)}
   }
