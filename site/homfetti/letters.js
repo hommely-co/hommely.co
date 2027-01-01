@@ -534,12 +534,12 @@
   }
 
   // ---------- Writing one ----------
-  function shrink(file) { // photos become a light JPEG, without the hidden location data
+  function shrink(file, most) { // photos become a light JPEG, without the hidden location data
     return new Promise(function (ok, no) {
       var u = URL.createObjectURL(file), i = new Image();
       i.onerror = function () { URL.revokeObjectURL(u); no(new Error("That photo can't be opened. Try another one.")); };
       i.onload = function () {
-        var max = 1500, q = .84;
+        var max = most || 1500, q = .84;
         (function go() {
           var k = Math.min(1, max / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement("canvas");
           c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k);
