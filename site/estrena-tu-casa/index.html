@@ -55,7 +55,7 @@ var $=function(s){return document.querySelector(s)},$$=function(s){return Array.
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function safeId(){return String(Date.now())+String(Math.floor(Math.random()*1000000))}
 function money(n){return new Intl.NumberFormat(state.lang==='es'?'es-ES':'en-CA',{style:'currency',currency:state.profile.currency||'CAD',maximumFractionDigits:2}).format(Number(n)||0)}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){toast('Unable to save on this device.')} }
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));window.dispatchEvent(new Event('moveInLocalChange'))}catch(e){toast('Unable to save on this device.')} }
 function toast(s){var el=$('#toast');el.textContent=s;el.hidden=false;clearTimeout(window.hToast);window.hToast=setTimeout(function(){el.hidden=true},2200)}
 function nav(tab){active=tab;$$('[data-panel]').forEach(function(el){el.hidden=el.dataset.panel!==tab});$$('[data-tab]').forEach(function(el){if(el.dataset.tab===tab){el.setAttribute('aria-current','page')}else{el.removeAttribute('aria-current')}});render();if(window.innerWidth<801){document.querySelector('main').scrollIntoView({block:'start',behavior:'smooth'})}}
 function translate(){document.documentElement.lang=state.lang;$$('[data-t]').forEach(function(el){var k=el.dataset.t;if(d()[k])el.textContent=d()[k]});$$('[data-ph]').forEach(function(el){el.placeholder=d()[el.dataset.ph]||''});$('#lang').textContent=state.lang==='es'?'English':'Español';render();persist()}
@@ -84,4 +84,5 @@ fill();translate();nav('setup');
 <script src="packing.js" defer></script>
 <script src="simple-start.js" defer></script>
 <script src="photo-scan.js" defer></script>
+<script src="account.js" defer></script>
 </body></html>
