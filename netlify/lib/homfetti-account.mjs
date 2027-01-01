@@ -129,12 +129,33 @@ export function mergeFamilies(a, { families, familiesGone } = {}, now = Date.now
   return a.families;
 }
 
-export function codeEmail(code) {
+export function codeEmail(code, app = "homfetti", lang = "en") {
+  if (app === "passport") {
+    const es = lang === "es";
+    const name = es ? "Pasaporte del Hogar de Hommely" : "Hommely Home Passport";
+    const lines = es
+      ? { subject: `${code} es tu código de ${name}`, title: `Tu código de ${name}`, use: "Escríbelo en la página de Pasaporte del Hogar. Sirve durante 10 minutos.", ignore: "¿No lo pediste? Puedes ignorar este correo." }
+      : { subject: `${code} is your ${name} code`, title: `Your ${name} code`, use: "Type it on the Home Passport page. It works for 10 minutes.", ignore: "Didn't ask for it? You can ignore this email." };
+    return {
+      subject: lines.subject,
+      text: `${lines.title}: ${code}\n\n${lines.use}\n\n${lines.ignore}`,
+      html: `<div style="font-family:Arial,sans-serif;background:#f7f1e3;padding:32px 16px;color:#1f3d36;text-align:center"><p style="font-size:14px;font-weight:bold;letter-spacing:2px;color:#2f5d50;margin:0 0 8px">HOMMELY</p><h1 style="font-size:24px;margin:0 0 12px">${lines.title}</h1><p style="font-size:40px;font-weight:bold;letter-spacing:8px;margin:16px 0">${code}</p><p style="font-size:16px">${lines.use}</p><p style="font-size:14px;color:#5b6b66">${lines.ignore}</p></div>`,
+    };
+  }
   return {
     subject: `${code} is your Homfetti code`,
     text: `Your Homfetti sign-in code is ${code}\n\nType it on the Homfetti page. It works for 10 minutes.\n\nDidn't ask for it? You can ignore this email.`,
     html: `<div style="font-family:Arial,sans-serif;background:#fff8ea;padding:32px 16px;color:#2c2433;text-align:center"><h1 style="font-size:24px;margin:0 0 12px">Your Homfetti code</h1><p style="font-size:40px;font-weight:bold;letter-spacing:8px;margin:16px 0">${code}</p><p style="font-size:16px">Type it on the Homfetti page. It works for 10 minutes.</p><p style="font-size:14px;color:#6d6274">Didn't ask for it? You can ignore this email.</p></div>`,
   };
+}
+
+// Sender for sign-in codes. Passport keeps Homfetti's verified address but shows its own name, unless PASSPORT_FROM is set.
+export function codeFrom(app, env = process.env) {
+  const base = env.HOMFETTI_FROM || "Homfetti <onboarding@resend.dev>";
+  if (app !== "passport") return base;
+  if (env.PASSPORT_FROM) return env.PASSPORT_FROM;
+  const m = base.match(/<([^>]+)>/);
+  return `Hommely Home Passport <${m ? m[1] : base.trim()}>`;
 }
 
 // A save link: signing in without email. The link holds a random key; only its hash is kept here.
