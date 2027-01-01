@@ -21,7 +21,7 @@
     pip: ["Pip, de Homfetti", "Homfetti es la app de celebraciones de Hommely: invitaciones, juegos, cartas de voz y amigo secreto. Empezar es gratis.", "Abrir la app Homfetti", "https://hommely.co/homfetti/"],
     env: ["¡Una carta para ti!", "En Homfetti puedes grabar tu voz y enviarla como una carta que suena al abrirla.", "Enviar una carta", "https://hommely.co/homfetti/#/letters"],
     flit: ["Flit, el explorador", "¿Vives entre países? Hommely Abroad te ayudará a administrar un hogar a distancia. Todavía está en desarrollo.", "Ver Hommely Abroad", "#hw-products"],
-    nook: ["Nook, de Knook Hub", "Knook Hub es la app de Hommely para encontrar proveedores independientes de servicios para el hogar.", "Abrir la app Knook Hub", "https://hommelyhub.com/es/"],
+    nook: ["Nook, de Knook Hub", "Knook Hub vive dentro de Home Passport y te ayuda con mantenimiento, garantías, reclamos, reparaciones y reemplazos.", "Abrir Home Passport", "/pasaporte"],
     lamp: ["Mucho mejor.", "Una buena luz cambia una habitación. Hay más ideas en la revista.", "Leer la revista", "https://hommely.co/guides"],
     pause: "Pausar animación", play: "Reanudar animación", close: "Cerrar", hint: "Toca a los personajes",
   } : {
@@ -30,7 +30,7 @@
     pip: ["Pip, from Homfetti", "Homfetti is Hommely's celebration app: invitations, games, Voice Letters and Secret Santa. Free to start.", "Open the Homfetti app", "https://hommely.co/homfetti/"],
     env: ["A letter for you!", "With Homfetti you can record your voice and send it as a letter that plays when it's opened.", "Send a letter", "https://hommely.co/homfetti/#/letters"],
     flit: ["Flit, the explorer", "Living between countries? Hommely Abroad will help you run a home from far away. It's still in development.", "See Hommely Abroad", "#hw-products"],
-    nook: ["Nook, from Knook Hub", "Knook Hub is Hommely's marketplace app for independent home service providers.", "Open the Knook Hub app", "https://hommelyhub.com/en/"],
+    nook: ["Nook, from Knook Hub", "Knook Hub lives inside Home Passport and helps with maintenance, warranties, claims, repairs and replacement.", "Open Home Passport", "/passport/"],
     lamp: ["Much better.", "Good light changes a room. There are more ideas in the magazine.", "Read the magazine", "https://hommely.co/guides"],
     pause: "Pause animation", play: "Play animation", close: "Close", hint: "Tap the characters",
   };
