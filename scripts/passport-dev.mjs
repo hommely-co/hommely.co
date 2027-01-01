@@ -31,6 +31,7 @@ const fns = {
   "/api/passport": (await import("../netlify/functions/passport.mjs")).default,
   "/api/passport-file": (await import("../netlify/functions/passport-file.mjs")).default,
   "/api/homfetti": (await import("../netlify/functions/homfetti.mjs")).default,
+  "/api/homfetti-books": (await import("../netlify/functions/homfetti-books.mjs")).default,
 };
 const { runReminders } = await import("../netlify/lib/passport-scheduler.mjs");
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json", ".json": "application/json" };

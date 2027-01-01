@@ -357,6 +357,7 @@
     if (/^(voice-from-home|home|join|listen)$/.test(p[0])) return window.HomfettiHome.route(p, LX());
     if (p[0] === "say") return window.HomfettiSay.route(LX());
     if (p[0] === "together") return window.HomfettiTogether.route(p, LX());
+    if (p[0] === "plans" && !p[1]) return window.HomfettiPlans.route(p, LX());
     if (/^(books|book|b|add|plans|pay|owner)$/.test(p[0])) return window.HomfettiBooks.route(p, LX());
     if (p[0] === "family" || p[0] === "visit") return window.HomfettiMemory.route(p, LX());
     if (/^(invites|invite|design|i)$/.test(p[0])) return window.HomfettiInvites.route(p, LX());
