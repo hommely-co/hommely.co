@@ -38,18 +38,29 @@
   // ---- Speech bubble (one at a time, inside the scene) ----
   var bub = document.createElement("div"); bub.className = "hw-say"; bub.setAttribute("role", "status"); bub.setAttribute("aria-live", "polite");
   scene.appendChild(bub);
+  // On phones the message sits under the room instead of over it, and always shows something, so nothing jumps.
+  var phone = window.matchMedia ? matchMedia("(max-width:620px)") : { matches: false };
+  function dock() {
+    if (phone.matches) { bub.classList.add("below"); bub.style.cssText = ""; scene.after(bub); if (!bub.firstChild) fill("welcome"); }
+    else { bub.classList.remove("below"); scene.appendChild(bub); hide(); }
+  }
   var hideT = 0, current = null;
-  function say(key, from, auto) {
-    var m = SAY[key]; if (!m) return;
-    clearTimeout(hideT); bub.textContent = "";
+  function fill(key) {
+    var m = SAY[key]; bub.textContent = "";
     var b = document.createElement("b"); b.textContent = m[0]; bub.appendChild(b);
     bub.appendChild(document.createTextNode(m[1]));
     if (m[2]) { bub.appendChild(document.createElement("br")); var a = document.createElement("a"); a.href = m[3]; a.textContent = m[2] + " →"; if (/^https?:/.test(m[3]) && m[3].indexOf("hommely.co") < 0) { a.target = "_blank"; a.rel = "noopener"; } else a.target = "_top"; bub.appendChild(a); }
     var x = document.createElement("button"); x.type = "button"; x.className = "x"; x.setAttribute("aria-label", SAY.close); x.textContent = "×"; x.onclick = hide; bub.appendChild(x);
+  }
+  function say(key, from, auto) {
+    if (!SAY[key]) return;
+    clearTimeout(hideT); fill(key);
+    if (phone.matches) { current = key; return; }
     place(from); bub.classList.add("on"); current = key;
     if (auto) hideT = setTimeout(hide, 6500);
   }
   function hide() { bub.classList.remove("on"); current = null; }
+  dock(); if (phone.addEventListener) phone.addEventListener("change", dock);
   function place(el) {
     var sr = scene.getBoundingClientRect(), r = (el || scene).getBoundingClientRect();
     bub.style.left = "0px"; bub.style.top = "0px"; bub.style.visibility = "hidden"; bub.classList.add("on");
@@ -121,6 +132,17 @@
   // ---- "Where do you want to start?" chips: the matching character reacts ----
   document.querySelectorAll(".hw-chips a[data-who]").forEach(function (a) {
     a.addEventListener("click", function () { var who = a.getAttribute("data-who"); react({ spark: spark, pip: pip, flit: flit, nook: nook }[who], who === "spark" ? "wave" : who === "flit" ? "loop" : "happy", 1200); track("chip-" + who); });
+  });
+
+  // ---- Tools & Solutions: open details where there's room; "Tell me" ticks that tool in the form ----
+  if (!window.matchMedia || matchMedia("(min-width:621px)").matches) document.querySelectorAll(".hw-more").forEach(function (d) { d.open = true; });
+  document.querySelectorAll(".hw-tell").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      var form = document.getElementById("hw-notify"), box = form && form.querySelector('input[name="' + a.getAttribute("data-tool") + '"]'); if (!box) return;
+      e.preventDefault(); box.checked = true;
+      form.scrollIntoView({ behavior: paused ? "auto" : "smooth", block: "center" });
+      form.querySelector("input[type=email]").focus({ preventScroll: true });
+    });
   });
 
   // Only move while the scene is on screen
