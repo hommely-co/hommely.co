@@ -142,9 +142,29 @@ async function account(s, body, ip) {
     const { d, out: token } = await change(s, "a/" + aid, acc.newAccount, (a) => { acc.merge(a, body); acc.mergeLetters(a, body); acc.mergeBooks(a, body); acc.mergeHomes(a, body); acc.mergeFamilies(a, body); return acc.openSession(a); });
     return { acct: aid, token, groups: d.groups, letters: d.letters, books: d.books, homes: d.homes, families: d.families };
   }
+  // Save link: an account with no email. keyStart makes one; keyOpen opens it on another phone or browser.
+  const mergeAll = (a) => { acc.merge(a, body); acc.mergeLetters(a, body); acc.mergeBooks(a, body); acc.mergeHomes(a, body); acc.mergeFamilies(a, body); };
+  const giveBack = (aid, d, token, extra) => ({ acct: aid, token, groups: d.groups, letters: d.letters, books: d.books, homes: d.homes, families: d.families, ...extra });
+  if (body.op === "keyStart" || body.op === "keyOpen") {
+    const pk = await pepper(s), hour = new Date().toISOString().slice(0, 13);
+    await change(s, "n/key/" + hour + "/" + acc.accountId("ip:" + ip, pk).slice(0, 24), () => ({}), (c) => acc.count(c, body.op === "keyStart" ? 10 : 30, "Too many tries. Please wait an hour."));
+    if (body.op === "keyStart") {
+      const sk = acc.newSaveKey();
+      const { d, out: token } = await change(s, "a/" + sk.acct, acc.newAccount, (a) => { a.keyHash = acc.saveKeyHash(sk.key); a.byLink = true; mergeAll(a); return acc.openSession(a); });
+      return giveBack(sk.acct, d, token, { key: sk.key });
+    }
+    const k = isAcct(body.acct), got = await s.getWithMetadata(k, { type: "json" });
+    if (!acc.saveKeyFits(got?.data, body.key)) throw new HttpError(400, "This save link doesn't work. Check that you copied all of it.");
+    const { d, out: token } = await change(s, k, acc.newAccount, (a) => { if (!acc.saveKeyFits(a, body.key)) throw new HttpError(400, "This save link doesn't work."); mergeAll(a); return acc.openSession(a); });
+    return giveBack(body.acct, d, token);
+  }
   const key = isAcct(body.acct);
   const cur = await s.getWithMetadata(key, { type: "json" });
   acc.checkSession(cur?.data, body.token);
+  if (body.op === "keyMake") { // a new save link for this account; the old one stops working
+    const sk = acc.newSaveKey(); await change(s, key, acc.newAccount, (a) => { acc.checkSession(a, body.token); a.keyHash = acc.saveKeyHash(sk.key); });
+    return { key: sk.key };
+  }
   if (body.op === "signout") { await change(s, key, acc.newAccount, (a) => acc.closeSession(a, body.token)); return { ok: true }; }
   // "sync": save only when something changed
   const all = (x) => JSON.stringify([x.groups, x.gone, x.letters, x.lettersGone, x.books, x.booksGone, x.homes, x.homesGone, x.families, x.familiesGone]), before = all(cur.data);
@@ -159,7 +179,7 @@ export default async (req, context) => {
   let body;
   try {
     const text = await req.text();
-    if (text.length > 80000 || (text.length > 20000 && !/"op":"(sync|signinCheck)"/.test(text))) return json(413, { error: "That's too much text." });
+    if (text.length > 80000 || (text.length > 20000 && !/"op":"(sync|signinCheck|keyStart|keyOpen)"/.test(text))) return json(413, { error: "That's too much text." });
     body = JSON.parse(text || "{}");
   } catch { return json(400, { error: "Bad request." }); }
 
@@ -220,7 +240,7 @@ export default async (req, context) => {
         await s.setJSON("k/" + g.id, inkAct(ink, body));
         return json(200, { ok: true });
       }
-      case "signinInfo": case "signinStart": case "signinCheck": case "sync": case "signout":
+      case "signinInfo": case "signinStart": case "signinCheck": case "sync": case "signout": case "keyStart": case "keyOpen": case "keyMake":
         return json(200, await account(s, body, context?.ip || "local"));
       default:
         return json(400, { error: "Unknown request." });
