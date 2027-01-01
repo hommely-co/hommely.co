@@ -21,13 +21,13 @@ export const STYLES = { loving: "loving", funny: "funny", heartfelt: "heartfelt"
 
 export function cleanAsk(b = {}) {
   const q = {
-    moment: Object.hasOwn(MOMENTS, String(b.moment)) ? b.moment : "", to: line(b.to, 60), relation: line(b.relation, 80), say: long(b.say, 1200), lang: b.lang === "es" ? "es" : b.lang === "fr" ? "fr" : "en",
+    moments: [...new Set((Array.isArray(b.moments) ? b.moments : [b.moment]).filter((m) => typeof m === "string" && Object.hasOwn(MOMENTS, m)))].slice(0, 4), to: line(b.to, 60), relation: line(b.relation, 80), say: long(b.say, 1200), lang: b.lang === "es" ? "es" : b.lang === "fr" ? "fr" : "en",
     style: (Array.isArray(b.style) ? b.style : []).filter((s) => Object.hasOwn(STYLES, String(s))).slice(0, 3), message: long(b.message, 2500), change: long(b.change, 600),
   };
   if (!q.message && !q.to && !q.relation) throw bad("Who is the message for?", "¿Para quién es el mensaje?");
-  if (!q.message && !q.say && !q.moment) throw bad("Tell me a little about what you want them to know.", "Cuéntame un poco de lo que quieres que sepa.");
+  if (!q.message && !q.say && !q.moments.length) throw bad("Tell me a little about what you want them to know.", "Cuéntame un poco de lo que quieres que sepa.");
   if (q.message && !q.change) throw bad("Tell me what to change.", "Dime qué quieres cambiar.");
-  if (TENDER.includes(q.moment)) q.style = q.style.filter((s) => !["funny", "playful", "romantic"].includes(s));
+  if (q.moments.some((m) => TENDER.includes(m))) q.style = q.style.filter((s) => !["funny", "playful", "romantic"].includes(s));
   return q;
 }
 
@@ -76,7 +76,7 @@ export function askFor(q) {
 <answers>
 For: ${q.to || "(no name given)"}
 Who the receiver is to the sender: ${q.relation || "(not said)"}
-The moment: ${q.moment ? MOMENTS[q.moment] : "(not said)"}
+The moment: ${q.moments.map((m) => MOMENTS[m]).join("; ") || "(not said)"}${q.moments.length > 1 ? "\n(The sender chose all of these. Say every one of them in a single message that flows, not as a list.)" : ""}
 What the sender wants them to know or feel: ${q.say || "(They don't know what to say. Write a complete, warm message for this moment and this relationship, without inventing anything.)"}
 How it should sound: ${q.style.map((s) => STYLES[s]).join("; ") || "natural and warm"}
 </answers>`;

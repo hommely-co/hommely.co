@@ -196,7 +196,7 @@ export default async (req, context) => {
         // What someone sees on the invitation before joining: no names of who drew whom, no lists.
         const { data: g } = await load(s, body.groupId);
         return json(200, {
-          group: { id: g.id, type: g.type, name: g.name, date: g.date, budget: g.budget, currency: g.currency, note: g.note, place: g.place, drawn: !!g.draw, gifts: g.gifts !== false },
+          group: { id: g.id, type: g.type, name: g.name, date: g.date, budget: g.budget, currency: g.currency, note: g.note, place: g.place, look: g.look || "playful", drawn: !!g.draw, gifts: g.gifts !== false },
           organizer: g.members.find((m) => m.admin)?.name || "",
           count: g.members.length,
         });

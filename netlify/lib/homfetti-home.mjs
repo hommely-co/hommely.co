@@ -32,9 +32,8 @@ const secret = (owner, what, n) => hash(`home|${what}|${n}|${owner}`).slice(0, 2
 const is = (h, v) => typeof v === "string" && v.length >= 16 && h === hash(v);
 
 export function newHome(body, now = Date.now()) {
-  if (body.agreed !== true) throw bad("Please confirm that they'd like to receive this.", "Confirma que esa persona quiere recibirlo.");
   const owner = id(28);
-  const h = { v: 1, id: id(12), oh: hash(owner), links: {}, live: false, at: now, agreed: now, exp: now + MAX.draftDays * DAY, msgs: [], orders: {}, faves: [], opened: null };
+  const h = { v: 1, id: id(12), oh: hash(owner), links: {}, live: false, at: now, agreed: body.agreed === true ? now : 0, exp: now + MAX.draftDays * DAY, msgs: [], orders: {}, faves: [], opened: null };
   for (const k of LINKS) h.links[k] = { n: 0, h: hash(secret(owner, k, 0)), on: k !== "helper" };
   edit(h, body);
   return { home: h, owner };
@@ -120,17 +119,19 @@ function keepsFitting(h) {
   throw needs(h) ? bad("This needs a bigger plan. Nothing changed for the person listening.", "Esto necesita un plan más grande. Nada cambió para quien escucha.", 402) : bad("That's more than the biggest plan can hold.", "Es más de lo que cabe en el plan más grande.");
 }
 export const paid = (h, now = Date.now()) => { h.exp = Math.max(h.exp, now + PLANS[planOf(h)].days * DAY); };
-export function live(h, on, now = Date.now()) {
+// Anyone can start a collection and fill it, alone and with no hurry. The person's permission is needed before it reaches them.
+export function live(h, on, agreed, now = Date.now()) {
   if (!on) { h.live = false; return; }
+  if (!h.agreed && agreed !== true) throw bad("Please confirm that they'd like to receive this.", "Confirma que esa persona quiere recibirlo.");
   if (!heard(h).length) throw bad("Add at least one message first.", "Agrega al menos un mensaje primero.");
-  keepsFitting(h); h.live = true; h.exp = Math.max(h.exp, now + PLANS[planOf(h)].days * DAY);
+  keepsFitting(h); h.live = true; h.agreed = h.agreed || now; h.exp = Math.max(h.exp, now + PLANS[planOf(h)].days * DAY);
 }
 
 // ---- What each person can see ----
 const face = (m) => ({ id: m.id, by: m.by, rel: m.rel, title: m.title, text: m.text, lang: m.lang, voice: m.voice, film: m.film, photos: m.photos, alts: m.alts || [], intro: m.intro, music: m.music });
 export function ownerView(h, owner) {
   const links = Object.fromEntries(LINKS.map((k) => [k, { key: secret(owner, k, h.links[k].n), on: h.links[k].on }]));
-  return { id: h.id, to: h.to, from: h.from, lang: h.lang, intro: h.intro, flow: h.flow, wall: h.wall, live: h.live, at: h.at, exp: h.exp, opened: h.opened, links, plan: planOf(h), needs: needs(h), fits: fits(h),
+  return { id: h.id, to: h.to, from: h.from, lang: h.lang, intro: h.intro, flow: h.flow, wall: h.wall, live: h.live, agreed: !!h.agreed, at: h.at, exp: h.exp, opened: h.opened, links, plan: planOf(h), needs: needs(h), fits: fits(h),
     msgs: h.msgs.filter((m) => m.ok).map((m) => ({ ...face(m), on: m.on, mine: m.mine, at: m.at, agreed: m.agreed, fave: h.faves.includes(m.id) })) };
 }
 export const guestView = (h) => ({ id: h.id, to: h.to, from: h.from, lang: h.lang });

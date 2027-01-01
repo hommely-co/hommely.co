@@ -7,7 +7,7 @@
   var T = {
     en: {
       name: "Help me say something", tag: "You feel it. Homfetti helps you say it.", door: "Tell me who it's for and what you feel. I'll help you find the words.", other: "Español",
-      pick: "What's on your heart?", skip: "Something else", g1: "Every day", g2: "Special moments", g3: "When it's hard",
+      pick: "What do you want to say?", pickH: "Pick up to four. I'll bring them together in one message.", none: "Pick at least one, or tap “Something else”.", skip: "Something else", g1: "Every day", g2: "Special moments", g3: "When it's hard",
       m: { miss: "I miss you", thinking: "Thinking about you", thanks: "Thank you", sorry: "I'm sorry", proud: "I'm proud of you", love: "I love you", morning: "Good morning", night: "Good night", checking: "Just checking in", birthday: "Birthday", wedding: "Wedding", anniversary: "Anniversary", graduation: "Graduation", baby: "New baby", home: "New home", holiday: "Holidays", reunion: "Family reunion", illness: "Someone is ill", hospital: "In hospital", lonely: "Someone feels alone", grief: "Someone is grieving", condolences: "Condolences", far: "We live far apart", hard: "A hard time", peace: "Making peace" },
       q1: "Who is it for?", nm: "Their name", nmP: "Ana", rel: "Who are they to you?", relP: "my sister", R: ["my mom", "my dad", "my son", "my daughter", "my partner", "my friend", "my grandma", "my grandpa", "my sister", "my brother"],
       q2: "What do you want them to know?", q2h: "Say it messy, the way it comes. I'll only use what you tell me.", sayP: "I think about her every day, and I don't call enough...", dunno: "I don't know what to say", st: "Need a start? Tap one and finish it.", S: ["I remember when", "What I love about them is", "I never told them that", "I wish we could"],
@@ -20,7 +20,7 @@
     },
     es: {
       name: "Ayúdame a decirlo", tag: "Tú lo sientes. Homfetti te ayuda a decirlo.", door: "Dime para quién es y qué sientes. Yo te ayudo a encontrar las palabras.", other: "English",
-      pick: "¿Qué llevas en el corazón?", skip: "Otra cosa", g1: "De todos los días", g2: "Momentos especiales", g3: "Cuando es difícil",
+      pick: "¿Qué quieres decir?", pickH: "Elige hasta cuatro. Yo las uno en un solo mensaje.", none: "Elige al menos una, o toca «Otra cosa».", skip: "Otra cosa", g1: "De todos los días", g2: "Momentos especiales", g3: "Cuando es difícil",
       m: { miss: "Te extraño", thinking: "Pienso en ti", thanks: "Gracias", sorry: "Perdóname", proud: "Me llenas de orgullo", love: "Te quiero", morning: "Buenos días", night: "Buenas noches", checking: "Solo quería saludarte", birthday: "Cumpleaños", wedding: "Boda", anniversary: "Aniversario", graduation: "Graduación", baby: "Un bebé", home: "Casa nueva", holiday: "Fiestas", reunion: "Reunión familiar", illness: "Alguien está enfermo", hospital: "En el hospital", lonely: "Alguien se siente solo", grief: "Alguien está de duelo", condolences: "Pésame", far: "Vivimos lejos", hard: "Un momento difícil", peace: "Hacer las paces" },
       q1: "¿Para quién es?", nm: "Su nombre", nmP: "Ana", rel: "¿Quién es para ti?", relP: "mi hermana", R: ["mi mamá", "mi papá", "mi hijo", "mi hija", "mi pareja", "mi amigo", "mi amiga", "mi abuela", "mi abuelo", "mi hermana", "mi hermano"],
       q2: "¿Qué quieres que sepa?", q2h: "Dilo como te salga, aunque sea en desorden. Solo usaré lo que me cuentes.", sayP: "Pienso en ella todos los días y no la llamo lo suficiente...", dunno: "No sé qué decir", st: "¿Necesitas un comienzo? Toca uno y termínalo.", S: ["Me acuerdo de cuando", "Lo que más quiero de esa persona es", "Nunca le dije que", "Ojalá pudiéramos"],
@@ -55,11 +55,13 @@
 
   // The conversation, drawn inside "root". o.done: gives the message back to a form instead of offering ways to send it.
   function talk(root, o) {
-    var d = Object.assign({ moment: "", to: o.to || "", relation: "", say: "", style: [], lang: o.lang === "es" || o.lang === "en" || o.lang === "fr" ? o.lang : ui() }, o.keep), at = o.keep && o.keep.message ? "message" : "moment", olds = [], tip = "";
+    var d = Object.assign({ moments: [], to: o.to || "", relation: "", say: "", style: [], lang: o.lang === "es" || o.lang === "en" || o.lang === "fr" ? o.lang : ui() }, o.keep), at = o.keep && o.keep.message ? "message" : "moment", olds = [], tip = "";
     function ask(body) {
-      return fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ ui: ui(), moment: d.moment, to: d.to, relation: d.relation, say: d.say, style: d.style, lang: d.lang }, body)) })
+      return fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ ui: ui(), moments: d.moments, to: d.to, relation: d.relation, say: d.say, style: d.style, lang: d.lang }, body)) })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || t("wrong")); return j; }); }, function () { throw new Error(t("offline")); });
     }
+    function tender() { return d.moments.some(function (k) { return TENDER.indexOf(k) >= 0; }); }
+    function full() { [].forEach.call(root.querySelectorAll(".sy-group .chip"), function (b) { b.disabled = d.moments.length >= 4 && b.getAttribute("aria-pressed") !== "true"; }); } // with four picked, the rest wait
     function go(k) { hush(); at = k; draw(); var q = root.querySelector("h2"); if (q) q.focus({ preventScroll: true }); if (o.top) o.top(); }
     function title(x, sub) { return [h("h2", { tabindex: "-1", text: x }), sub ? h("p", { class: "muted", text: sub }) : null]; }
     function form(kids, last, back, submit, err) { return h("form", { class: "stack", onsubmit: function (e) { e.preventDefault(); err.textContent = ""; submit(); } }, kids, err, h("div", { class: "row" }, back ? btn("ghost", t("back"), function () { go(back); }) : null, h("button", { type: "submit", class: "btn spark" }, last))); }
@@ -76,9 +78,11 @@
     var care = null;
     function draw() {
       var err = h("p", { class: "err", role: "alert" });
-      if (at === "moment") return root.replaceChildren.apply(root, title(t("pick")).filter(Boolean).concat(MOM.map(function (g) {
-        return h("div", { class: "sy-group" }, h("h3", { text: t(g[0]) }), h("div", { class: "typepick" }, g[1].map(function (k) { return h("button", { type: "button", class: "chip", "aria-pressed": String(d.moment === k), onclick: function () { d.moment = k; go("who"); } }, t("m")[k]); })));
-      }), h("div", { class: "row" }, btn("ghost", t("skip"), function () { d.moment = ""; go("who"); }))));
+      if (at === "moment") return root.replaceChildren.apply(root, title(t("pick"), t("pickH")).concat(MOM.map(function (g) {
+        return h("div", { class: "sy-group" }, h("h3", { text: t(g[0]) }), h("div", { class: "typepick" }, g[1].map(function (k) { return h("button", { type: "button", class: "chip", "aria-pressed": String(d.moments.indexOf(k) >= 0), onclick: function (e) {
+          var i = d.moments.indexOf(k); err.textContent = ""; if (i >= 0) d.moments.splice(i, 1); else if (d.moments.length < 4) d.moments.push(k); e.currentTarget.setAttribute("aria-pressed", String(i < 0)); full();
+        } }, t("m")[k]); })));
+      }), h("div", { class: "sy-go" }, err, h("div", { class: "row" }, btn("spark", t("next"), function () { if (d.moments.length) go("who"); else err.textContent = t("none"); }), btn("ghost", t("skip"), function () { d.moments = []; go("who"); }))))), full();
       if (at === "who") {
         var n = field("to", t("nm"), { id: "sy-to", maxlength: 60, placeholder: t("nmP") }), r = field("relation", t("rel"), { id: "sy-rel", maxlength: 80, placeholder: t("relP") });
         return root.replaceChildren(dots(1), form([title(t("q1")), n[0], r[0], h("div", { class: "typepick" }, t("R").map(function (k) { return h("button", { type: "button", class: "chip", onclick: function () { d.relation = r[1].value = k; } }, k); }))], t("next"), "moment", function () { if (!d.to.trim() && !d.relation.trim()) { n[1].focus(); err.textContent = t("q1"); return; } go("say"); }, err));
@@ -86,17 +90,17 @@
       if (at === "say") {
         var s = field("say", h("span", { class: "sr", text: t("q2") }), { id: "sy-say", maxlength: 1200, rows: 5, placeholder: t("sayP") }, "textarea");
         function start(k) { var v = s[1].value.trim(); s[1].value = d.say = ((v ? v + (/[.!?]$/.test(v) ? " " : ". ") : "") + k + " ").slice(0, 1200); s[1].focus(); s[1].setSelectionRange(s[1].value.length, s[1].value.length); }
-        return root.replaceChildren(dots(2), form([title(t("q2"), t("q2h")), s[0], h("p", { class: "small muted", text: t("st") }), h("div", { class: "typepick" }, t("S").map(function (k) { return h("button", { type: "button", class: "chip", onclick: function () { start(k); } }, k + "..."); })), h("div", { class: "row" }, mic(s[1], function (v) { d.say = v; }, err), d.moment ? btn("sm ghost", t("dunno"), function () { d.say = ""; go("how"); }) : null)], t("next"), "who", function () { if (!d.say.trim() && !d.moment) { s[1].focus(); err.textContent = t("q2"); return; } go("how"); }, err));
+        return root.replaceChildren(dots(2), form([title(t("q2"), t("q2h")), s[0], h("p", { class: "small muted", text: t("st") }), h("div", { class: "typepick" }, t("S").map(function (k) { return h("button", { type: "button", class: "chip", onclick: function () { start(k); } }, k + "..."); })), h("div", { class: "row" }, mic(s[1], function (v) { d.say = v; }, err), d.moments.length ? btn("sm ghost", t("dunno"), function () { d.say = ""; go("how"); }) : null)], t("next"), "who", function () { if (!d.say.trim() && !d.moments.length) { s[1].focus(); err.textContent = t("q2"); return; } go("how"); }, err));
       }
       if (at === "how") {
-        var soft = TENDER.indexOf(d.moment) >= 0, keys = Object.keys(t("s")).filter(function (k) { return !soft || ["funny", "playful", "romantic"].indexOf(k) < 0; }), box = h("div", { class: "typepick", role: "group", "aria-label": t("q3") }), L = { en: "English", es: "Español", fr: "Français" }, lbox = h("div", { class: "typepick", role: "group", "aria-label": t("lang") });
+        var soft = tender(), keys = Object.keys(t("s")).filter(function (k) { return !soft || ["funny", "playful", "romantic"].indexOf(k) < 0; }), box = h("div", { class: "typepick", role: "group", "aria-label": t("q3") }), L = { en: "English", es: "Español", fr: "Français" }, lbox = h("div", { class: "typepick", role: "group", "aria-label": t("lang") });
         d.style = d.style.filter(function (k) { return keys.indexOf(k) >= 0; });
         (function chips() { box.replaceChildren.apply(box, keys.map(function (k) { var on = d.style.indexOf(k) >= 0; return h("button", { type: "button", class: "chip", "aria-pressed": String(on), onclick: function () { err.textContent = ""; if (on) d.style.splice(d.style.indexOf(k), 1); else if (d.style.length < 3) d.style.push(k); else err.textContent = t("more3"); chips(); } }, t("s")[k]); })); })();
         (function langs() { lbox.replaceChildren.apply(lbox, Object.keys(L).map(function (k) { return h("button", { type: "button", class: "chip", "aria-pressed": String(d.lang === k), onclick: function () { d.lang = k; langs(); } }, L[k]); })); })();
         return root.replaceChildren(dots(3), form([title(t("q3"), t("q3h")), box, h("b", { text: t("lang") }), lbox], t("go"), "say", function () { olds = []; write({}); }, err));
       }
       if (at === "care") return root.replaceChildren(h("div", { class: "stack sy-care" }, h("h2", { tabindex: "-1", text: care.kind === "care" ? t("care") : t("name") }), h("p", { text: care.message }), h("div", { class: "row" }, btn("ghost", care.kind === "care" ? t("careB") : t("back"), function () { go("say"); }))));
-      if (at === "send") return root.replaceChildren(h("h2", { tabindex: "-1", text: t("how") }), h("blockquote", { class: "sy-quote", text: d.message }), h("div", { class: "sy-ways" }, Object.keys(t("O")).map(function (k) { var w = t("O")[k]; return h("button", { type: "button", onclick: function () { sendAs(k); } }, h("b", { text: w[0] }), h("span", { text: w[1] })); })), h("div", { class: "row" }, btn("ghost sm", t("keep"), function () { go("message"); }), btn("ghost sm", t("over"), function () { d = Object.assign(d, { moment: "", to: "", relation: "", say: "", style: [], message: "" }); olds = []; go("moment"); })));
+      if (at === "send") return root.replaceChildren(h("h2", { tabindex: "-1", text: t("how") }), h("blockquote", { class: "sy-quote", text: d.message }), h("div", { class: "sy-ways" }, Object.keys(t("O")).map(function (k) { var w = t("O")[k]; return h("button", { type: "button", onclick: function () { sendAs(k); } }, h("b", { text: w[0] }), h("span", { text: w[1] })); })), h("div", { class: "row" }, btn("ghost sm", t("keep"), function () { go("message"); }), btn("ghost sm", t("over"), function () { d = Object.assign(d, { moments: [], to: "", relation: "", say: "", style: [], message: "" }); olds = []; go("moment"); })));
       // The message, and everything that can change it
       var m = field("message", t("edit"), { id: "sy-msg", maxlength: 2500, rows: 9, lang: d.lang }, "textarea"), more = h("div", { class: "stack" });
       function change(c) { d.message = m[1].value.trim(); if (!d.message) return; write({ message: d.message, change: c }, d.message); }
@@ -108,11 +112,11 @@
       function personal() { var q = tip || t("tipQ"); openBox(q, "", function (v) { return "Add this true detail, in the sender's words. Question: " + q + " Answer: " + v; }); }
       root.replaceChildren(h("h2", { tabindex: "-1", text: t("here") }), m[0], tip ? h("div", { class: "sy-tip" }, h("p", null, h("b", { text: t("tip") + " " }), tip), btn("sm flit", t("tipB"), personal)) : "",
         err, h("div", { class: "row" }, btn("spark", o.done ? t("use") : t("ok"), function () { d.message = m[1].value.trim(); if (!d.message) { m[1].focus(); return; } hush(); if (o.done) return o.done(d.message); go("send"); })),
-        h("div", { class: "stack sy-fix" }, h("b", { text: t("fix") }), h("div", { class: "typepick" }, t("F").filter(function (q, i) { return i !== 2 || TENDER.indexOf(d.moment) < 0; }).map(function (q) { return h("button", { type: "button", class: "chip", onclick: function () { if (q[2]) personal(); else change(q[1]); } }, q[0]); }), h("button", { type: "button", class: "chip", onclick: function () { openBox(t("meH"), "", function (v) { return "Make it sound more like the sender. This is how the sender really talks (copy the manner, not the content): " + v; }); } }, t("me")), h("button", { type: "button", class: "chip", onclick: function () { openBox(t("free"), t("freeP"), function (v) { return v; }); } }, t("free")), olds.length ? h("button", { type: "button", class: "chip", onclick: function () { var o1 = olds.pop(); d.message = o1[0]; tip = o1[1]; draw(); } }, t("undo")) : null), more),
+        h("div", { class: "stack sy-fix" }, h("b", { text: t("fix") }), h("div", { class: "typepick" }, t("F").filter(function (q, i) { return i !== 2 || !tender(); }).map(function (q) { return h("button", { type: "button", class: "chip", onclick: function () { if (q[2]) personal(); else change(q[1]); } }, q[0]); }), h("button", { type: "button", class: "chip", onclick: function () { openBox(t("meH"), "", function (v) { return "Make it sound more like the sender. This is how the sender really talks (copy the manner, not the content): " + v; }); } }, t("me")), h("button", { type: "button", class: "chip", onclick: function () { openBox(t("free"), t("freeP"), function (v) { return v; }); } }, t("free")), olds.length ? h("button", { type: "button", class: "chip", onclick: function () { var o1 = olds.pop(); d.message = o1[0]; tip = o1[1]; draw(); } }, t("undo")) : null), more),
         h("p", { class: "small muted", text: t("ai") }));
     }
     function sendAs(k) {
-      var to = d.to.trim().slice(0, 40), lang = d.lang, old = {}; last = { to: to, text: d.message, occasion: OCC[d.moment] };
+      var to = d.to.trim().slice(0, 40), lang = d.lang, old = {}; last = { to: to, text: d.message, occasion: d.moments.map(function (k) { return OCC[k]; }).filter(Boolean)[0] };
       if (k === "copy") return X.copy(d.message, t("copied"));
       if (k === "book") return X.go("#/book/new");
       if (k === "story") { try { localStorage.setItem("homfetti:quiz", JSON.stringify({ to: to, from: "", relation: d.relation.slice(0, 60), say: (d.say.trim() || d.message).slice(0, 300), lang: lang })); } catch (e) {} return X.go("#/story"); }
