@@ -247,7 +247,7 @@ a.hw-card:hover,a.hw-card:focus-visible{transform:translateY(-3px);border-color:
 .hw-svc.hw-dp .hw-badge{color:#5a431d;background:#f1e5cc}
 @media (max-width:600px){.hw-head{grid-template-columns:1fr;gap:10px}.hw-mascot{width:72px}.hw-mascot.duo img{width:60px}.hw-head .hw-cta2{grid-column:auto}}
 .hw-names{margin:8px 0 0;font:700 .9rem var(--body,system-ui);letter-spacing:.06em;color:var(--svc,#8a6a35)}
-/* Tool characters on the Tools & Solutions cards: Spark = Move-In Kit, Nook = Home Passport, Flit = Homme Away */
+/* Tool characters on the Tools & Solutions cards: Spark = Move-In Kit, Nook = Home Passport, Flit = Hommely Abroad */
 .hw-prods .hw-prod .ic.ic-char{width:76px;height:76px;padding:6px}
 .hw-prods .hw-prod .ic.ic-spark{background:#fdf0d8}
 .hw-prods .hw-prod .ic.ic-nook{background:#e3f1ee}
