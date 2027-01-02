@@ -1,0 +1,19 @@
+/* "Install app" button and help sheet, shared by the Hommely apps (hm-install.js). */
+.hmi-pill{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:2px;background:#fffdf7;color:#24323c;border:1.5px solid #e6dfcd;border-radius:999px;box-shadow:0 10px 26px -10px rgba(36,50,60,.45);font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif}
+.hmi-pill[hidden],.hmi-sheet[hidden]{display:none!important}
+.hmi-pill button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:8px 12px 8px 8px;display:flex;align-items:center;gap:8px;border-radius:999px}
+.hmi-pill button img{width:28px;height:28px;border-radius:8px}
+.hmi-pill .hmi-x{padding:8px 12px 8px 4px;color:#5a6670;font-size:16px}
+.hmi-pill button:focus-visible,.hmi-sheet button:focus-visible{outline:3px solid #b8975f;outline-offset:2px}
+.hmi-sheet{position:fixed;inset:0;z-index:80;display:grid;place-items:end center;background:rgba(36,50,60,.45);padding:12px}
+.hmi-card{width:min(440px,100%);background:#fffdf7;color:#24323c;border-radius:22px;padding:22px 22px max(20px,env(safe-area-inset-bottom));box-shadow:0 20px 50px -20px rgba(0,0,0,.5);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (min-width:700px){.hmi-sheet{place-items:center}}
+.hmi-head{display:flex;gap:14px;align-items:center}
+.hmi-head img{width:64px;height:64px;border-radius:16px;box-shadow:0 4px 14px -6px rgba(0,0,0,.35)}
+.hmi-head b{display:block;font-size:19px}
+.hmi-head small{color:#5a6670;font-size:13px}
+.hmi-card ol{margin:16px 0 0;padding-left:22px;display:grid;gap:8px}
+.hmi-card p{margin:14px 0 0;color:#5a6670;font-size:14px}
+.hmi-row{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.hmi-row button{font:700 15px system-ui,-apple-system,"Segoe UI",sans-serif;border-radius:999px;padding:11px 18px;cursor:pointer;border:1.5px solid #24323c;background:#24323c;color:#fff}
+.hmi-row button.hmi-ghost{background:transparent;color:#24323c;border-color:#e6dfcd}

@@ -1529,6 +1529,8 @@
       h("div", { class: "row" }, h("a", { class: "btn spark", href: "#/" }, "Back to Homfetti"))
     ));
   });
+  // The homepage's "Install" link opens Homfetti with ?install=1: show the install steps straight away.
+  if (/[?&]install=1/.test(location.search) && !standalone) setTimeout(function () { installBtn.click(); }, deferred ? 0 : 900);
   // The home-screen app can stay open for days: look for a new version whenever it comes back, and
   // switch to it as soon as nobody is typing or in the middle of a game.
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
