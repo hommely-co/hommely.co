@@ -1,7 +1,7 @@
 // Home Passport service worker: makes the app installable and lets it open without a connection.
 // It keeps only the app's own page, code, styles and pictures. Nothing from /api (your records, files
 // or account) ever passes through it or is saved by it.
-const CACHE = "passport-app-v1";
+const CACHE = "passport-app-v2";
 const SCOPE = "/passport/";
 const KEEP = /\.(?:m?js|css|svg|png|webmanifest|woff2?)$/;
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.add(SCOPE)).catch(() => {}).then(() => self.skipWaiting())); });

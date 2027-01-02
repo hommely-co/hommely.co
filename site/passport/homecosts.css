@@ -1,0 +1,22 @@
+/* Home costs (#/costs, #/expense/…). Kept apart from passport.css. Chart colours use SVG fills, never inline styles. */
+.hcmonth{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}.hcmonth>b{font-family:var(--display);font-size:1.25rem;color:var(--ever);min-width:10ch;text-align:center}
+.hcmonth select{width:auto;min-width:160px;margin-left:auto}.btn.off{opacity:.35;pointer-events:none}
+.hctop{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:12px}.hctop .card{margin:6px 0}.hctop small{display:block;font-weight:800}
+.num{display:block;font-family:var(--display);font-size:clamp(1.4rem,3vw,1.9rem);color:var(--ever);line-height:1.2;margin:4px 0}
+.hcbig{background:var(--ever);border-color:var(--ever)}.hcbig small,.hcbig .num{color:#f6e7c4}.hcbig .chip{background:rgba(255,255,255,.14);color:#f6e7c4}.hcbig .chip.ok{background:#f6e7c4;color:var(--ever)}
+.hccmp{margin:2px 0 0;font-size:.9rem}
+.hcgroup .row.sp{align-items:flex-start}.hcgroup h2{display:flex;align-items:center;gap:8px}.hcgt{text-align:right}.hcgt b{display:block;font-family:var(--display);font-size:1.3rem;color:var(--ever)}
+.hclist{list-style:none;padding:0;margin:12px 0}.hcrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}.hcrow:first-child{border-top:0}
+.hcrow a.grow{text-decoration:none;color:var(--ink)}.hcrow a.grow b{display:block}.hcrow small{color:var(--muted)}.hcamt{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.hcamt b{font-size:1.05rem;margin-right:4px}
+.hcbare,.hclogged{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}.hcbare li{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 12px;border:1.5px dashed var(--gold);border-radius:12px}
+.hcchart{width:100%;height:auto;display:block;margin-top:8px}.hcchart .ax{font:700 11px var(--body);fill:var(--muted)}
+.b-mortgage{fill:#1d3b2f;background:#1d3b2f}.b-insurance{fill:#b8955a;background:#b8955a}.b-bill{fill:#8e1f2e;background:#8e1f2e}.b-maintenance{fill:#4f7d94;background:#4f7d94}
+.hcchart rect.exp{fill-opacity:.32}.sw.exp{background:#b5aa98}.hcchart .use{fill:#e0a526;stroke:#e0a526}.hcchart polyline.use{fill:none;stroke-width:2.5}.sw.use{background:#e0a526;border-radius:50%}
+.hclegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.85rem;color:var(--muted);font-weight:700}.hclegend span{display:inline-flex;gap:6px;align-items:center}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;flex:none}
+.hcscroll{overflow-x:auto}.hctable{width:100%;border-collapse:collapse;font-size:.95rem}.hctable th,.hctable td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.hctable thead th{font-size:.82rem;color:var(--muted)}.hctable tbody th{display:flex;gap:8px;align-items:center}.hctable tr.tot th,.hctable tr.tot td{font-weight:800;border-bottom:0}
+.chip.bad{background:var(--berry-soft);color:var(--berry)}
+@media (max-width:860px){.hctop{grid-template-columns:1fr 1fr}.hctop .hcbig{grid-column:1/-1}}
+@media (max-width:520px){.hcrow .btn{width:100%}.hcamt{justify-content:flex-start}.hcmonth select{margin-left:0;width:100%}}
+input[type=month]{width:100%;min-height:48px;padding:11px 13px;border:2px solid #d6cbb6;border-radius:12px;background:#fff;font-weight:600;font-size:1rem}
