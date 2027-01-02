@@ -412,19 +412,22 @@ const ITEM_KEYS = ["name", "category", "brand", "model", "serial", "seller", "pu
 const POLICY_KEYS = ["insurer", "policyNo", "policyType", "insuredSubject", "effective", "expiry", "renewal", "deductible", "currency", "claimsPhone", "claimsUrl"];
 const PROT_KEYS = ["warrantyKind", "warrantyStart", "warrantyEnd", "warrantyTerms", "supportPhone", "supportUrl"];
 const TYPE = { purchaseDate: "date", returnBy: "date", effective: "date", expiry: "date", renewal: "date", warrantyStart: "date", warrantyEnd: "date", price: "number", deductible: "number", claimsUrl: "url", supportUrl: "url" };
-function startReview(doc, notBill) {
+function startReview(doc, notBill, as) {
+  const unsure = !notBill && doc.kind === "other" && (doc.extraction?.status !== "done" || ["other", "correspondence"].includes(doc.extraction.docKind));
+  if (unsure && !S.polType) return go("#/where/" + doc.id); // not sure what it is: the person picks the section
   const kind0 = doc.extraction?.docKind && doc.extraction.docKind !== "other" ? doc.extraction.docKind : doc.kind;
   // Papers that aren't about one belonging go to their own section. Clear ones are filed at once; the rest ask where.
   const sortBy = (fn, page) => fn(doc).then((done) => { if (!done) go(page + doc.id); else if (S.queue.length) { toast(t("saved")); nextInQueue(location.hash); } }, (e) => { toast(e.message, true); go(page + doc.id); });
+  if (!notBill && (M.HOME_DOCS.includes(kind0) || ["claim_letter", "card_benefits"].includes(kind0))) S.polType = "";
   if (!notBill && M.HOME_DOCS.includes(kind0)) return sortBy(HB.auto, "#/homefile/");
   if (!notBill && kind0 === "claim_letter") return sortBy(CD.autoClaim, "#/claimfile/");
   if (!notBill && kind0 === "card_benefits") return go("#/cardfile/" + doc.id);
   const ex = doc.extraction?.status === "done" ? doc.extraction : null, fields = ex?.fields || {};
   const values = {}; for (const [k, f] of Object.entries(fields)) values[k] = f.value;
   if (!values.currency && (values.price || values.deductible)) values.currency = "";
-  S.review = { docId: doc.id, values, orig: { ...values }, ok: {}, kind: notBill ? "other" : kind0 || "other", lines: (ex?.lines || []).map(() => true), split: (ex?.lines || []).length > 1, maint: (ex?.maintenance || []).map(() => false), protOk: false, remindReturn: true, propertyId: S.addProp || (V().property.length === 1 ? V().property[0].id : "") };
+  S.review = { docId: doc.id, values, orig: { ...values }, ok: {}, kind: as || (notBill ? "other" : kind0 || "other"), lines: (ex?.lines || []).map(() => true), split: (ex?.lines || []).length > 1, maint: (ex?.maintenance || []).map(() => false), protOk: false, remindReturn: true, propertyId: S.addProp || (V().property.length === 1 ? V().property[0].id : "") };
   S.addProp = "";
-  if (S.polType && !values.policyType) S.review.values.policyType = S.polType;
+  if (S.polType && (as || !values.policyType)) S.review.values.policyType = S.polType;
   S.polType = "";
   go("#/review/" + doc.id);
 }
@@ -451,7 +454,7 @@ function vReview(docId) {
   const hasProt = !isPolicy && PROT_KEYS.some((k) => fields[k]);
   const preview = doc.mime.startsWith("image/") && doc.mime !== "image/heic" ? `<img data-doc="${doc.id}" alt="" class="rvimg">` : `<button class="docbig" data-act="openDoc" data-id="${doc.id}">${icon("doc")}<span>${esc(doc.name)}</span></button>`;
   const n = r.split ? r.lines.filter(Boolean).length : 1;
-  return shell("overview", `<h1>${t("rv.title")}</h1><p class="lead">${t("rv.lead")}</p>
+  return shell("overview", `<h1>${t("rv.title")}</h1><p class="lead">${t("rv.lead")} <a href="#/where/${doc.id}">${t("cd.wrongPlace")}</a></p>
   <div class="rv"><aside class="card">${preview}<p class="muted">${esc(doc.name)}</p>${ex?.summary ? `<p>${esc(ex.summary)}</p>` : ""}${ex?.possibleIdentity ? `<p class="hint">${t("rv.possible", { x: esc(ex.possibleIdentity) })}</p>` : ""}${ex?.dropped?.length ? `<p class="hint">${t("rv.dropped", { x: [...new Set(ex.dropped)].map((k) => t("f." + k)).join(", ") })}</p>` : ""}</aside>
   <form data-form="review" class="card stack" novalidate>
     <p class="banner good">${icon("check")}<span>${t("rv.stored")}</span></p>
@@ -569,7 +572,7 @@ function vDocuments() {
   const v = V(), docs = [...v.document].sort((a, b) => b.created.localeCompare(a.created));
   return shell("documents", `${head(t("docs.title"), t("docs.lead"), `<button class="btn pri" data-act="uploadAdd">${icon("upload")} ${t("addSheet.upload")}</button>`)}
   <a class="card service" href="#/email">${icon("search")}<span><b>${t("mc.ovTitle")}</b><small>${v.inbox?.length ? t("docs.inbox") + " (" + v.inbox.length + ")" : t("mc.ovLead")}</small></span></a>
-  ${CD.groups((d) => `<li>${d.mime.startsWith("image/") && d.mime !== "image/heic" ? `<img data-doc="${d.id}" alt="" class="dthumb">` : `<span class="dthumb ph">${icon("doc")}</span>`}<span class="grow"><button class="link" data-act="openDoc" data-id="${d.id}">${esc(d.name)}</button><small>${t("dk." + d.kind)} · ${fmtDate(d.created)} · ${d.itemIds.length ? t("docs.linked", { x: esc(d.itemIds.map(itemName).join(", ")) }) : t("docs.unlinked")}${d.extraction?.status === "done" ? " · " + t("docs.extracted", { d: fmtDate(d.extraction.at) }) : d.extraction?.status === "failed" ? " · " + t("docs.failed") : ""}</small></span><span class="row"><button class="btn ghost sm" data-act="review" data-id="${d.id}">${d.extraction?.status === "done" ? t("rv.title") : t("docs.readIt")}</button><button class="link danger" data-act="delDoc" data-id="${d.id}">${t("remove")}</button></span></li>`) || `<section class="card"><p class="muted">${t("docs.none")}</p></section>`}`);
+  ${CD.groups((d) => `<li>${d.mime.startsWith("image/") && d.mime !== "image/heic" ? `<img data-doc="${d.id}" alt="" class="dthumb">` : `<span class="dthumb ph">${icon("doc")}</span>`}<span class="grow"><button class="link" data-act="openDoc" data-id="${d.id}">${esc(d.name)}</button><small>${t("dk." + d.kind)} · ${fmtDate(d.created)} · ${d.itemIds.length ? t("docs.linked", { x: esc(d.itemIds.map(itemName).join(", ")) }) : t("docs.unlinked")}${d.extraction?.status === "done" ? " · " + t("docs.extracted", { d: fmtDate(d.extraction.at) }) : d.extraction?.status === "failed" ? " · " + t("docs.failed") : ""}</small></span><span class="row"><button class="btn ghost sm" data-act="review" data-id="${d.id}">${d.extraction?.status === "done" ? t("rv.title") : t("docs.readIt")}</button><a class="link" href="#/where/${d.id}">${t("cd.moveIt")}</a><button class="link danger" data-act="delDoc" data-id="${d.id}">${t("remove")}</button></span></li>`) || `<section class="card"><p class="muted">${t("docs.none")}</p></section>`}`);
 }
 function vInsurance() {
   const v = V();
@@ -707,7 +710,7 @@ async function render() {
   }
   if (!S.vault.profile.onboarded) { app.innerHTML = vOnboard(); return; }
   const { parts, q } = route(), [a, b, c] = parts;
-  const views = { "": () => vOverview(), belongings: () => vBelongings(q), item: () => vItem(b, c, q), properties: () => vProperties(), property: () => vProperty(b, c), home: () => HB.view(b, c), homefile: () => HB.file(b), cards: () => CD.household(), travel: () => CD.travel(), card: () => CD.one(b, q), cardfile: () => CD.file(b), claimfile: () => CD.claimFile(b), documents: () => vDocuments(), insurance: () => vInsurance(), policy: () => vPolicy(b, q), reminders: () => vReminders(), claims: () => vClaims(), claim: () => vClaim(b), wrong: () => vWrong(q), review: () => vReview(b), settings: () => vSettings(q), email: () => MC.view(q) };
+  const views = { "": () => vOverview(), belongings: () => vBelongings(q), item: () => vItem(b, c, q), properties: () => vProperties(), property: () => vProperty(b, c), home: () => HB.view(b, c), homefile: () => HB.file(b), cards: () => CD.household(), travel: () => CD.travel(), card: () => CD.one(b, q), cardfile: () => CD.file(b), claimfile: () => CD.claimFile(b), where: () => CD.where(b), documents: () => vDocuments(), insurance: () => vInsurance(), policy: () => vPolicy(b, q), reminders: () => vReminders(), claims: () => vClaims(), claim: () => vClaim(b), wrong: () => vWrong(q), review: () => vReview(b), settings: () => vSettings(q), email: () => MC.view(q) };
   const html = (views[a || ""] || views[""])();
   if (html) { app.innerHTML = html; fillThumbs(app); const h = $("#main h1"); if (h && !render.first) h.setAttribute("tabindex", "-1"); }
   render.first = false;
@@ -729,7 +732,7 @@ const ACT = {
   manual: async () => { const name = await promptText(t("addSheet.manual"), t("f.namePh")); if (name == null) return; const r = await save("item", { name, propertyId: V().property.length === 1 ? V().property[0].id : "" }); go("#/item/" + r.record.id); },
   openDoc: async (el) => { const w = window.open("about:blank", "_blank"); try { const l = await links([el.dataset.id]); if (w) w.location = l[el.dataset.id]; else location.href = l[el.dataset.id]; } catch (e) { w?.close(); toast(e.message, true); } },
   itemPhoto: async (el) => { const f = await pick({ camera: false, accept: "image/*" }); if (!f.length) return; await uploadAll(f, { itemId: el.dataset.id, role: "photo", kind: "product_photo" }); await refresh(); render(); },
-  itemDoc: async (el) => { const f = await pick({}); if (!f.length) return; const docs = await uploadAll(f, { itemId: el.dataset.id, kind: el.dataset.kind || "" }); await refresh(); if (docs[0] && !docs[0].existing) { const d = await readDoc(byId("document", docs[0].doc.id)); if (d.extraction?.status === "done") toast(t("saved")); } render(); },
+  itemDoc: async (el) => { const f = await pick({}); if (!f.length) return; const docs = await uploadAll(f, { itemId: el.dataset.id, kind: el.dataset.kind || "" }); await refresh(); if (docs[0] && !docs[0].existing) { const d = await readDoc(byId("document", docs[0].doc.id)), k = d.extraction?.status === "done" ? d.extraction.docKind : ""; if ([...M.HOME_DOCS, "insurance_policy", "endorsement", "claim_letter", "card_benefits"].includes(k)) { await CD.unfile(d.id); toast(t("hb.looks", { x: t("dk." + k) })); return startReview(byId("document", d.id)); } if (k) toast(t("saved")); } render(); },
   delItem: async (el) => { if ((await ask(`<p>${t("it.deleteConfirm")}</p>`, [[t("cancel"), ""], [t("remove"), "y"]])) !== "y") return; await api("remove", { kind: "item", id: el.dataset.id }); await refresh(); go("#/belongings"); },
   del: async (el) => { if ((await ask(`<p>${t("remove")}?</p>`, [[t("cancel"), ""], [t("remove"), "y"]])) !== "y") return; await api("remove", { kind: el.dataset.kind, id: el.dataset.id }); await refresh(); if (["property", "policy", "claim", "card"].includes(el.dataset.kind)) history.back(); else render(); },
   delDoc: async (el) => { if ((await ask(`<p>${t("docs.deleteConfirm")}</p>`, [[t("cancel"), ""], [t("remove"), "y"]])) !== "y") return; await api("remove", { kind: "document", id: el.dataset.id }); await refresh(); render(); },
@@ -896,8 +899,8 @@ const FORM = {
 
 const HB = homeBills({ S, t, esc, icon, shell, head, sel, inp, curOpts, defaultCur, save, toast, busy, render, pick, go, ask, uploadAll, readDoc, docList, byId, money, todayStr, startReview, addPolicy: () => ACT.addPolicy(), next: () => { if (S.queue.length) nextInQueue(location.hash); } });
 Object.assign(ACT, HB.ACT); Object.assign(FORM, HB.FORM);
-const CD = cards({ S, t, esc, icon, shell, head, sel, inp, chip, save, toast, busy, render, pick, go, uploadAll, docList, byId, itemRow, fmtDate, todayStr, startReview, addFlow, next: () => { if (S.queue.length) nextInQueue(location.hash); } });
-Object.assign(ACT, CD.ACT); Object.assign(FORM, CD.FORM);
+const CD = cards({ S, t, esc, icon, shell, head, sel, inp, chip, save, toast, busy, render, pick, go, uploadAll, docList, byId, itemRow, fmtDate, todayStr, startReview, addFlow, readDoc, next: () => { if (S.queue.length) nextInQueue(location.hash); } });
+Object.assign(ACT, CD.ACT); Object.assign(FORM, CD.FORM); Object.assign(CHANGE, CD.CHANGE);
 const MC = mailCheck({ S, t, esc, icon, shell, head, chip, sel, api, toast, busy, render, fmtDate, pick, go, readDoc, startReview });
 Object.assign(ACT, MC.ACT); Object.assign(FORM, MC.FORM); Object.assign(CHANGE, MC.CHANGE);
 document.addEventListener("click", (ev) => {

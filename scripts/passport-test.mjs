@@ -323,4 +323,24 @@ assert.ok((await api(B, { op: "load" })).vault); ok("other account untouched");
   const by = M.sortDocs((await api(H, { op: "load" })).vault), at = (i) => Object.keys(by).find((k) => by[k].some((x) => x.id === d[i]));
   assert.deepEqual(d.map((_, i) => at(i)), ["travelCards", "travelIns", "home", "belongings", "claims", "sort", "home"]); ok("papers sort themselves into sections");
 }
+
+// ---------- reading: room for the model's thinking ----------
+{
+  const { extract } = await import("../netlify/lib/passport-ai.mjs"), real = globalThis.fetch, keep = { k: process.env.ANTHROPIC_API_KEY, u: process.env.ANTHROPIC_BASE_URL }, log = console.log; let sent;
+  process.env.ANTHROPIC_API_KEY = "t"; process.env.ANTHROPIC_BASE_URL = "http://reader.test"; const lines = []; console.log = (...a) => lines.push(a.join(" "));
+  const answer = { docKind: "mortgage", readable: false, summary: "", possibleIdentity: "", fields: [{ key: "seller", value: "Sample Bank", confidence: "high", page: 1, excerpt: "SAMPLE BANK" }], lines: [], maintenance: [], coverage: [] };
+  globalThis.fetch = async (_, o) => { sent = JSON.parse(o.body); return new Response(JSON.stringify({ stop_reason: "end_turn", usage: { output_tokens: 9 }, content: [{ type: "thinking", thinking: "" }, { type: "text", text: JSON.stringify(answer) }] })); };
+  try {
+    const r = await extract(jpeg(), "image/jpeg"); assert.ok(sent.max_tokens >= 12000 && sent.output_config.effort === "low"); assert.equal(r.docKind, "mortgage"); assert.equal(r.readable, true);
+    assert.ok(lines.some((l) => l.includes("kind:mortgage")) && !lines.join().includes("Sample Bank"));
+    globalThis.fetch = async () => new Response(JSON.stringify({ stop_reason: "max_tokens", content: [{ type: "text", text: '{"docKind":"mort' }] }));
+    await assert.rejects(extract(jpeg(), "image/jpeg"), (e) => e.code === "AI_BAD"); assert.ok(lines.some((l) => l.includes("bad-answer stop:max_tokens")));
+  } finally { globalThis.fetch = real; console.log = log; for (const [n, v] of [["ANTHROPIC_API_KEY", keep.k], ["ANTHROPIC_BASE_URL", keep.u]]) if (v == null) delete process.env[n]; else process.env[n] = v; }
+  ok("reader has room to think, and logs never hold what a paper says");
+}
+{
+  const { issuerFor: f, inCanada } = await import("../site/passport/lib/issuers.mjs"), at = (o) => f(o)?.name || "";
+  assert.deepEqual([at({ network: "Amex" }), at({ network: "Amex", issuer: "Scotiabank" }), at({ network: "Visa", name: "TD Cash Back" }), at({ network: "Visa" }), at({ network: "Amex", issuer: "Some Bank" }), at({ issuer: "CIBC", name: "Costco" }), at({ issuer: "outdoor" })], ["American Express", "Scotiabank", "TD", "", "", "", ""]);
+  assert.ok(inCanada("America/Toronto") && !inCanada("America/Bogota") && !inCanada("America/New_York")); ok("known card companies fill in, others stay blank");
+}
 console.log(`passport: ${pass} checks ok`);

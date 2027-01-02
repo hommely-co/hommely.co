@@ -12,7 +12,7 @@ const W = {
     month: "Month", amount: "Amount", usage: "Amount used (optional)", unit: "Unit", saveBill: "Save this amount", saved: "Saved.", filed: "Your paper is saved here.", check: "Check the amount we read, then save it.", noAmount: "We couldn't read an amount. Type it to compare your months.",
     history: "Month by month", none: "No amounts yet. Add a bill to start comparing.", docs: "Papers", more: "{x} more than the month before", less: "{x} less than the month before", same: "Same as the month before", year: "Same month last year: {x}",
     total: "Monthly costs", totalLead: "Amounts you saved, added up by month. Insurance premiums aren't included.", otherCur: "Amounts in other currencies aren't added here.", removeBill: "Remove this amount? The paper stays.", replace: "{m} already has {x}. Replace it?", replaceBtn: "Replace", addTo: "Add both",
-    which: "Which home bill is this?", whichLead: "Your file is stored safely. Choose where it belongs.", notBill: "It's something else", sorted: "Filed for you under {x}.", move: "Wrong place? Move it", noHome: "Add a property first, then you can file this paper.", sheet: "Home bill or document", sheetSub: "Insurance, water, gas, hydro, Wi-Fi, mortgage",
+    which: "Which home bill is this?", whichLead: "Your file is stored safely. Choose where it belongs.", notBill: "It's something else", sorted: "Filed for you under {x}.", fixed: "This is {x}, so it was moved there for you.", looks: "This looks like: {x}. Passport put it in the right section.", move: "Wrong place? Move it", noHome: "Add a property first, then you can file this paper.", sheet: "Home bill or document", sheetSub: "Insurance, water, gas, hydro, Wi-Fi, mortgage",
   },
   es: {
     title: "Cuentas y documentos de la casa", lead: "Guarda cada cuenta, contrato y número de cliente con la casa a la que pertenece.", insurance: "Seguro", add: "Agregar", papers: "{n} papeles",
@@ -21,7 +21,7 @@ const W = {
     month: "Mes", amount: "Monto", usage: "Consumo (opcional)", unit: "Unidad", saveBill: "Guardar este monto", saved: "Guardado.", filed: "Tu papel quedó guardado aquí.", check: "Revisa el monto que leímos y guárdalo.", noAmount: "No pudimos leer el monto. Escríbelo para comparar tus meses.",
     history: "Mes a mes", none: "Todavía no hay montos. Agrega una cuenta para empezar a comparar.", docs: "Papeles", more: "{x} más que el mes anterior", less: "{x} menos que el mes anterior", same: "Igual que el mes anterior", year: "Mismo mes del año pasado: {x}",
     total: "Gastos del mes", totalLead: "Los montos que guardaste, sumados por mes. No incluye las primas del seguro.", otherCur: "Los montos en otras monedas no se suman aquí.", removeBill: "¿Quitar este monto? El papel se conserva.", replace: "{m} ya tiene {x}. ¿Reemplazarlo?", replaceBtn: "Reemplazar", addTo: "Sumar los dos",
-    which: "¿De qué cuenta de la casa es?", whichLead: "Tu archivo está guardado de forma segura. Elige dónde va.", notBill: "Es otra cosa", sorted: "Lo guardé en {x}.", move: "¿No va aquí? Muévelo", noHome: "Primero agrega una propiedad y luego podrás archivar este papel.", sheet: "Cuenta o documento de la casa", sheetSub: "Seguro, agua, gas, luz, Wi-Fi, hipoteca",
+    which: "¿De qué cuenta de la casa es?", whichLead: "Tu archivo está guardado de forma segura. Elige dónde va.", notBill: "Es otra cosa", sorted: "Lo guardé en {x}.", fixed: "Esto es {x}, así que lo pasé allí.", looks: "Parece: {x}. Passport lo puso en la sección correcta.", move: "¿No va aquí? Muévelo", noHome: "Primero agrega una propiedad y luego podrás archivar este papel.", sheet: "Cuenta o documento de la casa", sheetSub: "Seguro, agua, gas, luz, Wi-Fi, hipoteca",
   },
 };
 T.en.hb = W.en; T.es.hb = W.es;
@@ -58,7 +58,7 @@ export function homeBills(x) {
   function view(pid, kind) {
     const p = byId("property", pid); if (!p || !M.HOME_KINDS.includes(kind)) { go("#/properties"); return ""; }
     const a = of(pid, kind), c = a && M.billCompare(a), d = S.hb?.pid === pid && S.hb?.kind === kind ? S.hb : null;
-    const note = d?.docId ? `<p class="banner good">${icon("check")}<span><b>${d.auto ? t("hb.sorted", { x: esc(t("hb.kind." + kind) + " · " + p.name) }) : t("hb.filed")}</b> ${d.amount != null ? t("hb.check") : t("hb.noAmount")} <a href="#/homefile/${d.docId}?choose=1">${t("hb.move")}</a></span></p>` : "";
+    const note = d?.docId ? `<p class="banner good">${icon("check")}<span><b>${d.fixed ? t("hb.fixed", { x: esc(t("hb.kind." + kind) + " · " + p.name) }) : d.auto ? t("hb.sorted", { x: esc(t("hb.kind." + kind) + " · " + p.name) }) : t("hb.filed")}</b> ${d.amount != null ? t("hb.check") : t("hb.noAmount")} <a href="#/where/${d.docId}">${t("hb.move")}</a></span></p>` : "";
     const last = c?.yearAgo ? `<small class="muted">${t("hb.year", { x: esc(money({ amount: c.yearAgo.amount, cur: c.cur })) })}</small>` : "";
     return shell("properties", `<a class="crumb" href="#/property/${pid}">← ${esc(p.name)}</a>${head(t("hb.kind." + kind), esc([a?.provider, a?.accountNo && "# " + a.accountNo].filter(Boolean).join(" · ")))}
     ${note}<div class="row"><button class="btn pri big" data-act="hbPhoto" data-p="${pid}" data-k="${kind}">${icon("camera")} ${t("hb.photo")}</button><button class="btn ghost big" data-act="hbFile" data-p="${pid}" data-k="${kind}">${icon("upload")} ${t("hb.upload")}</button></div>
@@ -82,6 +82,8 @@ export function homeBills(x) {
     if (/water|agua|acueducto|sewer/.test(s)) return "water"; if (/hydro|electric|energ[ií]a|\bluz\b|power/.test(s)) return "hydro";
     if (/\bgas\b|enbridge/.test(s)) return "gas"; if (/internet|wi-?fi|rogers|\bbell\b|telus|fibe|fibra/.test(s)) return "wifi"; if (/condo|strata|administraci/.test(s)) return "condo"; return "";
   }
+  // The kind of bill only when the reader said so, or the paper is a mortgage or tax paper.
+  const sure = (doc) => { const ex = doc.extraction || {}, h = ex.fields?.homeBill; return h && h.confidence !== "low" && M.HOME_KINDS.includes(h.value) ? h.value : ex.docKind === "mortgage" ? "mortgage" : ex.docKind === "property_tax" ? "tax" : ""; };
   // Which home a bill belongs to: the only one, or the one whose address is on the paper.
   const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, " ").trim();
   function homeOf(doc) {
@@ -97,21 +99,30 @@ export function homeBills(x) {
   }
   const fresh = (pid, kind) => of(pid, kind) || { kind, propertyId: pid, provider: "", docIds: [], bills: [] };
   // Puts papers on the account first, then offers the amount that was read.
-  async function attach(pid, kind, docs, sorted) {
+  async function attach(pid, kind, docs, sorted, fixed) {
     const mine = new Set(docs.map((d) => d.id));
     for (const o of all()) if (!(o.propertyId === pid && o.kind === kind) && o.docIds.some((id) => mine.has(id))) await save("account", { ...o, docIds: o.docIds.filter((id) => !mine.has(id)), bills: o.bills.filter((b) => !mine.has(b.docId)) }); // moved from another bill
     const a = fresh(pid, kind), doc = docs[docs.length - 1], f = doc.extraction?.status === "done" ? doc.extraction.fields : {};
     const provider = a.provider || f.seller?.value || "", accountNo = a.accountNo || f.orderNo?.value || "";
     await save("account", { ...a, provider, accountNo, docIds: [...new Set([...a.docIds, ...docs.map((d) => d.id)])] });
     const amount = Number(f.price?.value), when = f.purchaseDate?.value || "";
-    S.hb = { pid, kind, auto: !!sorted, docId: doc.id, amount: Number.isFinite(amount) && f.price ? amount : null, month: when.slice(0, 7), cur: f.currency?.value || "" };
+    S.hb = { pid, kind, auto: !!sorted, fixed: !!fixed, docId: doc.id, amount: Number.isFinite(amount) && f.price ? amount : null, month: when.slice(0, 7), cur: f.currency?.value || "" };
     go(`#/home/${pid}/${kind}`);
   }
   async function add(el, camera) {
     const { p, k } = el.dataset, files = await pick(camera ? { camera: true, accept: "image/*" } : {}); if (!files.length) return;
     const up = await uploadAll(files, { kind: k === "mortgage" ? "mortgage" : k === "tax" ? "property_tax" : "utility_bill" }); if (!up.length) return;
     const docs = []; for (const u of up) docs.push(u.existing ? byId("document", u.doc.id) || u.doc : await readDoc(u.doc));
-    busy(t("saving")); try { await attach(p, k, docs); } finally { busy(false); }
+    // Put where it belongs even when it was added under the wrong tile. Only a clear reading moves a paper.
+    const here = [], other = []; let moved = null;
+    for (const d of docs) {
+      const ex = d.extraction?.status === "done" ? d.extraction : null, real = ex && !["other", "correspondence"].includes(ex.docKind) ? ex.docKind : "";
+      if (real && !isDoc(real)) { other.push(d); continue; }
+      const g = real ? sure(d) : "", home = (V().property.length > 1 && homeOf(d)) || p;
+      if ((g && g !== k) || home !== p) { moved = { pid: home, kind: g || k, doc: d }; busy(t("saving")); try { await attach(home, g || k, [d], false, true); } finally { busy(false); } } else here.push(d);
+    }
+    if (here.length) { busy(t("saving")); try { await attach(p, k, here); } finally { busy(false); } if (moved) toast(t("hb.fixed", { x: t("hb.kind." + moved.kind) })); }
+    if (other.length) { S.queue = other.slice(1).map((d) => d.id); toast(t("hb.looks", { x: t("dk." + other[0].extraction.docKind) })); startReview(other[0]); }
   }
   const ACT = {
     hbPhoto: (el) => add(el, true), hbFile: (el) => add(el, false),
