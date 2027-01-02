@@ -14,6 +14,9 @@ https://www.hommely-hub.shop/*  https://hommely.co/:splat  301!
 /movein  /estrena-tu-casa/  301
 /mudanza  /estrena-tu-casa/  301
 /aplicaciones  /apps/?lang=es  302
+/entrar  /signin/?lang=es  302
+/login  /signin  301
+/sign-in  /signin  301
 
 # Home Passport in Spanish
 /pasaporte  /passport/?lang=es  302

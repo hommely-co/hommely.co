@@ -1,4 +1,4 @@
-/* Home Passport: Hommely colours (evergreen, champagne gold, ivory, berry) with the Knook Hub birds. */
+/* Home Passport: Hommely colours (evergreen, champagne gold, ivory, berry) with Nook, the Knook Hub character. */
 :root{--cream:#fdf9f1;--paper:#fffefa;--ink:#2b2621;--muted:#625a52;--line:#ecdfc6;--ever:#1d3b2f;--ever2:#2d5a47;--ever-soft:#e6efe9;--gold:#b8955a;--gold-t:#7f6130;--gold-soft:#f6ecd7;--berry:#8e1f2e;--berry-soft:#f7e6e8;--warn:#a86a00;--warn-soft:#fff3d6;--ok:#236b4b;--display:'Fredoka',ui-rounded,system-ui,sans-serif;--body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;--r:20px}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--cream) radial-gradient(1200px 500px at 50% -200px,#f4e6c8 0,rgba(244,230,200,0) 70%) no-repeat;color:var(--ink);font:16.5px/1.55 var(--body);-webkit-font-smoothing:antialiased;padding-bottom:90px}
 img{max-width:100%;display:block}a{color:var(--ever)}h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.15;margin:0;color:var(--ever);text-wrap:balance}h1{font-size:clamp(1.8rem,4.2vw,2.6rem)}h2{font-size:1.3rem}h3{font-size:1.05rem;margin-top:14px}p{margin:.35em 0}
@@ -45,7 +45,7 @@ details>summary::after{content:"+";font-family:var(--display);font-size:1.4rem;c
 .hero h1{font-size:clamp(2.1rem,5vw,3.4rem);margin:10px 0 12px}.eyebrow{font-weight:800;font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-t)}
 .steps{list-style:none;padding:0;margin:18px 0;display:grid;gap:10px}.steps li{display:flex;gap:10px;align-items:center;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px}.steps .ic{color:var(--ever)}
 .note{display:flex;gap:8px;align-items:flex-start;color:var(--muted);font-size:.93rem}
-.signin{position:relative;padding-top:60px}.signin .bird{position:absolute;top:-40px;left:50%;transform:translateX(-50%)}.signin h2{text-align:center}.signin>.muted{text-align:center}
+.signin{position:relative;padding-top:60px}.signin .mascot{position:absolute;top:-40px;left:50%;transform:translateX(-50%)}.signin h2{text-align:center}.signin>.muted{text-align:center}
 .knookband{display:flex;gap:14px;align-items:center;background:var(--ever);color:#f6e7c4;border-radius:var(--r);padding:16px 20px;margin:26px 0}.knookband b{color:#fff}
 /* overview */
 .welcome{display:grid;grid-template-columns:160px 1fr;gap:24px;align-items:center;padding:30px 0}.welcome .row{margin-top:16px}

@@ -145,7 +145,7 @@ function shell(active, body) {
   <footer class="foot wrap"><span>Home Passport · <a href="/">Hommely</a> · <a href="https://hommelyhub.com/">Knook Hub</a> · <a href="#/plans">${PLANS[S.lang].title}</a></span><a href="/homfetti/">Homfetti</a></footer>`;
 }
 const head = (title, lead, extra = "") => `<div class="phead"><div><h1>${title}</h1>${lead ? `<p class="lead">${lead}</p>` : ""}</div>${extra}</div>`;
-const empty = (msg, btn = true) => `<div class="empty"><img src="/passport/img/pip-hmm.svg" alt="" width="90" height="90"><p>${msg}</p>${btn ? `<button class="btn pri" data-act="add">${icon("plus")} ${t("add")}</button>` : ""}</div>`;
+const empty = (msg, btn = true) => `<div class="empty"><img src="/passport/img/nook.svg" alt="" width="90" height="90"><p>${msg}</p>${btn ? `<button class="btn pri" data-act="add">${icon("plus")} ${t("add")}</button>` : ""}</div>`;
 const chip = (txt, cls = "") => `<span class="chip ${cls}">${esc(txt)}</span>`;
 const sel = (name, opts, val, attrs = "") => `<select name="${name}" ${attrs}>${opts.map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(val ?? "") ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
 const inp = (name, label, val = "", type = "text", extra = "") => `<label class="fld"><span>${label}</span><input name="${name}" type="${type}" value="${esc(val)}" ${extra}></label>`;
@@ -165,7 +165,7 @@ function vSignin() {
       <p class="note">${icon("shield")} ${t("hero.private")}</p>
     </div>
     <div class="card signin" id="signin">
-      <img class="bird" src="/passport/img/pip-hello.svg" alt="" width="96" height="96">
+      <img class="mascot" src="/passport/img/nook.svg" alt="" width="96" height="96">
       <h2>${t("signin.title")}</h2><p class="muted">${t("signin.intro")}</p>
       ${st.notReady ? `<p class="banner bad">${t("signin.notReady")}</p>` : ""}
       ${st.sent ? `<form data-form="code" class="stack"><p class="ok">${t("signin.sent")}</p>${inp("code", t("signin.code"), "", "text", 'inputmode="numeric" autocomplete="one-time-code" maxlength="7" required autofocus')}<button class="btn pri big">${t("signin.go")}</button><button type="button" class="link" data-act="signinOther">${t("signin.other")}</button></form>`
@@ -173,7 +173,7 @@ function vSignin() {
       ${st.err ? `<p class="err" role="alert">${esc(st.err)}</p>` : ""}
     </div></section>
     <p class="plansline">${esc(PLANS[S.lang].lead.split(". ")[0])}. <a href="#/plans">${PLANS[S.lang].title} →</a></p>
-    <section class="knookband"><img src="/passport/img/flit.svg" alt="" width="80" height="80"><p><b>Knook Hub</b> · ${S.lang === "es" ? "dentro de tu Passport: mantenimiento, garantías, reclamos, reparaciones, repuestos y reemplazos." : "inside your Passport: maintenance, warranties, claims, repairs, parts and replacement."}</p></section>
+    <section class="knookband"><img src="/passport/img/nook.svg" alt="" width="80" height="80"><p><b>Knook Hub</b> · ${S.lang === "es" ? "dentro de tu Passport: mantenimiento, garantías, reclamos, reparaciones, repuestos y reemplazos." : "inside your Passport: maintenance, warranties, claims, repairs, parts and replacement."}</p></section>
   </main>`;
 }
 function vPlans() {
@@ -197,7 +197,7 @@ function vPlans() {
 function vOnboard() {
   const zones = (Intl.supportedValuesOf ? Intl.supportedValuesOf("timeZone") : [V().profile.tz]);
   const guess = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-  return `<main id="main" class="wrap narrow"><div class="card"><img src="/passport/img/pip-yay.svg" alt="" width="100" height="100" class="bird"><h1>${t("onboard.title")}</h1><p class="lead">${t("onboard.lead")}</p>
+  return `<main id="main" class="wrap narrow"><div class="card"><img src="/passport/img/nook.svg" alt="" width="100" height="100" class="mascot"><h1>${t("onboard.title")}</h1><p class="lead">${t("onboard.lead")}</p>
   <form data-form="onboard" class="stack">
     <label class="fld"><span>${t("onboard.lang")}</span>${sel("lang", [["en", "English"], ["es", "Español"]], S.lang)}</label>
     <label class="fld"><span>${t("onboard.tz")}</span>${sel("tz", zones.map((z) => [z, z.replace(/_/g, " ")]), guess)}</label>
@@ -221,7 +221,7 @@ function attention() {
 }
 function vOverview() {
   const v = V();
-  if (!v.item.length && !v.document.length && !v.policy.length) return shell("overview", `<section class="welcome"><img src="/passport/img/pip-hello.svg" alt="" width="140" height="140"><div><h1>${t("ov.emptyTitle")}</h1><p class="lead">${t("ov.emptyLead")}</p><div class="row"><button class="btn pri big" data-act="photo">${icon("camera")} ${t("addSheet.photo")}</button><button class="btn ghost big" data-act="uploadAdd">${icon("upload")} ${t("addSheet.upload")}</button><button class="btn ghost big" data-act="manual">${icon("pen")} ${t("addSheet.manual")}</button></div></div></section>`);
+  if (!v.item.length && !v.document.length && !v.policy.length) return shell("overview", `<section class="welcome"><img src="/passport/img/nook.svg" alt="" width="140" height="140"><div><h1>${t("ov.emptyTitle")}</h1><p class="lead">${t("ov.emptyLead")}</p><div class="row"><button class="btn pri big" data-act="photo">${icon("camera")} ${t("addSheet.photo")}</button><button class="btn ghost big" data-act="uploadAdd">${icon("upload")} ${t("addSheet.upload")}</button><button class="btn ghost big" data-act="manual">${icon("pen")} ${t("addSheet.manual")}</button></div></div></section>`);
   const a = attention(), recent = [...v.item].sort((x, y) => y.created.localeCompare(x.created)).slice(0, 6);
   return shell("overview", `${head(t("ov.hi", { name: v.profile.name ? ", " + esc(v.profile.name) : "" }), t("ov.counts", { items: v.item.length, docs: v.document.length, policies: v.policy.length }))}
   <div class="grid2"><section class="card"><h2>${t("ov.attention")}</h2>${a.now.length ? `<div class="atts">${a.now.join("")}</div>` : `<p class="muted">${t("ov.nothing")}</p>`}<h2 class="mt">${t("ov.upcoming")}</h2>${a.soon.length ? `<div class="atts">${a.soon.join("")}</div>` : `<p class="muted">${t("none")}</p>`}</section>
@@ -662,7 +662,7 @@ async function render() {
   if (route().parts[0] === "plans") { app.innerHTML = vPlans(); window.scrollTo(0, 0); return; }
   if (!S.session) { app.innerHTML = vSignin(); if (location.hash === "#signin") { const f = $("#signin"); f?.scrollIntoView({ block: "start" }); f?.querySelector("input")?.focus({ preventScroll: true }); } return; }
   if (!S.vault) {
-    app.innerHTML = `<div class="loading"><img src="/passport/img/pip.svg" alt="" width="80" height="80"><p>${t("loading")}</p></div>`;
+    app.innerHTML = `<div class="loading"><img src="/passport/img/nook.svg" alt="" width="80" height="80"><p>${t("loading")}</p></div>`;
     try { await refresh(); } catch (e) { if (!S.session) return render(); app.innerHTML = `<main class="wrap narrow"><div class="card"><p class="err">${esc(e.message)}</p><button class="btn pri" data-act="reload">${t("retry")}</button> <button class="btn ghost" data-act="signout">${t("signin.out")}</button></div></main>`; return; }
     if (my !== rendering) return;
   }

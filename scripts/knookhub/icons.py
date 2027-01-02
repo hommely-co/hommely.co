@@ -19,8 +19,8 @@ og=f'''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/19
 <image href="{emb('flit')}" x="640" y="40" width="170" height="170"/>
 <image href="{emb('pip-hello')}" x="1000" y="400" width="170" height="170"/>
 <text x="80" y="220" font-family="DejaVu Sans, sans-serif" font-weight="bold" font-size="84" fill="#2B2A33">Knook Hub</text>
-<text x="80" y="300" font-family="DejaVu Sans, sans-serif" font-size="38" fill="#55535F">Look after what you own.</text>
-<text x="80" y="350" font-family="DejaVu Sans, sans-serif" font-size="38" fill="#55535F">Part of Home Passport.</text>
+<text x="80" y="300" font-family="DejaVu Sans, sans-serif" font-size="38" fill="#55535F">Household Matters?</text>
+<text x="80" y="350" font-family="DejaVu Sans, sans-serif" font-size="38" fill="#55535F">Nook’s on the Job.</text>
 <rect x="80" y="410" width="470" height="80" rx="40" fill="#B8432B"/>
 <text x="315" y="462" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="bold" font-size="30" fill="#FFFFFF">Open Home Passport</text>
 </svg>'''
