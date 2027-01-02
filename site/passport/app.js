@@ -780,7 +780,7 @@ function promptText(title, ph = "", type = "text") {
 const FORM = {
   email: async (fd) => {
     const email = String(fd.get("email")).trim(); S.signin = { email };
-    try { await post("/api/homfetti", { op: "signinStart", email }); S.signin = { email, sent: true }; }
+    try { await post("/api/homfetti", { op: "signinStart", email, app: "passport", lang: S.lang }); S.signin = { email, sent: true }; }
     catch (e) { S.signin = { email, err: e.message, notReady: e.status === 503 }; }
     render();
   },

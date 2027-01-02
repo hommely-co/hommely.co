@@ -2,7 +2,7 @@
 process.env.HOMFETTI_MEMORY = "1";
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
-import { newAccount, openSession } from "../netlify/lib/homfetti-account.mjs";
+import { newAccount, openSession, codeEmail, codeFrom } from "../netlify/lib/homfetti-account.mjs";
 import { handle, upload } from "../netlify/lib/passport-api.mjs";
 import fileFn from "../netlify/functions/passport-file.mjs";
 import apiFn from "../netlify/functions/passport.mjs";
@@ -274,4 +274,18 @@ assert.equal([...globalThis.__passportMemory.keys()].filter((k) => k.includes(A.
 assert.equal((await api(A, { op: "load" })).vault.item.length, 0); ok("delete everything");
 assert.ok((await api(B, { op: "load" })).vault); ok("other account untouched");
 
+
+// Sign-in code emails started from Passport say Home Passport; Homfetti's stay as they were.
+{
+  const pe = codeEmail("123456", "passport", "en"), ps = codeEmail("123456", "passport", "es"), he = codeEmail("123456");
+  assert.match(pe.subject, /Home Passport/); assert.doesNotMatch(pe.subject + pe.text + pe.html, /Homfetti/);
+  assert.match(ps.subject, /Pasaporte del Hogar/); assert.match(ps.html, /123456/);
+  assert.match(he.subject, /Homfetti/);
+  const env = { HOMFETTI_FROM: "Homfetti <hello@hommely.co>" };
+  assert.equal(codeFrom("homfetti", env), "Homfetti <hello@hommely.co>");
+  assert.equal(codeFrom("passport", env), "Hommely Home Passport <hello@hommely.co>");
+  assert.equal(codeFrom("passport", { HOMFETTI_FROM: "hello@hommely.co" }), "Hommely Home Passport <hello@hommely.co>");
+  assert.equal(codeFrom("passport", { ...env, PASSPORT_FROM: "Passport <p@hommely.co>" }), "Passport <p@hommely.co>");
+  ok("sign-in email branded for Passport");
+}
 console.log(`passport: ${pass} checks ok`);
