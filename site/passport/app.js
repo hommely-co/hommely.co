@@ -237,6 +237,8 @@ function attention() {
   if (inc.length) out.push(`<a href="#/belongings?f=incomplete" class="att">${icon("pen")}<span>${t("ov.incomplete", { n: inc.length })}</span></a>`);
   const loose = looseDocs();
   if (loose.length) out.push(`<a href="#/documents" class="att warn">${icon("camera")}<span>${t("ov.loose", { n: loose.length })}</span></a>`);
+  const open = v.claim.filter((c) => c.status !== "closed");
+  if (open.length) out.push(`<a href="#/claims" class="att warn">${icon("claim")}<span>${t("cd.openClaims", { n: open.length })}</span></a>`);
   const failed = v.reminder.reduce((n, r) => n + (r.occ || []).filter((o) => o.status === "failed").length, 0);
   if (failed) out.push(`<a href="#/reminders" class="att bad">${icon("alert")}<span>${t("ov.failed", { n: failed })}</span></a>`);
   for (const task of v.task) { const n = M.taskNext(task); if (task.confirmed && ((n.due && n.due < day) || n.overdue)) out.push(`<a href="${task.itemId ? `#/item/${task.itemId}/maintenance` : "#/reminders"}" class="att warn">${icon("wrench")}<span>${t("ov.overdue", { t: esc(task.title) })}</span></a>`); }
@@ -629,7 +631,8 @@ function remForm(r) {
 function vClaims() {
   const v = V();
   return shell("claims", `${head(t("cl.title"), t("cl.lead"), `<a class="btn pri" href="#/wrong">${icon("alert")} ${t("cl.wrong")}</a>`)}<p class="banner">${t("cl.notify")}</p>
-  <div class="cards">${v.claim.map((c) => `<a class="card prop" href="#/claim/${c.id}"><b>${esc(c.title || t("cl.type." + c.type))}</b><small>${t("cl.type." + c.type)} · ${fmtDate(c.incidentDate)}</small>${chip(t("cl.status." + c.status))}</a>`).join("") || `<p class="muted">${t("cl.none")}</p>`}</div>`);
+  <a class="card service" href="#/email?f=claim">${icon("search")}<span><b>${t("cd.findClaims")}</b><small>${t("cd.findClaimsSub")}</small></span></a>
+  ${[["pending", v.claim.filter((c) => c.status !== "closed")], ["closed", v.claim.filter((c) => c.status === "closed")]].filter(([k, l]) => k === "pending" || l.length).map(([k, l]) => `<h2 class="mt">${t("cd.cl_" + k)} (${l.length})</h2><div class="cards">${l.map((c) => `<a class="card prop" href="#/claim/${c.id}"><b>${esc(c.title || t("cl.type." + c.type))}</b><small>${t("cl.type." + c.type)}${c.incidentDate ? " · " + fmtDate(c.incidentDate) : ""}</small>${c.reference ? `<small># ${esc(c.reference)}</small>` : ""}${chip(t("cl.status." + c.status), c.status === "closed" ? "" : "warn")}</a>`).join("") || `<p class="muted">${t("cd.noPending")}</p>`}</div>`).join("")}`);
 }
 function vWrong(q) {
   const w = S.wiz || (S.wiz = { step: 1, what: "", incidentDate: todayStr(), discoveredDate: "", itemIds: q.get("item") ? [q.get("item")] : [], propertyId: byId("item", q.get("item"))?.propertyId || "" });

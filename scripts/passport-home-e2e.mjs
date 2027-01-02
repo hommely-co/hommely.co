@@ -35,6 +35,7 @@ await p.selectOption("[name=network]", "Visa"); assert.equal(await p.inputValue(
 await p.goto(base + "/passport/#/travel"); await p.waitForSelector("[data-act=cdTravelIns]"); await shot("6-travel");
 await p.goto(base + "/passport/#/policy/new?type=travel"); await p.waitForSelector("form[data-form=policy]"); assert.equal(await p.inputValue("[name=type]"), "travel"); await p.fill("[name=insurer]", "Sample Travel"); await p.click("form[data-form=policy] button.pri"); await p.waitForFunction(() => /^#\/policy\/\w{8,}$/.test(location.hash));
 await p.goto(base + "/passport/#/travel"); await p.waitForSelector("a.card.prop"); assert.match(await p.textContent("#main"), /Sample Travel/);
+await p.goto(base + "/passport/#/claims"); await p.waitForSelector("a[href='#/email?f=claim']"); assert.match(await p.textContent("#main"), /Pending \(0\)/); await p.click("a[href='#/email?f=claim']"); await p.waitForSelector(".tabs"); await shot("12-email");
 await p.goto(base + "/passport/#/documents"); await p.waitForSelector(".docs.big"); assert.match(await p.textContent("#main"), /Property documents \(2\)/); await shot("7-documents");
 await p.goto(base + "/passport/#/"); await p.waitForSelector(".hbs"); await shot("8-overview"); await p.reload(); await p.waitForSelector(".hbs"); assert.match(await p.textContent("#main"), /Household cards \(1\)/);
 assert.ok((await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, "no sideways scroll");
