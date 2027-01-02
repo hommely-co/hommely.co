@@ -31,6 +31,14 @@ Customers open **Email check** (`/passport/#/email`). It finds receipts, warrant
 - **Outlook first**: personal Outlook, Hotmail and Live accounts can approve `Mail.Read` themselves, so it can open to customers right after the steps below. Some work or school accounts need their IT admin's approval; Microsoft also asks multi-tenant apps to complete free publisher verification (a Microsoft Partner Network ID) to avoid an "unverified" warning there.
 - **Gmail second**: reading Gmail is a restricted scope. While the app is in "Testing", only up to 100 test users you add can connect, and their connection expires after 7 days. To open it to everyone, Google requires app verification plus a yearly CASA security assessment by an approved lab, which has a cost each year.
 
+### Knook "Find a pro nearby" (rated local businesses)
+From an item's Who to call or Repair panels, or `/passport/#/pros`. The map search button works with no setup (it opens Google Maps in a new tab). Rated suggestions need a Google Places key:
+1. Google Cloud Console → a project with billing on → APIs & Services → enable **Places API (New)**.
+2. Credentials → Create API key → restrict it to **Places API (New)** only (API restrictions). It's used only from the server, so no website restriction is needed.
+3. In Netlify: `PASSPORT_PLACES_KEY` = the key. Optional `PASSPORT_PLACES_DAILY` = most searches per day for everyone together (default 100); each customer also has 20 a day.
+4. Set a budget alert in Google Cloud Billing.
+Cost: a search that includes ratings is billed at Google's Text Search Enterprise rate (check the current price on Google's pricing page); Google gives a monthly free allowance per SKU. Rules followed: only the kind of work and the area are sent; results are not stored (only the customer's own "Save to Who to call" keeps a business name and its Google Maps link, not its rating); each result links to its Google Maps page and says "Ratings from Google Maps".
+
 ### Gmail
 1. Google Cloud Console → create a project → APIs & Services → enable **Gmail API**.
 2. OAuth consent screen: External; app name Home Passport; add scope `https://www.googleapis.com/auth/gmail.readonly`; add test users while in testing. Publishing to everyone requires Google's restricted-scope verification (security assessment) because Gmail read access is a restricted scope.

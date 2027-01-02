@@ -18,6 +18,8 @@ export const ERR = {
   OAUTH_NOT_CONFIGURED: { en: "Email connection isn't available yet on this site.", es: "La conexión con el correo todavía no está disponible en este sitio." },
   EMAIL_NOT_CONNECTED: { en: "Connect your email first.", es: "Primero conecta tu correo." },
   NOT_EMAIL: { en: "That file isn't an email we can read. Save the email as an .eml file, or print it to PDF and add the PDF.", es: "Ese archivo no es un correo que podamos leer. Guarda el correo como archivo .eml, o imprímelo como PDF y agrega el PDF." },
+  PLACES_NOT_CONFIGURED: { en: "Rated suggestions aren't set up yet. You can still open a map search.", es: "Las sugerencias con calificaciones todavía no están configuradas. Igual puedes abrir una búsqueda en el mapa." },
+  PLACES_FAILED: { en: "The ratings service didn't answer. Try again, or open a map search.", es: "El servicio de calificaciones no respondió. Inténtalo otra vez o abre una búsqueda en el mapa." },
   EMAIL_FAILED: { en: "The email service didn't answer. Try again.", es: "El servicio de correo no respondió. Inténtalo otra vez." },
   CONFIRM: { en: "Type the confirmation word exactly to continue.", es: "Escribe la palabra de confirmación tal cual para continuar." },
   SERVER: { en: "Something went wrong on our side. Please try again.", es: "Algo salió mal de nuestro lado. Inténtalo otra vez." },

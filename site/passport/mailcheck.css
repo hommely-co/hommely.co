@@ -6,3 +6,5 @@
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}.tabs a{padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);text-decoration:none;font-weight:700;font-size:.9rem}.tabs a.on{background:var(--ever);color:#f6e7c4;border-color:var(--ever)}
 .mcf blockquote{margin:6px 0;padding:6px 10px;border-left:3px solid var(--gold);background:var(--paper);font-size:.9rem;color:var(--muted)}
 .mcf .stack{margin-top:8px}.chip.k-warranty{background:var(--ever-soft);color:var(--ok)}.chip.k-claim{background:var(--berry-soft);color:var(--berry)}
+/* Find a pro nearby (#/pros) */
+.pro .stars{color:var(--gold);letter-spacing:1px}

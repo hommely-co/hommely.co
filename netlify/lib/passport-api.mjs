@@ -10,6 +10,8 @@ import { checkFile } from "./passport-files.mjs";
 import { aiReady, extract } from "./passport-ai.mjs";
 import * as mail from "./passport-mail.mjs";
 import { mailReady } from "./passport-notify.mjs";
+import { placesReady, searchPros } from "./passport-places.mjs";
+import { rank, tradeLabel, TRADES, cleanArea } from "../../site/passport/lib/pros.mjs";
 
 const E = (status, code, lang) => new HttpError(status, msg(code, lang), code);
 const audit = (v, op, kind = "", id = "") => { v.audit = [...(v.audit || []), { at: new Date().toISOString(), op, kind, id }].slice(-300); };
@@ -32,7 +34,7 @@ async function change(acct, fn) {
 const find = (v, kind, id, lang) => { const x = v[kind]?.find((r) => r.id === id); if (!x) throw E(404, "NOT_FOUND", lang); return x; };
 
 export function status() {
-  return { vault: vaultReady(), ai: aiReady(), email: { google: mail.configured("google"), microsoft: mail.configured("microsoft") }, reminders: mailReady() };
+  return { vault: vaultReady(), ai: aiReady(), email: { google: mail.configured("google"), microsoft: mail.configured("microsoft") }, reminders: mailReady(), places: placesReady() };
 }
 
 export async function handle(body, { origin = "https://hommely.co" } = {}) {
@@ -171,6 +173,16 @@ export async function handle(body, { origin = "https://hommely.co" } = {}) {
       return { ...found, inbox: vault.inbox };
     }
     case "inboxSave": return inboxSave(acct, body, lang, now);
+    case "findPros": {
+      // Only the kind of work and the area leave Hommely. Results aren't saved.
+      const trade = TRADES[body.trade] ? body.trade : "handyman", area = cleanArea(body.area);
+      if (area.length < 2) throw E(400, "BAD_REQUEST", lang);
+      if (!placesReady()) throw E(503, "PLACES_NOT_CONFIGURED", lang);
+      await counter(acct, "pros", 20, lang);
+      await counter("all", "pros", Number(process.env.PASSPORT_PLACES_DAILY) || 100, lang); // a ceiling on the monthly bill
+      const query = `${tradeLabel(trade, lang)} ${lang === "es" ? "en" : "in"} ${area}`;
+      return { pros: rank(await searchPros(query, lang)), query, source: "Google Maps" };
+    }
     case "inboxDismiss": {
       let gone = null;
       const { vault } = await change(acct, (v) => { gone = (v.inbox || []).find((x) => x.id === body.id); v.inbox = (v.inbox || []).filter((x) => x.id !== body.id); });
