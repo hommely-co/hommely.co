@@ -89,26 +89,29 @@ async function getJSON(url, token, headers = {}) {
   if (!r.ok) { console.error("passport mail", r.status); throw new HttpError(502, "The email service didn't answer. Try again.", "EMAIL_FAILED"); }
   return r.json();
 }
-export async function search(acct, provider, { gmail, outlook, after, before }, max = 12) {
+// Runs fn over items, a few at a time, so a scan of dozens of messages fits in one function call.
+async function pool(items, n, fn) {
+  const out = new Array(items.length); let i = 0;
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (i < items.length) { const k = i++; out[k] = await fn(items[k]); } }));
+  return out;
+}
+// skip: message ids already known (in the inbox or saved), which are not downloaded again.
+// Tests and the local dev server can stand in a fake mailbox; only in memory mode, never on the real site.
+const fake = () => (process.env.HOMFETTI_MEMORY ? globalThis.__passportFakeMail : null);
+export async function search(acct, provider, { gmail, outlook, after, before }, max = 12, skip = new Set()) {
+  if (fake()) return (await fake().search(provider, { gmail, outlook, after, before })).filter((m) => !skip.has(m.id)).slice(0, max);
   const token = await accessToken(acct, provider);
   if (provider === "google") {
     const list = await getJSON("https://gmail.googleapis.com/gmail/v1/users/me/messages?" + new URLSearchParams({ q: gmail, maxResults: String(max) }), token);
-    const out = [];
-    for (const { id } of (list.messages || []).slice(0, max)) out.push(gmailMessage(await getJSON(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(id)}?format=full`, token)));
-    return out;
+    const ids = (list.messages || []).slice(0, max).map((m) => m.id).filter((id) => !skip.has(id));
+    return pool(ids, 8, async (id) => gmailMessage(await getJSON(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(id)}?format=full`, token)));
   }
   const list = await getJSON("https://graph.microsoft.com/v1.0/me/messages?" + new URLSearchParams({ $search: outlook, $top: String(max * 2), $select: "id,subject,from,receivedDateTime,bodyPreview,hasAttachments,body" }), token);
-  const out = [];
-  for (const m of (list.value || [])) {
-    if (after && m.receivedDateTime < after) continue;
-    if (before && m.receivedDateTime > before + "T23:59:59Z") continue;
-    const atts = m.hasAttachments ? (await getJSON(`https://graph.microsoft.com/v1.0/me/messages/${encodeURIComponent(m.id)}/attachments?$select=id,name,contentType,size`, token)).value || [] : [];
-    out.push(graphMessage(m, atts));
-    if (out.length >= max) break;
-  }
-  return out;
+  const keep = (list.value || []).filter((m) => !skip.has(m.id) && !(after && m.receivedDateTime < after) && !(before && m.receivedDateTime > before + "T23:59:59Z")).slice(0, max);
+  return pool(keep, 8, async (m) => graphMessage(m, m.hasAttachments ? (await getJSON(`https://graph.microsoft.com/v1.0/me/messages/${encodeURIComponent(m.id)}/attachments?$select=id,name,contentType,size`, token)).value || [] : []));
 }
 export async function message(acct, provider, id) {
+  if (fake()) { const m = await fake().message(provider, id); if (!m) throw new HttpError(404, "Not found", "NOT_FOUND"); return m; }
   const token = await accessToken(acct, provider);
   if (provider === "google") return gmailMessage(await getJSON(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(id)}?format=full`, token));
   const m = await getJSON(`https://graph.microsoft.com/v1.0/me/messages/${encodeURIComponent(id)}?$select=id,subject,from,receivedDateTime,bodyPreview,hasAttachments,body`, token);
@@ -116,6 +119,7 @@ export async function message(acct, provider, id) {
   return graphMessage(m, atts);
 }
 export async function attachment(acct, provider, messageId, attId) {
+  if (fake()) return Buffer.from(await fake().attachment(provider, messageId, attId));
   const token = await accessToken(acct, provider);
   if (provider === "google") { const j = await getJSON(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(messageId)}/attachments/${encodeURIComponent(attId)}`, token); return b64url(j.data); }
   const r = await fetch(`https://graph.microsoft.com/v1.0/me/messages/${encodeURIComponent(messageId)}/attachments/${encodeURIComponent(attId)}/$value`, { headers: { authorization: "Bearer " + token }, signal: AbortSignal.timeout(15000) });
