@@ -165,7 +165,7 @@ export async function handle(body, { origin = "https://hommely.co" } = {}) {
     case "emailScan": {
       if (!mail.PROVIDERS[body.provider]) throw E(400, "BAD_REQUEST", lang);
       if (!(process.env.HOMFETTI_MEMORY && globalThis.__passportFakeMail) && !(await getToken(acct, body.provider).catch(() => null))) throw E(409, "EMAIL_NOT_CONNECTED", lang);
-      await counter(acct, "scan", 6, lang);
+      await counter(acct, "scan", 90, lang); // one full check of a mailbox is many short calls
       const found = await scanMailbox(acct, body.provider, body.months);
       const { vault } = await change(acct, (v) => { audit(v, "emailScan", body.provider); });
       return { ...found, inbox: vault.inbox };
@@ -187,6 +187,7 @@ export async function handle(body, { origin = "https://hommely.co" } = {}) {
   }
 }
 // ---------- email check ----------
+const INBOX_MAX = 600;
 const newInboxId = () => M.newId();
 // Best matching belonging for a finding, by order number, model, brand, seller and date. Only a suggestion.
 function suggestItem(vault, m) {
@@ -200,7 +201,9 @@ function toInbox(vault, m, f, source) {
 export async function scanMailbox(acct, provider, months, { perQuery = 10 } = {}) {
   const { vault } = await loadVault(acct);
   const known = new Set([...(vault.inbox || []).map((x) => x.messageId), ...vault.document.map((d) => d.source?.messageId).filter(Boolean), ...((vault.mailSeen || {})[provider] || [])]);
-  const lists = await Promise.all(scanQueries(months).map((q) => mail.search(acct, provider, q, perQuery, known).catch((e) => { if (e.code === "EMAIL_NOT_CONNECTED") throw e; return []; })));
+  let failed = null; const queries = scanQueries(months);
+  const lists = await Promise.all(queries.map((q) => mail.search(acct, provider, q, perQuery, known).catch((e) => { if (e.code === "EMAIL_NOT_CONNECTED") throw e; failed = (failed || []).concat(e); return []; })));
+  if (failed?.length === queries.length) throw failed[0];
   const seen = new Set(), msgs = [];
   for (const l of lists) for (const m of l) if (!seen.has(m.id)) { seen.add(m.id); msgs.push(m); }
   let added = 0;
@@ -214,8 +217,8 @@ export async function scanMailbox(acct, provider, months, { perQuery = 10 } = {}
       if (!f) continue;
       v.inbox.push(toInbox(v, m, f, { provider, messageId: m.id })); added++;
     }
-    v.mailSeen[provider] = ms.slice(-2000);
-    v.inbox = v.inbox.slice(-200);
+    v.mailSeen[provider] = ms.slice(-6000);
+    v.inbox = v.inbox.slice(-INBOX_MAX);
   });
   return { searched: msgs.length, added };
 }
@@ -229,7 +232,7 @@ export async function addEmailFile(acct, bytes, lang) {
   const { vault, out } = await change(acct, (v) => {
     v.inbox = v.inbox || [];
     const x = toInbox(v, m, f, { provider: "upload", fileId });
-    v.inbox.push(x); v.inbox = v.inbox.slice(-200); audit(v, "emailFile");
+    v.inbox.push(x); v.inbox = v.inbox.slice(-INBOX_MAX); audit(v, "emailFile");
     return x;
   }).catch(async (e) => { await deleteFile(acct, fileId); throw e; });
   return { finding: out, inbox: vault.inbox };

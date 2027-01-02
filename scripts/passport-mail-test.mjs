@@ -133,4 +133,30 @@ const fakeBox = globalThis.__passportFakeMail; delete globalThis.__passportFakeM
 await assert.rejects(api(A, { op: "emailScan", provider: "microsoft" }), (e) => e.code === "EMAIL_NOT_CONNECTED"); ok("scan refuses without a connection");
 globalThis.__passportFakeMail = fakeBox;
 
+
+// ---------- the whole mailbox, a few dozen emails at a time ----------
+{
+  const W = person(), prev = globalThis.__passportFakeMail;
+  const many = Array.from({ length: 95 }, (_, i) => ({ id: "bulk" + i, from: "Best Buy <orders@bestbuy.ca>", subject: `Your order confirmation #BB-${1000 + i}`, date: "2026-10-01T10:00:00.000Z", text: `Thanks for your order. Order number: BB-${1000 + i}. Order total: $${20 + i}.99 CAD`, attachments: [] }));
+  globalThis.__passportFakeMail = { search: async () => many, message: async (_, id) => many.find((m) => m.id === id), attachment: async () => Buffer.alloc(0) };
+  const { putToken } = await import("../netlify/lib/passport-store.mjs"); await putToken(W.acct, "google", { access: "x", exp: Date.now() + 1e7 });
+  let searched = 0, rounds = 0, last;
+  do { last = await api(W, { op: "emailScan", provider: "google", months: 240 }); searched += last.searched; rounds++; } while (last.searched && rounds < 30);
+  assert.equal(searched, 95); assert.equal(last.inbox.length, 95); ok("every matching email is found, once");
+  globalThis.__passportFakeMail = prev;
+}
+// The real Gmail and Outlook calls page past emails that were already checked.
+{
+  const { search } = await import("../netlify/lib/passport-mail.mjs"), { putToken } = await import("../netlify/lib/passport-store.mjs");
+  const P = person(), fakeMail = globalThis.__passportFakeMail, realFetch = globalThis.fetch; globalThis.__passportFakeMail = null;
+  for (const p of ["google", "microsoft"]) await putToken(P.acct, p, { access: "x", exp: Date.now() + 1e7 });
+  globalThis.fetch = async (u) => {
+    const x = new URL(u), page = Number(x.searchParams.get("pageToken") || x.searchParams.get("pg") || 0), json = (o) => new Response(JSON.stringify(o));
+    const ids = Array.from({ length: 5 }, (_, i) => ({ id: `m${page * 5 + i}`, receivedDateTime: "2026-10-01T00:00:00Z" })), id = x.pathname.split("/messages/")[1];
+    if (id) return json({ id, internalDate: "1790000000000", payload: { headers: [{ name: "Subject", value: "Order " + id }] }, subject: "Order " + id, body: { contentType: "text", content: "x" } });
+    return x.hostname.startsWith("gmail") ? json({ messages: ids, ...(page < 3 ? { nextPageToken: String(page + 1) } : {}) }) : json({ value: ids, ...(page < 3 ? { "@odata.nextLink": "https://graph.microsoft.com/v1.0/me/messages?pg=" + (page + 1) } : {}) });
+  };
+  try { for (const p of ["google", "microsoft"]) { const got = await search(P.acct, p, { gmail: "q", outlook: '"q"' }, 6, new Set(["m0", "m1", "m2", "m3", "m4", "m5", "m6"])); assert.deepEqual(got.map((m) => m.id), ["m7", "m8", "m9", "m10", "m11", "m12"]); ok(p + " pages past known emails"); } }
+  finally { globalThis.fetch = realFetch; globalThis.__passportFakeMail = fakeMail; }
+}
 console.log(`passport email check: ${pass} checks ok`);

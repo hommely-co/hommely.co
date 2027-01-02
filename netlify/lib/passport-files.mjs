@@ -22,7 +22,9 @@ export function checkFile(buf, { declared = "" } = {}) {
   if (b.length > MAX_BYTES) throw new HttpError(413, "That file is too big. The limit is 4 MB. Try a photo instead of a scan, or split the PDF.", "TOO_BIG");
   const mime = sniff(b);
   if (!mime) throw new HttpError(415, "Only photos (JPEG, PNG, WebP, HEIC) and PDF files can be added.");
-  if (declared && declared !== mime && !(declared === "image/jpg" && mime === "image/jpeg") && !(declared === "image/heif" && mime === "image/heic")) throw new HttpError(415, "That file isn't what its name says. Only photos and PDFs can be added.", "FILE_TYPE");
+  // Phones often mislabel photos (a WebP or HEIC called .jpg). What the bytes say counts, so a photo is still a photo.
+  const photos = declared.startsWith("image/") && mime.startsWith("image/");
+  if (declared && !photos && declared !== mime && !(declared === "image/jpg" && mime === "image/jpeg") && !(declared === "image/heif" && mime === "image/heic")) throw new HttpError(415, "That file isn't what its name says. Only photos and PDFs can be added.", "FILE_TYPE");
   let pages = 0;
   if (mime === "application/pdf") {
     const s = b.toString("latin1");
