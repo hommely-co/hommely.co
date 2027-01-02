@@ -8,6 +8,7 @@ import { searchTerms } from "./lib/match.mjs";
 import { T } from "./i18n.mjs";
 import { PLANS } from "./lib/plans.mjs";
 import { mailCheck } from "./mailcheck.mjs";
+import { findPros } from "./pros.mjs";
 
 const SK = "hommely-passport-session-v1", LK = "hommely-passport-lang";
 const S = { session: null, vault: null, status: null, email: null, lang: "en", busy: false, links: new Map(), review: null, wiz: null, found: null, queue: [] };
@@ -227,6 +228,7 @@ function vOverview() {
   <div class="grid2"><section class="card"><h2>${t("ov.attention")}</h2>${a.now.length ? `<div class="atts">${a.now.join("")}</div>` : `<p class="muted">${t("ov.nothing")}</p>`}<h2 class="mt">${t("ov.upcoming")}</h2>${a.soon.length ? `<div class="atts">${a.soon.join("")}</div>` : `<p class="muted">${t("none")}</p>`}</section>
   <section class="card"><h2>${t("ov.recent")}</h2><div class="list">${recent.map(itemRow).join("") || `<p class="muted">${t("none")}</p>`}</div>${v.inbox?.length ? `<a class="btn ghost" href="#/email">${icon("receipt")} ${t("docs.inbox")} (${v.inbox.length})</a>` : ""}</section></div>
   <a class="card service" href="#/email">${icon("search")}<span><b>${t("mc.ovTitle")}</b><small>${t("mc.ovLead")}</small></span></a>
+  <a class="card service" href="#/pros">${icon("wrench")}<span><b>${t("pros.ovTitle")}</b><small>${t("pros.ovLead")}</small></span></a>
   <section class="knook card"><img src="/passport/img/nook.svg" alt="" width="70" height="70"><div><h2>${t("it.wrong")}?</h2><p class="muted">${t("cl.lead")}</p></div><a class="btn pri" href="#/wrong">${icon("alert")} ${t("it.wrong")}</a></section>`);
 }
 function itemRow(i) {
@@ -338,7 +340,8 @@ const PANELS = {
     for (const p of V().protection.filter((p) => p.itemIds.includes(it.id))) for (const c of p.contacts) rows.push({ label: t("call.manufacturer"), ...c });
     for (const task of V().task.filter((x) => x.itemId === it.id && x.provider)) rows.push({ label: t("call.provider") + " · " + task.title, ...task.provider });
     return `<h1>${t("call.title")}</h1><p class="lead">${t("call.lead")}</p><ul class="cards">${rows.map((c) => `<li class="card"><small class="muted">${esc(c.label || "")}</small><b>${esc(c.name || "")}</b>${c.note ? `<p>${esc(c.note)}</p>` : ""}<p class="${c.verifiedAt && c.source ? "ok" : "hint"}">${c.verifiedAt && c.source ? t("call.verified", { d: fmtDate(c.verifiedAt), s: esc(c.source) }) : c.phone || c.url ? t("call.unverified") : ""}</p><div class="row">${c.phone ? `<a class="btn pri sm" href="tel:${esc(c.phone.replace(/[^\d+]/g, ""))}">${icon("phone")} ${t("call.callBtn")} ${esc(c.phone)}</a>` : ""}${c.url ? `<a class="btn ghost sm" href="${esc(c.url)}" target="_blank" rel="noopener">${t("call.site")}</a>` : ""}${c.email ? `<a class="btn ghost sm" href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ""}</div></li>`).join("") || `<li class="muted">${t("call.none")}</li>`}</ul>
-    <details class="card"><summary><h2>${t("call.add")}</h2></summary><form data-form="contact" data-id="${it.id}" class="stack">${inp("label", t("f.label"), "", "text", `placeholder="${esc(t("call.manufacturer"))}"`)}${inp("name", t("f.name"))}<div class="two">${inp("phone", t("f.phone"), "", "tel")}${inp("url", t("f.website"), "", "url", 'placeholder="https://"')}</div><div class="two">${inp("source", t("f.source"), "", "url", 'placeholder="https://"')}${inp("verifiedAt", t("f.verifiedAt"), "", "date")}</div><button class="btn pri">${t("save")}</button></form></details>`;
+    <details class="card"><summary><h2>${t("call.add")}</h2></summary><form data-form="contact" data-id="${it.id}" class="stack">${inp("label", t("f.label"), "", "text", `placeholder="${esc(t("call.manufacturer"))}"`)}${inp("name", t("f.name"))}<div class="two">${inp("phone", t("f.phone"), "", "tel")}${inp("url", t("f.website"), "", "url", 'placeholder="https://"')}</div><div class="two">${inp("source", t("f.source"), "", "url", 'placeholder="https://"')}${inp("verifiedAt", t("f.verifiedAt"), "", "date")}</div><button class="btn pri">${t("save")}</button></form></details>
+    <a class="card service" href="#/pros?item=${it.id}">${icon("search")}<span><b>${t("pros.ovTitle")}</b><small>${t("pros.ovLead")}</small></span></a>`;
   },
   repair(it) {
     const day = todayStr(), prot = M.protectionsFor(V(), [it.id], day).filter((x) => x.on === "active" || x.on === "unconfirmed" || x.on === "unknown");
@@ -351,7 +354,7 @@ const PANELS = {
     <section class="card"><h2>${t("rep.protection")}</h2>${prot.length ? `<ul>${prot.map((x) => `<li>${esc(x.kind === "policy" ? x.rec.insurer : t("pk." + x.rec.kind) + " · " + x.rec.provider)} — ${t("prot.result." + x.on)}</li>`).join("")}</ul>` : `<p class="muted">${t("rep.noProt")}</p>`}</section>
     <section class="card"><h2>${t("rep.recalls")}</h2><p class="muted">${t("rep.recallsLead")}</p><ul><li><a href="https://recalls-rappels.canada.ca/en/search/site?search_api_fulltext=${q}" target="_blank" rel="noopener">${t("rep.recallCa")}</a></li><li><a href="https://www.cpsc.gov/Recalls" target="_blank" rel="noopener">${t("rep.recallUs")}</a></li></ul></section>
     <section class="card"><h2>${t("rep.goodwill")}</h2><p class="muted">${t("rep.goodwillLead")}</p><textarea class="copybox" rows="5" id="gw">${esc(goodwill)}</textarea><button class="btn ghost sm" data-act="copy" data-target="gw">${t("cl.copy")}</button></section>
-    <section class="card"><h2>${t("rep.routes")}</h2><p class="muted">${t("rep.routesLead")}</p><a class="btn ghost sm" href="#/item/${it.id}/call">${icon("phone")} ${t("it.call")}</a></section>
+    <section class="card"><h2>${t("rep.routes")}</h2><p class="muted">${t("rep.routesLead")}</p><a class="btn ghost sm" href="#/item/${it.id}/call">${icon("phone")} ${t("it.call")}</a> <a class="btn ghost sm" href="#/pros?item=${it.id}">${icon("search")} ${t("pros.title")}</a></section>
     <section class="card"><h2>${t("rep.parts")}</h2><p class="hint">${t("rep.safety")}</p><ul class="cards">${it.parts.map((p) => `<li class="card"><b>${esc(p.name)}</b> ${p.partNo ? "· " + esc(p.partNo) : ""}<p class="${p.verified ? "ok" : "hint"}">${p.verified ? t("rep.verified", { s: esc(p.source), r: esc(p.region || "—"), d: fmtDate(p.verifiedAt) }) : t("rep.unverifiedPart")}</p><p>${t("rep.ur." + p.userReplaceable)}</p>${p.price ? `<p>${money(p.price)} · ${p.priceKind === "quote" ? t("rep.quoted") : t("rep.estimated")}</p>` : ""}</li>`).join("")}</ul>
     <details><summary>${t("rep.addPart")}</summary><form data-form="part" data-id="${it.id}" class="stack">${inp("name", t("f.name"), "", "text", "required")}<div class="two">${inp("partNo", t("rep.partNo"))}${inp("region", t("rep.region"))}</div><div class="two">${inp("source", t("f.source"), "", "url", 'placeholder="https://"')}${inp("verifiedAt", t("f.verifiedAt"), "", "date")}</div><label class="check"><input type="checkbox" name="verified"> ${t("rep.compat")}: ${esc(it.model || "—")}</label><label class="fld"><span>${t("rep.userRepl")}</span>${sel("userReplaceable", ["unknown", "yes", "no"].map((k) => [k, t("rep.ur." + k)]), "unknown")}</label><div class="two">${inp("amount", t("f.price"), "", "number", 'step="0.01" min="0"')}${sel("priceKind", [["estimate", t("rep.estimated")], ["quote", t("rep.quoted")]], "estimate")}</div><button class="btn pri">${t("save")}</button></form></details></section>
     <section class="card"><h2>${t("rep.compare")}</h2><form data-form="compare" data-id="${it.id}" class="stack"><label class="fld"><span>${t("f.currency")}</span>${sel("cur", curOpts(), r.cur)}</label><h3>${t("rep.repairCosts")}</h3>${Object.keys(r.lines).map((k) => `<div class="two">${inp("l_" + k, t("rep.lines." + k), r.lines[k].a, "number", 'step="0.01" min="0"')}${sel("k_" + k, [["estimate", t("rep.estimated")], ["quote", t("rep.quoted")]], r.lines[k].k)}</div>`).join("")}<h3>${t("rep.replaceCost")}</h3><div class="two">${inp("replace", t("rep.replaceCost"), r.replace.a, "number", 'step="0.01" min="0"')}${sel("k_replace", [["estimate", t("rep.estimated")], ["quote", t("rep.quoted")]], r.replace.k)}</div><button class="btn ghost">${t("confirm")}</button></form>
@@ -668,7 +671,7 @@ async function render() {
   }
   if (!S.vault.profile.onboarded) { app.innerHTML = vOnboard(); return; }
   const { parts, q } = route(), [a, b, c] = parts;
-  const views = { "": () => vOverview(), belongings: () => vBelongings(q), item: () => vItem(b, c, q), properties: () => vProperties(), property: () => vProperty(b, c), documents: () => vDocuments(), insurance: () => vInsurance(), policy: () => vPolicy(b, q), reminders: () => vReminders(), claims: () => vClaims(), claim: () => vClaim(b), wrong: () => vWrong(q), review: () => vReview(b), settings: () => vSettings(q), email: () => MC.view(q) };
+  const views = { "": () => vOverview(), belongings: () => vBelongings(q), item: () => vItem(b, c, q), properties: () => vProperties(), property: () => vProperty(b, c), documents: () => vDocuments(), insurance: () => vInsurance(), policy: () => vPolicy(b, q), reminders: () => vReminders(), claims: () => vClaims(), claim: () => vClaim(b), wrong: () => vWrong(q), review: () => vReview(b), settings: () => vSettings(q), email: () => MC.view(q), pros: () => PR.view(q) };
   const html = (views[a || ""] || views[""])();
   if (html) { app.innerHTML = html; fillThumbs(app); const h = $("#main h1"); if (h && !render.first) h.setAttribute("tabindex", "-1"); }
   render.first = false;
@@ -856,6 +859,8 @@ const FORM = {
 };
 
 const MC = mailCheck({ S, t, esc, icon, shell, head, chip, sel, api, toast, busy, render, fmtDate, pick, go });
+const PR = findPros({ S, t, esc, icon, shell, head, chip, sel, api, toast, busy, render, go, save });
+Object.assign(ACT, PR.ACT); Object.assign(FORM, PR.FORM); Object.assign(CHANGE, PR.CHANGE);
 Object.assign(ACT, MC.ACT); Object.assign(FORM, MC.FORM); Object.assign(CHANGE, MC.CHANGE);
 document.addEventListener("click", (ev) => {
   const el = ev.target.closest("[data-act]"); if (!el || el.tagName === "SELECT" || el.tagName === "INPUT") return;

@@ -8,6 +8,12 @@ import { join, extname, normalize } from "node:path";
 const root = new URL("../site/", import.meta.url).pathname, port = Number(process.argv[2]) || 8787;
 const codes = new Map(), log = console.log;
 console.log = (...a) => { if (a[0] === "code for") codes.set(a[1], a[2]); log(...a); };
+// With PASSPORT_DEV_FAKE_PLACES=1, "Find a pro nearby" returns clearly synthetic sample businesses (local only).
+if (process.env.PASSPORT_DEV_FAKE_PLACES) globalThis.__passportFakePlaces = async (q) => [
+  { id: "s1", name: "Sample Repairs A (synthetic)", rating: 4.9, count: 4, address: "Sample area", maps: "https://maps.google.com/?cid=1" },
+  { id: "s2", name: "Sample Repairs B (synthetic)", rating: 4.7, count: 240, address: "Sample area", maps: "https://maps.google.com/?cid=2", phone: "+1 555 0100", website: "https://example.com" },
+  { id: "s3", name: "Sample Repairs C (synthetic)", rating: null, count: 0, address: "Sample area", maps: "https://maps.google.com/?cid=3" },
+];
 if (process.env.PASSPORT_DEV_FAKE_AI) {
   const fake = http.createServer(async (req, res) => {
     let b = ""; for await (const c of req) b += c;
