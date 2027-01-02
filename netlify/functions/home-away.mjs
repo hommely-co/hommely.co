@@ -35,7 +35,7 @@ async function change(k,make,fn){
  throw {code:409,message:"Another update is in progress. Try again."};
 }
 function summary(x){return {id:x.id,name:x.name,city:x.city,country:x.country,currency:x.currency,created:x.created};}
-function safeReport(x){return {id:x.id,propertyId:x.propertyId,invitationId:x.invitationId,subject:x.subject,work:x.work,amount:x.amount,currency:x.currency,status:x.status,notes:x.notes,completedOn:x.completedOn,submittedAt:x.submittedAt,hasReceipt:!!x.receiptId,receiptName:x.receiptName||""};}
+function safeReport(x){return {id:x.id,propertyId:x.propertyId,invitationId:x.invitationId,subject:x.subject,work:x.work,amount:x.amount,currency:x.currency,status:x.status,notes:x.notes,completedOn:x.completedOn,submittedAt:x.submittedAt,hasReceipt:!!x.receiptId,receiptName:x.receiptName||"",decision:x.decision||"unreviewed"};}
 function validReceipt(r){
  if(r==null)return null;
  const mime=text(r.mime,80),name=text(r.name,120);
@@ -123,6 +123,14 @@ export default async req=>{
    const origin=new URL(req.url).origin,link=origin+"/home-away/?invite="+encodeURIComponent(code);
    const sent=await mail(email,link,h.name,language);
    return answer(200,{inviteId,link,sent,expires:expiry,currency:h.currency});
+  }
+  if(b.op==="decide"){
+   const id=text(b.reportId,80),decision=text(b.decision,30);
+   if(!idOk(id)||!["approved","rejected"].includes(decision))throw {code:400,message:"Invalid approval request."};
+   const key="report/"+account+"/"+id,existing=await read(key);
+   if(!existing)throw {code:404,message:"Report not found."};
+   const {data}=await change(key,()=>existing,x=>{x.decision=decision;x.decidedAt=new Date().toISOString();});
+   return answer(200,{report:safeReport(data)});
   }
   if(b.op==="receipt"){
    const id=text(b.reportId,80);if(!idOk(id))throw {code:404,message:"Report not found."};
