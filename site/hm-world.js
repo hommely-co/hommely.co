@@ -17,20 +17,20 @@
 
   var SAY = es ? {
     welcome: ["¡Hola, soy Spark!", "Bienvenido a Hommely. Creamos herramientas y soluciones para tu hogar y tu familia. Toca a cualquiera de nosotros.", null, null],
-    spark: ["Spark, tu guía", "Hommely crea herramientas y soluciones: Estrena tu Casa, Home Passport y Hommely Abroad. Están en desarrollo.", "Ver herramientas y soluciones", "#hw-products"],
+    spark: ["Spark, de Estrena tu Casa", "¿Te mudas? Estrena tu Casa te ayudará a planear la mudanza y montar tu nuevo hogar. Todavía está en desarrollo.", "Ver Estrena tu Casa", "#hw-products"],
     pip: ["Pip, de Homfetti", "Homfetti es la app de celebraciones de Hommely: invitaciones, juegos, cartas de voz y amigo secreto. Empezar es gratis.", "Abrir la app Homfetti", "https://hommely.co/homfetti/"],
     env: ["¡Una carta para ti!", "En Homfetti puedes grabar tu voz y enviarla como una carta que suena al abrirla.", "Enviar una carta", "https://hommely.co/homfetti/#/letters"],
     flit: ["Flit, el explorador", "¿Vives entre países? Hommely Abroad te ayudará a administrar un hogar a distancia. Todavía está en desarrollo.", "Ver Hommely Abroad", "#hw-products"],
-    nook: ["Nook, de Knook Hub", "Knook Hub es la app de Hommely para encontrar proveedores independientes de servicios para el hogar.", "Abrir la app Knook Hub", "https://hommelyhub.com/es/"],
+    nook: ["Nook, de Home Passport", "Guarda tus cosas, recibos y garantías en Home Passport. Knook Hub te ayuda con mantenimiento, reparaciones y reclamos.", "Abrir Home Passport", "https://hommely.co/pasaporte"],
     lamp: ["Mucho mejor.", "Una buena luz cambia una habitación. Hay más ideas en la revista.", "Leer la revista", "https://hommely.co/guides"],
     pause: "Pausar animación", play: "Reanudar animación", close: "Cerrar", hint: "Toca a los personajes",
   } : {
     welcome: ["Hi, I'm Spark!", "Welcome to Hommely. We make tools and solutions for home and family. Tap any of us to explore.", null, null],
-    spark: ["Spark, your guide", "Hommely makes tools and solutions: the Move-In Kit, Home Passport and Hommely Abroad. They're in development.", "See Tools & Solutions", "#hw-products"],
+    spark: ["Spark, from the Move-In Kit", "Moving soon? The Move-In Kit will help you plan the move and set up your new home. It's still in development.", "See the Move-In Kit", "#hw-products"],
     pip: ["Pip, from Homfetti", "Homfetti is Hommely's celebration app: invitations, games, Voice Letters and Secret Santa. Free to start.", "Open the Homfetti app", "https://hommely.co/homfetti/"],
     env: ["A letter for you!", "With Homfetti you can record your voice and send it as a letter that plays when it's opened.", "Send a letter", "https://hommely.co/homfetti/#/letters"],
     flit: ["Flit, the explorer", "Living between countries? Hommely Abroad will help you run a home from far away. It's still in development.", "See Hommely Abroad", "#hw-products"],
-    nook: ["Nook, from Knook Hub", "Knook Hub is Hommely's marketplace app for independent home service providers.", "Open the Knook Hub app", "https://hommelyhub.com/en/"],
+    nook: ["Nook, from Home Passport", "Keep your belongings, receipts and warranties together in Home Passport. Knook Hub helps with maintenance, repairs and claims.", "Open Home Passport", "https://hommely.co/passport/"],
     lamp: ["Much better.", "Good light changes a room. There are more ideas in the magazine.", "Read the magazine", "https://hommely.co/guides"],
     pause: "Pause animation", play: "Play animation", close: "Close", hint: "Tap the characters",
   };
