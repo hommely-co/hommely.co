@@ -89,4 +89,6 @@ modal.addEventListener("click",event=>{if(event.target===modal)modal.hidden=true
 document.addEventListener("keydown",event=>{if(event.key==="Escape")modal.hidden=true});
 document.getElementById("lang")?.addEventListener("click",()=>setTimeout(()=>{header();if(!modal.hidden)auth?signed():signin()},40));
 header();if(auth)fetchCloud();
+// Links from hommely.co/signin open the sign-in window straight away.
+if(!auth&&(/[?&]signin=1/.test(location.search)||location.hash==="#signin"))trigger.click();
 })();

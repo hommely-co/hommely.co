@@ -14,6 +14,8 @@
 a{color:inherit}.wrap{width:min(1080px,100% - 32px);margin-inline:auto}
 .top{background:var(--slate-d);color:#fff}.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:10px}
 .top img{height:34px;display:block}.top nav{display:flex;gap:6px;align-items:center}
+.top nav a.signin{background:var(--gold-l);color:var(--slate-d);border-color:var(--gold-l)}
+.app .si{font-weight:700;font-size:.9rem;color:var(--olive-d)}
 .top nav a,.top button{font:600 .88rem var(--body);color:#fff;text-decoration:none;padding:7px 12px;border-radius:999px;background:none;border:1px solid rgba(255,255,255,.3);cursor:pointer}
 header.hero{padding:clamp(32px,6vw,64px) 0 10px;text-align:center}
 .eyebrow{font-size:.76rem;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--olive-d)}
@@ -40,7 +42,7 @@ h1 em{color:#5f6b47}.lead{color:var(--muted);max-width:56ch;margin:16px auto 0;f
 [data-l="es"] .en,[data-l="en"] .es{display:none!important}
 </style></head>
 <body data-l="en">
-<div class="top"><div class="wrap"><a href="/" aria-label="Hommely home"><img src="/hommely-logo.png" alt="Hommely"></a><nav><a href="/"><span class="en">Home</span><span class="es">Inicio</span></a><button type="button" id="lang"><span class="en">Español</span><span class="es">English</span></button></nav></div></div>
+<div class="top"><div class="wrap"><a href="/" aria-label="Hommely home"><img src="/hommely-logo.png" alt="Hommely"></a><nav><a href="/"><span class="en">Home</span><span class="es">Inicio</span></a><a class="signin" href="/signin"><span class="en">Sign in</span><span class="es">Iniciar sesión</span></a><button type="button" id="lang"><span class="en">Español</span><span class="es">English</span></button></nav></div></div>
 <main class="wrap">
 <header class="hero">
 <p class="eyebrow"><span class="en">Hommely apps</span><span class="es">Apps de Hommely</span></p>
@@ -56,6 +58,7 @@ h1 em{color:#5f6b47}.lead{color:var(--muted);max-width:56ch;margin:16px auto 0;f
 <ul><li><span class="en">Receipts, warranties and policies with each item</span><span class="es">Recibos, garantías y pólizas con cada cosa</span></li><li><span class="en">Knook Hub: maintenance, claims, repairs, parts and replacement</span><span class="es">Knook Hub: mantenimiento, reclamos, reparaciones, repuestos y reemplazo</span></li><li><span class="en">Sign in with a code sent to your email</span><span class="es">Entras con un código que llega a tu correo</span></li></ul>
 <span class="addr">hommely.co/passport</span>
 <div class="go"><a class="btn" href="/passport/"><span class="en">Open app</span><span class="es">Abrir app</span></a><a class="btn ghost" href="/passport/?install=1"><span class="en">Install</span><span class="es">Instalar</span></a></div>
+<a class="si" href="/passport/#signin"><span class="en">Already have an account? Sign in</span><span class="es">¿Ya tienes cuenta? Inicia sesión</span></a>
 </article>
 
 <article class="app" id="homfetti">
@@ -65,6 +68,7 @@ h1 em{color:#5f6b47}.lead{color:var(--muted);max-width:56ch;margin:16px auto 0;f
 <ul><li><span class="en">Free to start</span><span class="es">Gratis para empezar</span></li><li><span class="en">Invite family with a link</span><span class="es">Invita a tu familia con un enlace</span></li><li><span class="en">Sign in with a code sent to your email</span><span class="es">Entras con un código que llega a tu correo</span></li></ul>
 <span class="addr">hommely.co/homfetti</span>
 <div class="go"><a class="btn" href="/homfetti/"><span class="en">Open app</span><span class="es">Abrir app</span></a><a class="btn ghost" href="/homfetti/?install=1"><span class="en">Install</span><span class="es">Instalar</span></a></div>
+<a class="si" href="/homfetti/#/me"><span class="en">Already have an account? Sign in</span><span class="es">¿Ya tienes cuenta? Inicia sesión</span></a>
 </article>
 
 <article class="app" id="move-in">
@@ -74,6 +78,7 @@ h1 em{color:#5f6b47}.lead{color:var(--muted);max-width:56ch;margin:16px auto 0;f
 <ul><li><span class="en">A plan built around your dates</span><span class="es">Un plan según tus fechas</span></li><li><span class="en">Photo of a shelf becomes a packing list</span><span class="es">Una foto de un estante se vuelve una lista de empaque</span></li><li><span class="en">Sign in to keep your move on every device</span><span class="es">Entra para ver tu mudanza en todos tus dispositivos</span></li></ul>
 <span class="addr">hommely.co/move-in</span>
 <div class="go"><a class="btn" href="/estrena-tu-casa/"><span class="en">Open app</span><span class="es">Abrir app</span></a><a class="btn ghost" href="/estrena-tu-casa/?install=1"><span class="en">Install</span><span class="es">Instalar</span></a></div>
+<a class="si" href="/estrena-tu-casa/?signin=1"><span class="en">Already have an account? Sign in</span><span class="es">¿Ya tienes cuenta? Inicia sesión</span></a>
 </article>
 
 <article class="app soon" id="abroad">

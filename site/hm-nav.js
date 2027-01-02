@@ -6,6 +6,19 @@
   var bar = document.querySelector(".topbar"), nav = document.getElementById("hm-nav"), btn = bar && bar.querySelector(".hm-burger");
   if (!bar || !nav || !btn) return;
   var wrap = bar.querySelector(".wrap"), brand = bar.querySelector(".brand");
+  // "Sign in" on every page: opens hommely.co/signin, where the customer picks the app to sign in to.
+  if (!nav.querySelector(".hm-signin")) {
+    var es = /^es/i.test(document.documentElement.lang || "");
+    var st = document.createElement("style");
+    st.textContent = ".nav a.hm-signin{background:#e2cfa2;color:#2b3a45;font-weight:700;margin-left:6px}.nav a.hm-signin:hover,.nav a.hm-signin:focus-visible{background:#fff;color:#2b3a45}.hm-signin-c{display:none}.topbar.hm-compact .nav a.hm-signin{display:none}.topbar.hm-compact .hm-signin-c{display:inline-flex;align-items:center;order:2;white-space:nowrap;text-decoration:none;font-weight:700;font-size:.9rem;padding:8px 14px;border-radius:999px;background:#e2cfa2;color:#2b3a45;margin:0 4px}";
+    document.head.appendChild(st);
+    var si = document.createElement("a");
+    si.className = "hm-signin"; si.target = "_top"; si.href = es ? "/signin?lang=es" : "/signin";
+    si.textContent = es ? "Iniciar sesión" : "Sign in";
+    if (location.pathname.replace(/\/$/, "") === "/signin") si.setAttribute("aria-current", "page");
+    nav.appendChild(si);
+    var sc = si.cloneNode(true); sc.className = "hm-signin-c"; if (es) sc.textContent = "Entrar"; wrap.insertBefore(sc, btn); // phones: always visible next to Menu
+  }
   // Lay the bar out in full, check it, and fall back to the Menu button if anything wraps or touches the logo.
   // All of this happens before the browser paints, so there's no flicker.
   function fit() {

@@ -64,7 +64,7 @@ function safeId(){return String(Date.now())+String(Math.floor(Math.random()*1000
 function money(n){return new Intl.NumberFormat(state.lang==='es'?'es-ES':'en-CA',{style:'currency',currency:state.profile.currency||'CAD',maximumFractionDigits:2}).format(Number(n)||0)}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));window.dispatchEvent(new Event('moveInLocalChange'))}catch(e){toast('Unable to save on this device.')} }
 function toast(s){var el=$('#toast');el.textContent=s;el.hidden=false;clearTimeout(window.hToast);window.hToast=setTimeout(function(){el.hidden=true},2200)}
-function nav(tab){active=tab;$$('[data-panel]').forEach(function(el){el.hidden=el.dataset.panel!==tab});$$('[data-tab]').forEach(function(el){if(el.dataset.tab===tab){el.setAttribute('aria-current','page')}else{el.removeAttribute('aria-current')}});render();if(window.innerWidth<801){document.querySelector('main').scrollIntoView({block:'start',behavior:'smooth'})}}
+function nav(tab,quiet){active=tab;$$('[data-panel]').forEach(function(el){el.hidden=el.dataset.panel!==tab});$$('[data-tab]').forEach(function(el){if(el.dataset.tab===tab){el.setAttribute('aria-current','page')}else{el.removeAttribute('aria-current')}});render();if(!quiet&&window.innerWidth<801){document.querySelector('main').scrollIntoView({block:'start',behavior:'smooth'})}}
 function translate(){document.documentElement.lang=state.lang;$$('[data-t]').forEach(function(el){var k=el.dataset.t;if(d()[k])el.textContent=d()[k]});$$('[data-ph]').forEach(function(el){el.placeholder=d()[el.dataset.ph]||''});$('#lang').textContent=state.lang==='es'?'English':'Español';render();persist()}
 function initializeRooms(){if(state.rooms.length)return;d().roomsDefault.forEach(function(n,i){state.rooms.push({id:'default-'+i,name:n,ready:false})})}
 function fill(){var p=state.profile;['name','date','country','homeType','situation','people','budget','currency'].forEach(function(k){$('#'+k).value=p[k]==null?'':p[k]})}
@@ -85,7 +85,7 @@ $('#purchaseForm').onsubmit=function(e){e.preventDefault();var f=e.target, item=
 $('#purchaseList').onclick=function(e){var a=e.target.closest('button');if(!a)return;var t=a.dataset.purchaseToggle,r=a.dataset.purchaseDelete;if(t){var item=state.purchases.find(function(x){return x.id===t});if(item)item.delivered=!item.delivered}if(r){state.purchases=state.purchases.filter(function(x){return x.id!==r})}persist();renderPurchases();renderSummary()};
 $('#export').onclick=function(){var blob=new Blob([JSON.stringify({product:'Hommely Move-In Kit',version:1,exportedAt:new Date().toISOString(),plan:state},null,2)],{type:'application/json'});var url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='hommely-move-in-kit.json';a.click();setTimeout(function(){URL.revokeObjectURL(url)},2000)};
 $('#reset').onclick=function(){if(!confirm(d().confirmClear))return;var lang=state.lang;state=initial();state.lang=lang;persist();fill();translate();nav('setup')};
-fill();translate();nav('setup');
+fill();translate();nav('setup',true); // opening the app: stay at the top so the header and Sign in show
 })();
 </script>
 <script src="packing.js" defer></script>

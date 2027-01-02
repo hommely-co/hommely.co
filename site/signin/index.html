@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en-CA"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light only">
+<title>Sign in | Hommely</title>
+<meta name="description" content="Sign in to your Hommely apps: Home Passport, Homfetti and the Move-In Kit. One email, a 6-digit code, no password.">
+<link rel="canonical" href="https://hommely.co/signin">
+<meta property="og:site_name" content="Hommely"><meta property="og:title" content="Sign in | Hommely"><meta property="og:url" content="https://hommely.co/signin">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#2b3a45">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--cream:#faf6ec;--card:#fffdf7;--ink:#24323c;--slate-d:#2b3a45;--olive-d:#3f4a2c;--gold:#b8975f;--gold-l:#e2cfa2;--muted:#5a6670;--line:#e6dfcd;--display:'Cormorant Garamond',Georgia,serif;--body:'Instrument Sans',system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.5 var(--body)}
+a{color:inherit}.wrap{width:min(1080px,100% - 32px);margin-inline:auto}
+.top{background:var(--slate-d);color:#fff}.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:10px}
+.top img{height:34px;display:block}.top nav{display:flex;gap:6px;align-items:center}
+.top nav a,.top button{font:600 .88rem var(--body);color:#fff;text-decoration:none;padding:7px 12px;border-radius:999px;background:none;border:1px solid rgba(255,255,255,.3);cursor:pointer}
+header.hero{padding:clamp(32px,6vw,64px) 0 10px;text-align:center}
+.eyebrow{font-size:.76rem;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--olive-d)}
+h1{font-family:var(--display);font-weight:500;font-size:clamp(2.6rem,7vw,4.4rem);line-height:.98;margin:10px 0 0}
+h1 em{color:#5f6b47}.lead{color:var(--muted);max-width:56ch;margin:16px auto 0;font-size:1.08rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin:32px 0}
+.app{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 18px 40px -30px rgba(36,50,60,.5)}
+.app .ic{width:96px;height:96px;border-radius:24px;box-shadow:0 8px 22px -10px rgba(0,0,0,.35);display:block}
+.app h2{font-family:var(--display);font-weight:600;font-size:2rem;line-height:1;margin:4px 0 0}
+.app .who{font-size:.82rem;font-weight:700;color:var(--olive-d)}
+.app p{margin:0;color:var(--muted);font-size:.95rem}
+.app ul{margin:0;padding-left:18px;font-size:.9rem;display:grid;gap:4px}
+.addr{font:700 .8rem ui-monospace,Menlo,monospace;color:var(--slate-d);background:#f1ead9;border-radius:8px;padding:4px 8px;align-self:flex-start}
+.go{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.btn{display:inline-flex;align-items:center;gap:6px;font:700 .95rem var(--body);text-decoration:none;border-radius:999px;padding:11px 20px;background:var(--slate-d);color:#fff;border:1.5px solid var(--slate-d)}
+.btn.ghost{background:transparent;color:var(--slate-d)}
+.btn:focus-visible,.top a:focus-visible,.top button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.soon{opacity:.92}.soon .badge{align-self:flex-start;font-size:.75rem;font-weight:700;background:var(--gold-l);color:var(--slate-d);border-radius:999px;padding:4px 10px}
+.how{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:clamp(20px,4vw,34px);margin-bottom:48px}
+.how h2{font-family:var(--display);font-weight:500;font-size:2.2rem;margin:0}
+.how .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:16px}
+.how h3{margin:0 0 6px;font-size:1.05rem}.how ol{margin:0;padding-left:20px;display:grid;gap:4px;font-size:.93rem}
+.how .note{color:var(--muted);font-size:.9rem;margin:18px 0 0}
+[data-l="es"] .en,[data-l="en"] .es{display:none!important}
+
+.grid{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.app{align-items:flex-start}.app .btn{margin-top:auto}
+.how ul{margin:10px 0 0;padding-left:20px;display:grid;gap:6px}
+</style></head>
+<body data-l="en">
+<div class="top"><div class="wrap"><a href="/" aria-label="Hommely home"><img src="/hommely-logo.png" alt="Hommely"></a><nav><a href="/apps"><span class="en">Apps</span><span class="es">Apps</span></a><button type="button" id="lang"><span class="en">Español</span><span class="es">English</span></button></nav></div></div>
+<main class="wrap">
+<header class="hero">
+<p class="eyebrow"><span class="en">Sign in</span><span class="es">Iniciar sesión</span></p>
+<h1><span class="en">Which app do you <em>want to open?</em></span><span class="es">¿Qué app <em>quieres abrir?</em></span></h1>
+<p class="lead"><span class="en">Each Hommely app has its own sign-in. Type your email and we send you a 6-digit code. No password. Use the same email in every app.</span><span class="es">Cada app de Hommely tiene su propio acceso. Escribe tu correo y te enviamos un código de 6 dígitos. Sin contraseña. Usa el mismo correo en todas las apps.</span></p>
+</header>
+<div class="grid">
+<article class="app"><img class="ic" src="/passport/img/icon-192.png" alt="" width="96" height="96"><div><span class="who"><span class="en">with Nook · Knook Hub inside</span><span class="es">con Nook · incluye Knook Hub</span></span><h2>Home Passport</h2></div><p><span class="en">Your belongings, purchases, homes and insurance.</span><span class="es">Tus cosas, compras, propiedades y seguros.</span></p><a class="btn" data-href-en="/passport/#signin" data-href-es="/passport/?lang=es#signin" href="/passport/#signin"><span class="en">Sign in to Home Passport</span><span class="es">Entrar a Home Passport</span></a></article>
+<article class="app"><img class="ic" src="/homfetti/img/icon-192.png" alt="" width="96" height="96"><div><span class="who"><span class="en">with Pip</span><span class="es">con Pip</span></span><h2>Homfetti</h2></div><p><span class="en">Invitations, Secret Santa, letters and family celebrations.</span><span class="es">Invitaciones, amigo secreto, cartas y celebraciones en familia.</span></p><a class="btn" href="/homfetti/#/me"><span class="en">Sign in to Homfetti</span><span class="es">Entrar a Homfetti</span></a></article>
+<article class="app"><img class="ic" src="/estrena-tu-casa/img/icon-192.png" alt="" width="96" height="96"><div><span class="who"><span class="en">with Spark · Estrena tu Casa</span><span class="es">con Spark · Estrena tu Casa</span></span><h2>Move-In Kit</h2></div><p><span class="en">Your move plan, boxes and deliveries on every device.</span><span class="es">Tu mudanza, cajas y entregas en todos tus dispositivos.</span></p><a class="btn" href="/estrena-tu-casa/?signin=1"><span class="en">Sign in to Move-In Kit</span><span class="es">Entrar a Move-In Kit</span></a></article>
+<article class="app soon"><img class="ic" src="/homfetti/img/flit.svg" alt="" width="96" height="96" style="background:#eef3f6"><div><span class="who"><span class="en">with Flit</span><span class="es">con Flit</span></span><h2>Hommely Abroad</h2></div><span class="badge"><span class="en">Coming soon</span><span class="es">Muy pronto</span></span><p><span class="en">Sign-in opens when the app does.</span><span class="es">El acceso abre cuando abra la app.</span></p></article>
+</div>
+<section class="how" aria-labelledby="how-h">
+<h2 id="how-h"><span class="en">How signing in works</span><span class="es">Cómo funciona el acceso</span></h2>
+<ul class="en"><li>Type your email and tap <b>Send my code</b>.</li><li>Open the email from Hommely (hello@hommely.co) and type the 6-digit code.</li><li>You stay signed in on that device. On a new phone or computer, just do it again.</li><li>No code? Check your spam folder, or try again after a minute.</li></ul>
+<ul class="es"><li>Escribe tu correo y toca <b>Enviar código</b>.</li><li>Abre el correo de Hommely (hello@hommely.co) y escribe el código de 6 dígitos.</li><li>Quedas dentro en ese dispositivo. En otro teléfono o computadora, solo repítelo.</li><li>¿No llegó el código? Revisa el correo no deseado o inténtalo de nuevo en un minuto.</li></ul>
+</section>
+</main>
+<script>
+(function(){var b=document.body,q=new URLSearchParams(location.search).get("lang"),s=null;try{s=localStorage.getItem("hommely-lang")}catch(e){}
+var l=q||s||(/^es/i.test(navigator.language)?"es":"en");function set(x){b.dataset.l=x;document.documentElement.lang=x==="es"?"es":"en-CA";try{localStorage.setItem("hommely-lang",x)}catch(e){}document.querySelectorAll("[data-href-en]").forEach(function(a){a.href=a.getAttribute("data-href-"+x)})}
+set(l==="es"?"es":"en");document.getElementById("lang").addEventListener("click",function(){set(b.dataset.l==="es"?"en":"es")});})();
+</script>
+</body></html>
