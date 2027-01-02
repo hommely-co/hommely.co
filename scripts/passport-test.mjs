@@ -297,4 +297,30 @@ assert.ok((await api(B, { op: "load" })).vault); ok("other account untouched");
   assert.deepEqual(readdirSync(new URL("../site/passport/img/", import.meta.url)).filter((n) => n.endsWith(".svg")), ["nook.svg"]);
   ok("only Nook in Passport");
 }
+
+// ---------- home bills ----------
+{
+  const H = person(), home = (await api(H, { op: "put", kind: "property", record: { name: "Loretto" } })).record, M = await import("../site/passport/lib/model.mjs");
+  const doc = (await upload(pdf("Hydro bill"), { ...H, name: "hydro.pdf", kind: "utility_bill" })).document; assert.equal(doc.kind, "utility_bill");
+  const bill = (month, amount, cur = "CAD", extra = {}) => ({ month, amount: { amount, cur }, ...extra });
+  const a = (await api(H, { op: "put", kind: "account", record: { kind: "hydro", propertyId: home.id, provider: "Alectra", docIds: [doc.id], bills: [bill("2026-12", 120.5, "CAD", { docId: doc.id, usage: "640", unit: "kWh" }), bill("2026-11", 100), bill("2025-12", 90), bill("2026-13", 5), bill("2026-10", "x")] } })).record;
+  assert.equal(a.bills.length, 3); ok("bad months and amounts are left out");
+  const c = M.billCompare(a); assert.deepEqual([c.last.amount, c.prev.amount, c.yearAgo.amount, c.last.usage], [120.5, 100, 90, 640]); ok("compares with last month and last year");
+  assert.equal(M.billCompare({ bills: [bill("2026-12", 5), bill("2026-10", 4)] }).prev, null); ok("a missing month is not compared");
+  const sum = M.homeTotals([a, { bills: [bill("2026-12", 60), bill("2026-12", 9, "USD")] }]); assert.equal(sum.rows[0].amount, 180.5); assert.equal(sum.mixed, true); ok("monthly total never mixes currencies");
+  await assert.rejects(api(B, { op: "remove", kind: "account", id: a.id }), (e) => e.code === "NOT_FOUND"); ok("another account can't remove it");
+  await api(H, { op: "remove", kind: "document", id: doc.id }); let v = (await api(H, { op: "load" })).vault; assert.deepEqual(v.account[0].docIds, []); assert.equal(v.account[0].bills.length, 3); ok("removing a paper keeps the amounts");
+  const { changeVault } = await import("../netlify/lib/passport-store.mjs"); await changeVault(H.acct, (x) => { delete x.account; });
+  assert.ok((await api(H, { op: "put", kind: "account", record: { kind: "gas", propertyId: home.id } })).record.id); ok("a Passport made before this update can add bills");
+  // Cards keep the last 4 digits only, and every paper lands in one section.
+  const pan = "4111 1111 1111 1234", card = (await api(H, { op: "put", kind: "card", record: { name: "Visa " + pan, last4: "1234", use: "travel", network: "Visa", notes: "4111111111111234 exp", phone: pan, cvv: "123", number: pan } })).record;
+  assert.ok(!/4111/.test(JSON.stringify(card)) && !("cvv" in card) && !("number" in card)); assert.equal(card.last4, "1234"); ok("full card numbers are never stored");
+  assert.equal((await api(H, { op: "put", kind: "card", record: { last4: pan } })).record.last4, ""); ok("only 4 digits accepted as last 4");
+  const d = []; for (const k of ["guide", "trip", "house", "sofa", "claim", "loose", "gas"]) d.push((await upload(pdf("paper " + k), { ...H, name: k + ".pdf" })).document.id);
+  await api(H, { op: "put", kind: "card", record: { ...card, docIds: [d[0]] } });
+  await api(H, { op: "put", kind: "policy", record: { type: "travel", insurer: "T", docIds: [d[1]], subject: { kind: "trip" } } }); await api(H, { op: "put", kind: "policy", record: { type: "home", insurer: "H", docIds: [d[2]], subject: { kind: "property", propertyId: home.id } } });
+  await api(H, { op: "put", kind: "item", record: { name: "Sofa", docIds: [d[3]] } }); await api(H, { op: "put", kind: "claim", record: { type: "warranty", title: "C", docIds: [d[4]] } }); await api(H, { op: "put", kind: "account", record: { kind: "gas", propertyId: home.id, docIds: [d[6]] } });
+  const by = M.sortDocs((await api(H, { op: "load" })).vault), at = (i) => Object.keys(by).find((k) => by[k].some((x) => x.id === d[i]));
+  assert.deepEqual(d.map((_, i) => at(i)), ["travelCards", "travelIns", "home", "belongings", "claims", "sort", "home"]); ok("papers sort themselves into sections");
+}
 console.log(`passport: ${pass} checks ok`);

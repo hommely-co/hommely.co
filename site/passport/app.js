@@ -8,6 +8,8 @@ import { searchTerms } from "./lib/match.mjs";
 import { T } from "./i18n.mjs";
 import { PLANS } from "./lib/plans.mjs";
 import { mailCheck } from "./mailcheck.mjs";
+import { homeBills, HB_ICONS } from "./homebills.mjs";
+import { cards, CD_ICONS } from "./cards.mjs";
 
 const SK = "hommely-passport-session-v1", LK = "hommely-passport-lang";
 const S = { session: null, vault: null, status: null, email: null, lang: "en", busy: false, links: new Map(), review: null, wiz: null, found: null, queue: [] };
@@ -37,6 +39,8 @@ const ICONS = {
   receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>', wrench: '<path d="M14 6a4 4 0 0 0 5 5L11 19l-3 1 1-3 8-8"/>', phone: '<path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2z"/>', claim: '<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 13h6M10 17h6"/>', cycle: '<path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2"/><path d="M20 4v5h-5M4 20v-5h5"/>',
   alert: '<path d="M12 3l10 18H2z"/><path d="M12 10v4M12 18h.01"/>', bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>', doc: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/>', plus: '<path d="M12 5v14M5 12h14"/>', check: '<path d="M5 12.5l4.5 4.5L19 7"/>', search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>', box: '<path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/>',
 };
+for (const [k, v] of Object.entries(HB_ICONS)) ICONS["hb_" + k] = v;
+Object.assign(ICONS, CD_ICONS);
 function toast(msg, bad) { const el = $("#toast"); el.textContent = msg; el.className = "toast on" + (bad ? " bad" : ""); clearTimeout(toast.t); toast.t = setTimeout(() => (el.className = "toast"), 4200); }
 function go(h) { if (location.hash === h) render(); else location.hash = h; }
 function route() { const h = location.hash.replace(/^#\/?/, ""), [path, q] = h.split("?"); return { parts: path.split("/").filter(Boolean), q: new URLSearchParams(q || "") }; }
@@ -57,7 +61,7 @@ function signOutLocal() { S.session = null; S.vault = null; localStorage.removeI
 async function refresh() { const r = await api("load"); S.vault = r.vault; S.status = r.status; S.email = r.email; if (S.vault.profile.lang && !qsLang && S.vault.profile.onboarded) setLang(S.vault.profile.lang, true); }
 function setLang(l, quiet) { S.lang = l === "es" ? "es" : "en"; localStorage.setItem(LK, S.lang); document.documentElement.lang = S.lang; if (!quiet) render(); }
 // Apply a server answer to the local copy without reloading everything.
-function upsert(kind, rec) { const l = S.vault[kind], i = l.findIndex((x) => x.id === rec.id); if (i >= 0) l[i] = rec; else l.push(rec); }
+function upsert(kind, rec) { const l = (S.vault[kind] ||= []), i = l.findIndex((x) => x.id === rec.id); if (i >= 0) l[i] = rec; else l.push(rec); }
 async function save(kind, record) { const r = await api("put", { kind, record }); upsert(kind, r.record); if (kind === "item") for (const id of r.record.docIds.concat(r.record.photos)) { const d = byId("document", id); if (d && !d.itemIds.includes(r.record.id)) d.itemIds.push(r.record.id); } return r; }
 
 // Short-lived file links, fetched in bulk when a screen needs them.
@@ -149,8 +153,8 @@ function ask(html, buttons) {
 }
 
 // ---------- layout ----------
-const NAV = ["overview", "belongings", "properties", "documents", "insurance", "reminders", "claims"];
-const NAVI = { overview: "home", belongings: "box", properties: "home", documents: "doc", insurance: "shield", reminders: "bell", claims: "claim" };
+const NAV = ["overview", "belongings", "properties", "cards", "travel", "claims", "reminders", "documents", "insurance"];
+const NAVI = { overview: "home", belongings: "box", properties: "hb_condo", cards: "card", travel: "plane", documents: "doc", insurance: "shield", reminders: "bell", claims: "claim" };
 function shell(active, body) {
   const live = S.status && !S.status.vault ? `<div class="banner bad">${t("setup.vault")}</div>` : "";
   return `<header class="top"><div class="wrap">
@@ -225,9 +229,7 @@ function vOnboard() {
 }
 // Photos and papers that were uploaded but never added to a belonging, policy, warranty or claim.
 function looseDocs() {
-  const v = V(), used = new Set();
-  for (const k of ["item", "policy", "protection", "claim"]) for (const r of v[k] || []) for (const id of [...(r.docIds || []), ...(r.photos || []), ...(r.versions || []).map((x) => x.docId), ...(r.history || []).flatMap((h) => h.docIds || [])]) used.add(id);
-  return v.document.filter((d) => !d.itemIds.length && !used.has(d.id));
+  return M.sortDocs(V()).sort;
 }
 function attention() {
   const v = V(), out = [], day = todayStr(), soon = M.addDays(day, 60);
@@ -247,9 +249,10 @@ function attention() {
 }
 function vOverview() {
   const v = V();
-  if (!v.item.length && !v.document.length && !v.policy.length) return shell("overview", `<section class="welcome"><img src="/passport/img/nook.svg" alt="" width="140" height="140"><div><h1>${t("ov.emptyTitle")}</h1><p class="lead">${t("ov.emptyLead")}</p><div class="row"><button class="btn pri big" data-act="photo">${icon("camera")} ${t("addSheet.photo")}</button><button class="btn ghost big" data-act="uploadAdd">${icon("upload")} ${t("addSheet.upload")}</button><button class="btn ghost big" data-act="manual">${icon("pen")} ${t("addSheet.manual")}</button></div></div></section>`);
+  if (!v.item.length && !v.document.length && !v.policy.length && !v.card.length && !v.account.length) return shell("overview", `<section class="welcome"><img src="/passport/img/nook.svg" alt="" width="140" height="140"><div><h1>${t("ov.emptyTitle")}</h1><p class="lead">${t("ov.emptyLead")}</p><div class="row"><button class="btn pri big" data-act="photo">${icon("camera")} ${t("addSheet.photo")}</button><button class="btn ghost big" data-act="uploadAdd">${icon("upload")} ${t("addSheet.upload")}</button><button class="btn ghost big" data-act="manual">${icon("pen")} ${t("addSheet.manual")}</button></div></div></section>${CD.sections()}`);
   const a = attention(), recent = [...v.item].sort((x, y) => y.created.localeCompare(x.created)).slice(0, 6);
   return shell("overview", `${head(t("ov.hi", { name: v.profile.name ? ", " + esc(v.profile.name) : "" }), t("ov.counts", { items: v.item.length, docs: v.document.length, policies: v.policy.length }))}
+  ${CD.sections()}
   <div class="grid2"><section class="card"><h2>${t("ov.attention")}</h2>${a.now.length ? `<div class="atts">${a.now.join("")}</div>` : `<p class="muted">${t("ov.nothing")}</p>`}<h2 class="mt">${t("ov.upcoming")}</h2>${a.soon.length ? `<div class="atts">${a.soon.join("")}</div>` : `<p class="muted">${t("none")}</p>`}</section>
   <section class="card"><h2>${t("ov.recent")}</h2><div class="list">${recent.map(itemRow).join("") || `<p class="muted">${t("none")}</p>`}</div>${v.inbox?.length ? `<a class="btn ghost" href="#/email">${icon("receipt")} ${t("docs.inbox")} (${v.inbox.length})</a>` : ""}</section></div>
   <a class="card service" href="#/email">${icon("search")}<span><b>${t("mc.ovTitle")}</b><small>${t("mc.ovLead")}</small></span></a>
@@ -409,11 +412,20 @@ const ITEM_KEYS = ["name", "category", "brand", "model", "serial", "seller", "pu
 const POLICY_KEYS = ["insurer", "policyNo", "policyType", "insuredSubject", "effective", "expiry", "renewal", "deductible", "currency", "claimsPhone", "claimsUrl"];
 const PROT_KEYS = ["warrantyKind", "warrantyStart", "warrantyEnd", "warrantyTerms", "supportPhone", "supportUrl"];
 const TYPE = { purchaseDate: "date", returnBy: "date", effective: "date", expiry: "date", renewal: "date", warrantyStart: "date", warrantyEnd: "date", price: "number", deductible: "number", claimsUrl: "url", supportUrl: "url" };
-function startReview(doc) {
+function startReview(doc, notBill) {
+  const kind0 = doc.extraction?.docKind && doc.extraction.docKind !== "other" ? doc.extraction.docKind : doc.kind;
+  // Papers that aren't about one belonging go to their own section. Clear ones are filed at once; the rest ask where.
+  const sortBy = (fn, page) => fn(doc).then((done) => { if (!done) go(page + doc.id); else if (S.queue.length) { toast(t("saved")); nextInQueue(location.hash); } }, (e) => { toast(e.message, true); go(page + doc.id); });
+  if (!notBill && M.HOME_DOCS.includes(kind0)) return sortBy(HB.auto, "#/homefile/");
+  if (!notBill && kind0 === "claim_letter") return sortBy(CD.autoClaim, "#/claimfile/");
+  if (!notBill && kind0 === "card_benefits") return go("#/cardfile/" + doc.id);
   const ex = doc.extraction?.status === "done" ? doc.extraction : null, fields = ex?.fields || {};
   const values = {}; for (const [k, f] of Object.entries(fields)) values[k] = f.value;
   if (!values.currency && (values.price || values.deductible)) values.currency = "";
-  S.review = { docId: doc.id, values, orig: { ...values }, ok: {}, kind: (ex?.docKind && ex.docKind !== "other" ? ex.docKind : doc.kind) || "other", lines: (ex?.lines || []).map(() => true), split: (ex?.lines || []).length > 1, maint: (ex?.maintenance || []).map(() => false), protOk: false, remindReturn: true, propertyId: V().property.length === 1 ? V().property[0].id : "" };
+  S.review = { docId: doc.id, values, orig: { ...values }, ok: {}, kind: notBill ? "other" : kind0 || "other", lines: (ex?.lines || []).map(() => true), split: (ex?.lines || []).length > 1, maint: (ex?.maintenance || []).map(() => false), protOk: false, remindReturn: true, propertyId: S.addProp || (V().property.length === 1 ? V().property[0].id : "") };
+  S.addProp = "";
+  if (S.polType && !values.policyType) S.review.values.policyType = S.polType;
+  S.polType = "";
   go("#/review/" + doc.id);
 }
 function rvField(k, f) {
@@ -483,7 +495,7 @@ async function saveReview(form) {
     if (doc.kind !== r.kind) { const d = await api("put", { kind: "document", record: { ...doc, kind: r.kind } }); upsert("document", d.record); }
     if (["insurance_policy", "endorsement"].includes(r.kind)) {
       const cur = v.currency || defaultCur();
-      const rec = { type: v.policyType || "home", insurer: v.insurer, policyNo: v.policyNo, subject: { kind: "property", propertyId: r.propertyId || V().property[0]?.id || "", text: v.insuredSubject || "" }, effective: v.effective, expiry: v.expiry, renewal: v.renewal, deductible: v.deductible ? { amount: v.deductible, cur } : null, claimsPhone: v.claimsPhone, claimsUrl: v.claimsUrl, docIds: [doc.id], versions: [{ docId: doc.id, kind: r.kind === "endorsement" ? "endorsement" : "policy", effective: v.effective }], prov: provFor(POLICY_KEYS, { policyType: "type" }), summary: (ex?.coverage || []).map((c) => ({ text: c.text, doc: doc.id, page: c.page, ex: c.excerpt, uncertain: c.uncertain })) };
+      const rec = { type: v.policyType || "home", insurer: v.insurer, policyNo: v.policyNo, subject: v.policyType === "travel" ? { kind: "trip", propertyId: "", text: v.insuredSubject || "" } : { kind: "property", propertyId: r.propertyId || V().property[0]?.id || "", text: v.insuredSubject || "" }, effective: v.effective, expiry: v.expiry, renewal: v.renewal, deductible: v.deductible ? { amount: v.deductible, cur } : null, claimsPhone: v.claimsPhone, claimsUrl: v.claimsUrl, docIds: [doc.id], versions: [{ docId: doc.id, kind: r.kind === "endorsement" ? "endorsement" : "policy", effective: v.effective }], prov: provFor(POLICY_KEYS, { policyType: "type" }), summary: (ex?.coverage || []).map((c) => ({ text: c.text, doc: doc.id, page: c.page, ex: c.excerpt, uncertain: c.uncertain })) };
       const p = await save("policy", rec);
       if (v.renewal) await save("reminder", { kind: "renewal", title: (v.insurer || "") + " " + (v.policyNo || ""), refKind: "policy", refId: p.record.id, date: v.renewal, lead: [30, 7] });
       busy(false); S.review = null; toast(t("saved")); nextInQueue("#/policy/" + p.record.id); return;
@@ -545,11 +557,11 @@ function vProperty(id, panel) {
   if (id === "new") return shell("properties", `<a class="crumb" href="#/properties">← ${t("props.title")}</a><h1>${t("props.add")}</h1>${propForm()}`);
   const p = byId("property", id); if (!p) return shell("properties", empty(t("err.generic"), false));
   if (panel === "edit") return shell("properties", `<a class="crumb" href="#/property/${id}">← ${esc(p.name)}</a><h1>${t("edit")}</h1>${propForm(p)}`);
-  const items = V().item.filter((i) => i.propertyId === id), pols = V().policy.filter((x) => x.subject.propertyId === id), tasks = V().task.filter((x) => x.propertyId === id);
+  const items = V().item.filter((i) => i.propertyId === id), pols = V().policy.filter((x) => x.subject.propertyId === id && x.type !== "travel"), tasks = V().task.filter((x) => x.propertyId === id);
   return shell("properties", `<a class="crumb" href="#/properties">← ${t("props.title")}</a>${head(esc(p.name), esc([t("props.kind." + p.kind), p.city, p.country].filter(Boolean).join(" · ")), `<a class="btn ghost" href="#/property/${id}/edit">${icon("pen")} ${t("edit")}</a>`)}
+  ${HB.section(id, pols)}
   ${p.rooms.map((r) => { const ri = items.filter((i) => i.roomId === r.id); return `<section class="card"><h2>${esc(r.name)} <small class="muted">(${ri.length})</small></h2><div class="list">${ri.map(itemRow).join("")}</div></section>`; }).join("")}
   <section class="card"><h2>${t("items.title")}</h2><div class="list">${items.filter((i) => !p.rooms.some((r) => r.id === i.roomId)).map(itemRow).join("") || `<p class="muted">${t("none")}</p>`}</div></section>
-  <section class="card"><h2>${t("props.insurance")}</h2>${pols.map((x) => `<p><a href="#/policy/${x.id}">${esc(x.insurer)} ${esc(x.policyNo)}</a></p>`).join("") || `<p class="muted">${t("none")}</p>`}</section>
   <section class="card"><h2>${t("mt.title")}</h2><ul class="cards">${tasks.map(taskCard).join("")}</ul><details><summary>${t("mt.add")}</summary>${taskForm({ propertyId: id })}</details></section>
   <p><button class="link danger" data-act="del" data-kind="property" data-id="${id}">${t("remove")}</button></p>`);
 }
@@ -557,7 +569,7 @@ function vDocuments() {
   const v = V(), docs = [...v.document].sort((a, b) => b.created.localeCompare(a.created));
   return shell("documents", `${head(t("docs.title"), t("docs.lead"), `<button class="btn pri" data-act="uploadAdd">${icon("upload")} ${t("addSheet.upload")}</button>`)}
   <a class="card service" href="#/email">${icon("search")}<span><b>${t("mc.ovTitle")}</b><small>${v.inbox?.length ? t("docs.inbox") + " (" + v.inbox.length + ")" : t("mc.ovLead")}</small></span></a>
-  <section class="card"><ul class="docs big">${docs.map((d) => `<li>${d.mime.startsWith("image/") && d.mime !== "image/heic" ? `<img data-doc="${d.id}" alt="" class="dthumb">` : `<span class="dthumb ph">${icon("doc")}</span>`}<span class="grow"><button class="link" data-act="openDoc" data-id="${d.id}">${esc(d.name)}</button><small>${t("dk." + d.kind)} · ${fmtDate(d.created)} · ${d.itemIds.length ? t("docs.linked", { x: esc(d.itemIds.map(itemName).join(", ")) }) : t("docs.unlinked")}${d.extraction?.status === "done" ? " · " + t("docs.extracted", { d: fmtDate(d.extraction.at) }) : d.extraction?.status === "failed" ? " · " + t("docs.failed") : ""}</small></span><span class="row"><button class="btn ghost sm" data-act="review" data-id="${d.id}">${d.extraction?.status === "done" ? t("rv.title") : t("docs.readIt")}</button><button class="link danger" data-act="delDoc" data-id="${d.id}">${t("remove")}</button></span></li>`).join("") || `<li class="muted">${t("docs.none")}</li>`}</ul></section>`);
+  ${CD.groups((d) => `<li>${d.mime.startsWith("image/") && d.mime !== "image/heic" ? `<img data-doc="${d.id}" alt="" class="dthumb">` : `<span class="dthumb ph">${icon("doc")}</span>`}<span class="grow"><button class="link" data-act="openDoc" data-id="${d.id}">${esc(d.name)}</button><small>${t("dk." + d.kind)} · ${fmtDate(d.created)} · ${d.itemIds.length ? t("docs.linked", { x: esc(d.itemIds.map(itemName).join(", ")) }) : t("docs.unlinked")}${d.extraction?.status === "done" ? " · " + t("docs.extracted", { d: fmtDate(d.extraction.at) }) : d.extraction?.status === "failed" ? " · " + t("docs.failed") : ""}</small></span><span class="row"><button class="btn ghost sm" data-act="review" data-id="${d.id}">${d.extraction?.status === "done" ? t("rv.title") : t("docs.readIt")}</button><button class="link danger" data-act="delDoc" data-id="${d.id}">${t("remove")}</button></span></li>`) || `<section class="card"><p class="muted">${t("docs.none")}</p></section>`}`);
 }
 function vInsurance() {
   const v = V();
@@ -568,7 +580,7 @@ function vInsurance() {
 function vPolicy(id, q) {
   const p = id === "new" ? null : byId("policy", id);
   if (id !== "new" && !p) return shell("insurance", empty(t("err.generic"), false));
-  const x = p || { type: "home", insurer: "", policyNo: "", subject: { kind: "property", propertyId: V().property[0]?.id || "", person: "", itemIds: [], text: "" }, effective: "", expiry: "", renewal: "", deductible: null, limits: [], claimsPhone: "", claimsUrl: "", docIds: [], versions: [], summary: [], prov: {} };
+  const trip = q.get("type") === "travel", x = p || { type: trip ? "travel" : "home", insurer: "", policyNo: "", subject: { kind: trip ? "trip" : "property", propertyId: trip ? "" : S.addProp || V().property[0]?.id || "", person: "", itemIds: [], text: "" }, effective: "", expiry: "", renewal: "", deductible: null, limits: [], claimsPhone: "", claimsUrl: "", docIds: [], versions: [], summary: [], prov: {} };
   const form = `<form data-form="policy" data-id="${p?.id || ""}" class="card stack"><div class="two"><label class="fld"><span>${t("f.policyType")}</span>${sel("type", M.POLICY_TYPES.map((k) => [k, t("pt." + k)]), x.type)}</label>${inp("insurer", t("f.insurer"), x.insurer)}</div>${inp("policyNo", t("f.policyNo"), x.policyNo)}
   <div class="two"><label class="fld"><span>${t("f.insuredSubject")}</span>${sel("subjectKind", Object.entries(t("ins.subject")), x.subject.kind)}</label><label class="fld"><span>${t("f.property")}</span>${sel("propertyId", propOpts(), x.subject.propertyId)}</label></div>${inp("person", t("ins.subject.person"), x.subject.person)}
   <div class="two">${inp("effective", t("f.effective"), x.effective, "date")}${inp("expiry", t("f.expiry"), x.expiry, "date")}</div>${inp("renewal", t("f.renewal"), x.renewal, "date")}
@@ -695,7 +707,7 @@ async function render() {
   }
   if (!S.vault.profile.onboarded) { app.innerHTML = vOnboard(); return; }
   const { parts, q } = route(), [a, b, c] = parts;
-  const views = { "": () => vOverview(), belongings: () => vBelongings(q), item: () => vItem(b, c, q), properties: () => vProperties(), property: () => vProperty(b, c), documents: () => vDocuments(), insurance: () => vInsurance(), policy: () => vPolicy(b, q), reminders: () => vReminders(), claims: () => vClaims(), claim: () => vClaim(b), wrong: () => vWrong(q), review: () => vReview(b), settings: () => vSettings(q), email: () => MC.view(q) };
+  const views = { "": () => vOverview(), belongings: () => vBelongings(q), item: () => vItem(b, c, q), properties: () => vProperties(), property: () => vProperty(b, c), home: () => HB.view(b, c), homefile: () => HB.file(b), cards: () => CD.household(), travel: () => CD.travel(), card: () => CD.one(b, q), cardfile: () => CD.file(b), claimfile: () => CD.claimFile(b), documents: () => vDocuments(), insurance: () => vInsurance(), policy: () => vPolicy(b, q), reminders: () => vReminders(), claims: () => vClaims(), claim: () => vClaim(b), wrong: () => vWrong(q), review: () => vReview(b), settings: () => vSettings(q), email: () => MC.view(q) };
   const html = (views[a || ""] || views[""])();
   if (html) { app.innerHTML = html; fillThumbs(app); const h = $("#main h1"); if (h && !render.first) h.setAttribute("tabindex", "-1"); }
   render.first = false;
@@ -709,7 +721,7 @@ const ACT = {
   signinOther: () => { S.signin = {}; render(); },
   signout: async () => { try { await post("/api/homfetti", { op: "signout", acct: S.session.acct, token: S.session.token }); } catch {} signOutLocal(); location.hash = ""; render(); },
   skipOnboard: async () => { const r = await api("profile", { profile: { onboarded: true, lang: S.lang, tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC", notifyEmail: S.session.email || "" } }); S.vault.profile = r.profile; render(); },
-  add: () => ask(`<h2>${t("addSheet.title")}</h2><div class="sheet">${[["photo", "camera"], ["upload", "upload"], ["policy", "shield"], ["property", "home"], ["manual", "pen"]].map(([k, ic]) => `<button value="${k}" class="sheetbtn">${icon(ic)}<span><b>${t("addSheet." + k)}</b><small>${t("addSheet." + k + "Sub")}</small></span></button>`).join("")}<button value="email" class="sheetbtn">${icon("search")}<span><b>${t("mc.ovTitle")}</b><small>${t("mc.ovLead")}</small></span></button></div>`, [[t("cancel"), ""]]).then((v) => v === "email" ? go("#/email") : v && ACT[{ photo: "photo", upload: "uploadAdd", policy: "addPolicy", property: "addProperty", manual: "manual" }[v]]()),
+  add: () => ask(`<h2>${t("addSheet.title")}</h2><div class="sheet">${[["photo", "camera"], ["upload", "upload"], ["policy", "shield"], ["property", "home"], ["manual", "pen"]].map(([k, ic]) => `<button value="${k}" class="sheetbtn">${icon(ic)}<span><b>${t("addSheet." + k)}</b><small>${t("addSheet." + k + "Sub")}</small></span></button>`).join("")}<button value="homebill" class="sheetbtn">${icon("hb_hydro")}<span><b>${t("hb.sheet")}</b><small>${t("hb.sheetSub")}</small></span></button><button value="card" class="sheetbtn">${icon("card")}<span><b>${t("cd.sheet")}</b><small>${t("cd.sheetSub")}</small></span></button><button value="email" class="sheetbtn">${icon("search")}<span><b>${t("mc.ovTitle")}</b><small>${t("mc.ovLead")}</small></span></button></div>`, [[t("cancel"), ""]]).then((v) => v === "email" ? go("#/email") : v === "card" ? go("#/card/new") : v && ACT[{ photo: "photo", upload: "uploadAdd", policy: "addPolicy", property: "addProperty", manual: "manual", homebill: "homeBill" }[v]]()),
   photo: async () => addFlow(await pick({ camera: true, accept: "image/*" })),
   uploadAdd: async () => addFlow(await pick({})),
   addPolicy: async () => { const files = await pick({ accept: "application/pdf,image/*" }); if (files.length) return addFlow(files, "insurance_policy"); go("#/policy/new"); },
@@ -719,7 +731,7 @@ const ACT = {
   itemPhoto: async (el) => { const f = await pick({ camera: false, accept: "image/*" }); if (!f.length) return; await uploadAll(f, { itemId: el.dataset.id, role: "photo", kind: "product_photo" }); await refresh(); render(); },
   itemDoc: async (el) => { const f = await pick({}); if (!f.length) return; const docs = await uploadAll(f, { itemId: el.dataset.id, kind: el.dataset.kind || "" }); await refresh(); if (docs[0] && !docs[0].existing) { const d = await readDoc(byId("document", docs[0].doc.id)); if (d.extraction?.status === "done") toast(t("saved")); } render(); },
   delItem: async (el) => { if ((await ask(`<p>${t("it.deleteConfirm")}</p>`, [[t("cancel"), ""], [t("remove"), "y"]])) !== "y") return; await api("remove", { kind: "item", id: el.dataset.id }); await refresh(); go("#/belongings"); },
-  del: async (el) => { if ((await ask(`<p>${t("remove")}?</p>`, [[t("cancel"), ""], [t("remove"), "y"]])) !== "y") return; await api("remove", { kind: el.dataset.kind, id: el.dataset.id }); await refresh(); if (["property", "policy", "claim"].includes(el.dataset.kind)) history.back(); else render(); },
+  del: async (el) => { if ((await ask(`<p>${t("remove")}?</p>`, [[t("cancel"), ""], [t("remove"), "y"]])) !== "y") return; await api("remove", { kind: el.dataset.kind, id: el.dataset.id }); await refresh(); if (["property", "policy", "claim", "card"].includes(el.dataset.kind)) history.back(); else render(); },
   delDoc: async (el) => { if ((await ask(`<p>${t("docs.deleteConfirm")}</p>`, [[t("cancel"), ""], [t("remove"), "y"]])) !== "y") return; await api("remove", { kind: "document", id: el.dataset.id }); await refresh(); render(); },
   review: async (el) => { let d = byId("document", el.dataset.id); if (d.extraction?.status !== "done") d = await readDoc(d); startReview(d); },
   reread: async (el) => { const d = await readDoc(byId("document", el.dataset.id)); S.review = null; startReview(d); },
@@ -795,7 +807,7 @@ const ACT = {
 };
 const CHANGE = {
   rooms: (el) => { const room = el.form.querySelector("[name=roomId]"); room.innerHTML = roomOpts(el.value).map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join(""); },
-  rvkind: (el) => { rvRead(el.form); render(); },
+  rvkind: (el) => { rvRead(el.form); if (S.review.kind === "claim_letter") return go("#/claimfile/" + S.review.docId); if (S.review.kind === "card_benefits") return go("#/cardfile/" + S.review.docId); if (M.HOME_DOCS.includes(S.review.kind)) return go("#/homefile/" + S.review.docId); render(); },
   rvsplit: (el) => { rvRead(el.form); render(); },
   ongoing: async (el) => { try { const r = await api("emailOngoing", { provider: el.dataset.p, on: el.checked }); S.email = r.email; } catch (e) { toast(e.message, true); el.checked = !el.checked; } },
   claimReq: async (el) => { const c = byId("claim", el.dataset.id); await save("claim", { ...c, requirements: c.requirements.map((r) => (r.id === el.dataset.r ? { ...r, done: el.checked } : r)) }); render(); },
@@ -882,6 +894,10 @@ const FORM = {
   deleteAll: async (fd) => { const w = String(fd.get("w") || "").trim(); if (w !== t("set.delWord")) return toast(t("set.delLead", { w: t("set.delWord") }), true); await api("deleteAll", { confirm: w }); S.vault = null; toast(t("set.deleted")); location.hash = ""; render(); },
 };
 
+const HB = homeBills({ S, t, esc, icon, shell, head, sel, inp, curOpts, defaultCur, save, toast, busy, render, pick, go, ask, uploadAll, readDoc, docList, byId, money, todayStr, startReview, addPolicy: () => ACT.addPolicy(), next: () => { if (S.queue.length) nextInQueue(location.hash); } });
+Object.assign(ACT, HB.ACT); Object.assign(FORM, HB.FORM);
+const CD = cards({ S, t, esc, icon, shell, head, sel, inp, chip, save, toast, busy, render, pick, go, uploadAll, docList, byId, itemRow, fmtDate, todayStr, startReview, addFlow, next: () => { if (S.queue.length) nextInQueue(location.hash); } });
+Object.assign(ACT, CD.ACT); Object.assign(FORM, CD.FORM);
 const MC = mailCheck({ S, t, esc, icon, shell, head, chip, sel, api, toast, busy, render, fmtDate, pick, go, readDoc, startReview });
 Object.assign(ACT, MC.ACT); Object.assign(FORM, MC.FORM); Object.assign(CHANGE, MC.CHANGE);
 document.addEventListener("click", (ev) => {
@@ -898,6 +914,6 @@ document.addEventListener("submit", (ev) => {
   const btn = form.querySelector("button:not([type=button])"); if (btn) btn.disabled = true;
   Promise.resolve(fn(new FormData(form), form)).catch((e) => { busy(false); toast(e.message || t("err.generic"), true); }).finally(() => { if (btn?.isConnected) btn.disabled = false; });
 });
-window.addEventListener("hashchange", () => { if (!location.hash.startsWith("#/review")) S.review = S.review && location.hash.includes(S.review.docId) ? S.review : null; S.editProt = null; render(); if (location.hash !== "#signin") window.scrollTo(0, 0); });
+window.addEventListener("hashchange", () => { if (!location.hash.startsWith("#/review")) S.review = S.review && location.hash.includes(S.review.docId) ? S.review : null; S.editProt = null; if (S.hb && !location.hash.startsWith(`#/home/${S.hb.pid}/${S.hb.kind}`)) S.hb = null; render(); if (location.hash !== "#signin") window.scrollTo(0, 0); });
 render.first = true;
 render();

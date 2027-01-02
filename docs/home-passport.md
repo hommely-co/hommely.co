@@ -8,6 +8,7 @@ Private records for belongings, purchases, properties and insurance, with **Knoo
 |---|---|
 | App (static, no build) | `site/passport/index.html`, `app.js`, `i18n.mjs`, `passport.css`, `img/` (Knook Hub birds) |
 | Shared logic (browser + server) | `site/passport/lib/model.mjs` (records, duplicates, time zones, reminders, maintenance), `claim.mjs` (claim package), `pdf.mjs`, `zip.mjs`, `match.mjs` (email receipt matching), `errors.mjs` |
+| Home bills, cards, sorting | `site/passport/homebills.mjs` (bills per property, month comparison, filing), `cards.mjs` (household and travel cards, sections, claim letters); records and `sortDocs` in `lib/model.mjs`. Full card numbers are never stored. |
 | API | `netlify/functions/passport.mjs` (`/api/passport`), `passport-file.mjs` (`/api/passport-file`), `passport-oauth.mjs` (`/api/passport-oauth/callback`), `passport-reminders.mjs` (scheduled every 15 min) |
 | Server libraries | `netlify/lib/passport-store.mjs` (encryption, ownership, links), `passport-api.mjs`, `passport-files.mjs`, `passport-ai.mjs`, `passport-mail.mjs`, `passport-notify.mjs`, `passport-scheduler.mjs` |
 | Tests | `scripts/passport-test.mjs` (in `npm test`), `scripts/passport-e2e.mjs` + `scripts/passport-dev.mjs` (browser walk-through) |
