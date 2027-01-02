@@ -25,14 +25,20 @@ Uses the same Netlify AI Gateway as the Homfetti story writer (`ANTHROPIC_API_KE
 ### Reminder emails
 Uses Resend like Homfetti: `RESEND_API_KEY`, and `PASSPORT_FROM` (e.g. `Hommely <passport@hommely.co>`) on a domain verified in Resend. Until the domain is verified, Resend only delivers to the account owner's address. Reminders still show in the app either way.
 
-### Gmail ("Find where I bought it")
+### Email check and "Find where I bought it"
+Customers open **Email check** (`/passport/#/email`). It finds receipts, warranty and protection-plan emails, claim and repair updates (including card benefit claims) and purchases paid by card, and lists them for the customer to save or dismiss. It reads only; it never sends, changes or deletes email.
+- **Email files work today with no setup**: customers add a saved email (.eml) and it is read the same way. The file stays encrypted until they save or dismiss the finding.
+- **Outlook first**: personal Outlook, Hotmail and Live accounts can approve `Mail.Read` themselves, so it can open to customers right after the steps below. Some work or school accounts need their IT admin's approval; Microsoft also asks multi-tenant apps to complete free publisher verification (a Microsoft Partner Network ID) to avoid an "unverified" warning there.
+- **Gmail second**: reading Gmail is a restricted scope. While the app is in "Testing", only up to 100 test users you add can connect, and their connection expires after 7 days. To open it to everyone, Google requires app verification plus a yearly CASA security assessment by an approved lab, which has a cost each year.
+
+### Gmail
 1. Google Cloud Console → create a project → APIs & Services → enable **Gmail API**.
 2. OAuth consent screen: External; app name Home Passport; add scope `https://www.googleapis.com/auth/gmail.readonly`; add test users while in testing. Publishing to everyone requires Google's restricted-scope verification (security assessment) because Gmail read access is a restricted scope.
 3. Credentials → Create OAuth client ID → Web application. Authorized redirect URI: `https://hommely.co/api/passport-oauth/callback` (add a preview's URL too if you test there, or set `PASSPORT_OAUTH_ORIGIN=https://hommely.co`).
 4. In Netlify: `PASSPORT_GOOGLE_CLIENT_ID`, `PASSPORT_GOOGLE_CLIENT_SECRET`.
 
-### Outlook
-1. portal.azure.com → Microsoft Entra ID → App registrations → New registration. Supported accounts: "Any Entra ID tenant + personal Microsoft accounts". Redirect URI (Web): `https://hommely.co/api/passport-oauth/callback`.
+### Outlook (start here)
+1. portal.azure.com (sign in with a free Microsoft account) → Microsoft Entra ID → App registrations → New registration. Name: Home Passport. → Microsoft Entra ID → App registrations → New registration. Supported accounts: "Any Entra ID tenant + personal Microsoft accounts". Redirect URI (Web): `https://hommely.co/api/passport-oauth/callback`.
 2. API permissions → Microsoft Graph → Delegated: `Mail.Read`, `offline_access`.
 3. Certificates & secrets → New client secret.
 4. In Netlify: `PASSPORT_MS_CLIENT_ID`, `PASSPORT_MS_CLIENT_SECRET`.

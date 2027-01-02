@@ -17,6 +17,7 @@ export const ERR = {
   AI_UNREADABLE: { en: "This file couldn't be read. Try a clearer photo, or fill in the details yourself.", es: "No se pudo leer este archivo. Prueba con una foto más clara o escribe los datos tú." },
   OAUTH_NOT_CONFIGURED: { en: "Email connection isn't available yet on this site.", es: "La conexión con el correo todavía no está disponible en este sitio." },
   EMAIL_NOT_CONNECTED: { en: "Connect your email first.", es: "Primero conecta tu correo." },
+  NOT_EMAIL: { en: "That file isn't an email we can read. Save the email as an .eml file, or print it to PDF and add the PDF.", es: "Ese archivo no es un correo que podamos leer. Guarda el correo como archivo .eml, o imprímelo como PDF y agrega el PDF." },
   EMAIL_FAILED: { en: "The email service didn't answer. Try again.", es: "El servicio de correo no respondió. Inténtalo otra vez." },
   CONFIRM: { en: "Type the confirmation word exactly to continue.", es: "Escribe la palabra de confirmación tal cual para continuar." },
   SERVER: { en: "Something went wrong on our side. Please try again.", es: "Algo salió mal de nuestro lado. Inténtalo otra vez." },
