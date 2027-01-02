@@ -102,13 +102,22 @@ export async function search(acct, provider, { gmail, outlook, after, before }, 
   if (fake()) return (await fake().search(provider, { gmail, outlook, after, before })).filter((m) => !skip.has(m.id)).slice(0, max);
   const token = await accessToken(acct, provider);
   if (provider === "google") {
-    const list = await getJSON("https://gmail.googleapis.com/gmail/v1/users/me/messages?" + new URLSearchParams({ q: gmail, maxResults: String(max) }), token);
-    const ids = (list.messages || []).slice(0, max).map((m) => m.id).filter((id) => !skip.has(id));
+    // Only message ids are listed here, so paging past the ones already checked is quick.
+    const ids = []; let pageToken = "";
+    for (let page = 0; page < 8 && ids.length < max; page++) {
+      const list = await getJSON("https://gmail.googleapis.com/gmail/v1/users/me/messages?" + new URLSearchParams({ q: gmail, maxResults: "500", ...(pageToken ? { pageToken } : {}) }), token);
+      for (const m of list.messages || []) if (!skip.has(m.id) && ids.length < max) ids.push(m.id);
+      pageToken = list.nextPageToken || ""; if (!pageToken) break;
+    }
     return pool(ids, 8, async (id) => gmailMessage(await getJSON(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(id)}?format=full`, token)));
   }
-  const list = await getJSON("https://graph.microsoft.com/v1.0/me/messages?" + new URLSearchParams({ $search: outlook, $top: String(max * 2), $select: "id,subject,from,receivedDateTime,bodyPreview,hasAttachments,body" }), token);
-  const keep = (list.value || []).filter((m) => !skip.has(m.id) && !(after && m.receivedDateTime < after) && !(before && m.receivedDateTime > before + "T23:59:59Z")).slice(0, max);
-  return pool(keep, 8, async (m) => graphMessage(m, m.hasAttachments ? (await getJSON(`https://graph.microsoft.com/v1.0/me/messages/${encodeURIComponent(m.id)}/attachments?$select=id,name,contentType,size`, token)).value || [] : []));
+  const keep = []; let next = "https://graph.microsoft.com/v1.0/me/messages?" + new URLSearchParams({ $search: outlook, $top: "100", $select: "id,receivedDateTime" });
+  for (let page = 0; page < 10 && next && keep.length < max; page++) {
+    const list = await getJSON(next, token);
+    for (const m of list.value || []) if (keep.length < max && !skip.has(m.id) && !(after && m.receivedDateTime < after) && !(before && m.receivedDateTime > before + "T23:59:59Z")) keep.push(m.id);
+    next = String(list["@odata.nextLink"] || ""); if (!next.startsWith("https://graph.microsoft.com/")) next = "";
+  }
+  return pool(keep, 8, (id) => message(acct, provider, id));
 }
 export async function message(acct, provider, id) {
   if (fake()) { const m = await fake().message(provider, id); if (!m) throw new HttpError(404, "Not found", "NOT_FOUND"); return m; }

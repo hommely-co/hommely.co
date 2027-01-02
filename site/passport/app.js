@@ -74,15 +74,29 @@ const isImg = (id) => (byId("document", id)?.mime || "").startsWith("image/") &&
 const thumb = (item, cls = "thumb") => { const p = item.photos.find(isImg) || item.docIds.find(isImg); return p ? `<img class="${cls}" data-doc="${p}" alt="" loading="lazy">` : `<span class="${cls} ph">${icon("box")}</span>`; };
 
 // ---------- files ----------
+const PHOTO = /\.(jpe?g|png|webp|heic|heif)$/i;
+const isPhotoFile = (f) => f.type.startsWith("image/") || (!f.type && PHOTO.test(f.name || ""));
+// Phone photos become JPEGs of a size that always fits. Two ways to open the picture, because phones differ in what each can read.
+async function openPhoto(file) {
+  try { const b = await createImageBitmap(file); return { src: b, w: b.width, h: b.height, done: () => b.close?.() }; } catch {}
+  const url = URL.createObjectURL(file), i = new Image(); i.src = url;
+  try { await i.decode(); } catch (e) { URL.revokeObjectURL(url); throw e; }
+  return { src: i, w: i.naturalWidth, h: i.naturalHeight, done: () => URL.revokeObjectURL(url) };
+}
 async function shrink(file) {
-  if (!file.type.startsWith("image/") || /heic|heif/i.test(file.type) || file.size < 900e3) return file;
+  const heic = /heic|heif/i.test(file.type) || /\.hei[cf]$/i.test(file.name || "");
+  if (!isPhotoFile(file) || (file.size < 900e3 && !heic)) return file;
+  let p; try { p = await openPhoto(file); } catch { return file; }
   try {
-    const bmp = await createImageBitmap(file), s = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
-    const c = document.createElement("canvas"); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
-    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
-    const b = await new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.86));
-    return b ? new File([b], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }) : file;
-  } catch { return file; }
+    for (const [side, q] of [[2000, 0.86], [1600, 0.8], [1200, 0.72]]) {
+      const s = Math.min(1, side / Math.max(p.w, p.h)), c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(p.w * s)); c.height = Math.max(1, Math.round(p.h * s));
+      c.getContext("2d").drawImage(p.src, 0, 0, c.width, c.height);
+      const b = await new Promise((ok) => c.toBlob(ok, "image/jpeg", q)); c.width = c.height = 0;
+      if (b && b.size < 3.8e6) return new File([b], (file.name || "photo").replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" });
+    }
+    return file;
+  } catch { return file; } finally { p.done(); }
 }
 async function sendFile(file, o = {}) {
   const f = await shrink(file);
@@ -108,7 +122,7 @@ async function uploadAll(files, o = {}) {
       S.vault.document.push(out.document);
       if (o.itemId) { const it = byId("item", o.itemId); if (it) (o.role === "photo" ? it.photos : it.docIds).push(out.document.id); }
       docs.push({ doc: out.document });
-    } catch (e) { toast(t("up.failed", { name: file.name }) + " " + e.message, true); }
+    } catch (e) { busy(false); await ask(`<h2>${t("up.failed", { name: esc(file.name) })}</h2><p>${esc(e.message)}</p>`, [[t("up.okay"), "ok"]]); if (e.code === "SIGN_IN") { signOutLocal(); render(); break; } }
   }
   busy(false);
   return docs;
@@ -116,7 +130,11 @@ async function uploadAll(files, o = {}) {
 function pick({ camera = false, accept = "image/*,application/pdf", multiple = true } = {}) {
   return new Promise((ok) => {
     const i = document.createElement("input"); i.type = "file"; i.accept = accept; i.multiple = multiple && !camera; if (camera) i.capture = "environment";
-    i.onchange = () => ok([...i.files]); i.oncancel = () => ok([]); i.click();
+    // Kept in the page until it answers: iPhones can drop a loose picker while the camera is open, and the photo with it.
+    i.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0"; i.tabIndex = -1; i.setAttribute("aria-hidden", "true");
+    document.querySelectorAll("input[data-picker]").forEach((x) => x.remove()); i.dataset.picker = "1"; document.body.append(i);
+    const done = (files) => { i.remove(); ok(files); };
+    i.onchange = () => done([...i.files]); i.oncancel = () => done([]); i.click();
   });
 }
 function saveBlob(bytes, name, type) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([bytes], { type })); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
@@ -205,10 +223,18 @@ function vOnboard() {
     <div class="row"><button class="btn pri big">${t("onboard.start")}</button><button type="button" class="link" data-act="skipOnboard">${t("onboard.skip")}</button></div>
   </form></div></main>`;
 }
+// Photos and papers that were uploaded but never added to a belonging, policy, warranty or claim.
+function looseDocs() {
+  const v = V(), used = new Set();
+  for (const k of ["item", "policy", "protection", "claim"]) for (const r of v[k] || []) for (const id of [...(r.docIds || []), ...(r.photos || []), ...(r.versions || []).map((x) => x.docId), ...(r.history || []).flatMap((h) => h.docIds || [])]) used.add(id);
+  return v.document.filter((d) => !d.itemIds.length && !used.has(d.id));
+}
 function attention() {
   const v = V(), out = [], day = todayStr(), soon = M.addDays(day, 60);
   const inc = v.item.filter((i) => i.incomplete && i.status === "active");
   if (inc.length) out.push(`<a href="#/belongings?f=incomplete" class="att">${icon("pen")}<span>${t("ov.incomplete", { n: inc.length })}</span></a>`);
+  const loose = looseDocs();
+  if (loose.length) out.push(`<a href="#/documents" class="att warn">${icon("camera")}<span>${t("ov.loose", { n: loose.length })}</span></a>`);
   const failed = v.reminder.reduce((n, r) => n + (r.occ || []).filter((o) => o.status === "failed").length, 0);
   if (failed) out.push(`<a href="#/reminders" class="att bad">${icon("alert")}<span>${t("ov.failed", { n: failed })}</span></a>`);
   for (const task of v.task) { const n = M.taskNext(task); if (task.confirmed && ((n.due && n.due < day) || n.overdue)) out.push(`<a href="${task.itemId ? `#/item/${task.itemId}/maintenance` : "#/reminders"}" class="att warn">${icon("wrench")}<span>${t("ov.overdue", { t: esc(task.title) })}</span></a>`); }
@@ -415,7 +441,8 @@ function vReview(docId) {
   const n = r.split ? r.lines.filter(Boolean).length : 1;
   return shell("overview", `<h1>${t("rv.title")}</h1><p class="lead">${t("rv.lead")}</p>
   <div class="rv"><aside class="card">${preview}<p class="muted">${esc(doc.name)}</p>${ex?.summary ? `<p>${esc(ex.summary)}</p>` : ""}${ex?.possibleIdentity ? `<p class="hint">${t("rv.possible", { x: esc(ex.possibleIdentity) })}</p>` : ""}${ex?.dropped?.length ? `<p class="hint">${t("rv.dropped", { x: [...new Set(ex.dropped)].map((k) => t("f." + k)).join(", ") })}</p>` : ""}</aside>
-  <form data-form="review" class="card stack">
+  <form data-form="review" class="card stack" novalidate>
+    <p class="banner good">${icon("check")}<span>${t("rv.stored")}</span></p>
     ${failed ? `<div class="banner ${ex?.status === "failed" ? "bad" : ""}">${icon("alert")}<div><b>${ex?.status === "unavailable" ? t("rv.unavailableTitle") : t("rv.failedTitle")}</b><p>${esc(ex?.message || "")} ${t("rv.manualNote")}</p>${ex?.status === "failed" ? `<button type="button" class="btn ghost sm" data-act="reread" data-id="${doc.id}">${t("retry")}</button>` : ""}</div></div>` : ""}
     <label class="fld"><span>${t("rv.docKind")}</span>${sel("docKind", M.DOC_KINDS.map((k) => [k, t("dk." + k)]), r.kind, 'data-act-change="rvkind"')}</label>
     ${lines.length > 1 && !isPolicy ? `<fieldset><legend>${t("rv.multi", { n: lines.length })}</legend>${lines.map((l, i) => `<label class="check line"><input type="checkbox" name="line_${i}" ${r.lines[i] ? "checked" : ""} ${r.split ? "" : "disabled"}> <span><b>${esc(l.name)}</b> ${esc([l.brand, l.model].filter(Boolean).join(" "))}${l.quantity > 1 ? " ×" + l.quantity : ""}${l.price != null ? " · " + l.price : ""}<small class="src">${t("rv.from", { p: l.page, ex: esc(l.excerpt) })}</small></span></label>`).join("")}<label class="check"><input type="checkbox" name="single" ${r.split ? "" : "checked"} data-act-change="rvsplit"> ${t("rv.multiOne")}</label></fieldset>` : ""}
@@ -426,7 +453,7 @@ function vReview(docId) {
     ${maint.length ? `<fieldset><legend>${icon("wrench")} ${t("rv.maint")}</legend><p class="hint">${t("rv.maintNote")}</p>${maint.map((m, i) => `<label class="check line"><input type="checkbox" name="maint_${i}"> <span><b>${esc(m.title)}</b>${m.every && m.unit !== "none" && m.unit !== "usage" ? ` · ${t("mt.every")} ${m.every} ${t("mt.unit." + m.unit)}` : ""}<small class="src">${t("rv.from", { p: m.page, ex: esc(m.excerpt) })}</small></span></label>`).join("")}</fieldset>` : ""}
     ${cov.length ? `<fieldset><legend>${t("rv.coverage")}</legend><p class="hint">${t("rv.coverageNote")}</p><ul class="cov">${cov.map((c) => `<li>${esc(c.text)} ${c.uncertain ? chip(t("ins.uncertain"), "warn") : ""}<small class="src">${t("rv.from", { p: c.page, ex: esc(c.excerpt) })}</small></li>`).join("")}</ul></fieldset>` : ""}
     ${!isPolicy && (fields.returnBy || r.values.returnBy) ? `<label class="check"><input type="checkbox" name="remindReturn" checked> ${t("rv.returnRem")}</label>` : ""}
-    <div class="row"><button class="btn pri big">${isPolicy ? t("rv.savePolicy") : n > 1 ? t("rv.saveItems", { n }) : t("rv.saveItem")}</button><a class="btn ghost" href="#/documents">${t("cancel")}</a></div>
+    <div class="row savebar"><button class="btn pri big">${isPolicy ? t("rv.savePolicy") : n > 1 ? t("rv.saveItems", { n }) : t("rv.saveItem")}</button><a class="btn ghost" href="#/documents">${t("cancel")}</a></div>
   </form></div>`);
 }
 function rvRead(form) {
@@ -855,7 +882,7 @@ const FORM = {
   deleteAll: async (fd) => { const w = String(fd.get("w") || "").trim(); if (w !== t("set.delWord")) return toast(t("set.delLead", { w: t("set.delWord") }), true); await api("deleteAll", { confirm: w }); S.vault = null; toast(t("set.deleted")); location.hash = ""; render(); },
 };
 
-const MC = mailCheck({ S, t, esc, icon, shell, head, chip, sel, api, toast, busy, render, fmtDate, pick, go });
+const MC = mailCheck({ S, t, esc, icon, shell, head, chip, sel, api, toast, busy, render, fmtDate, pick, go, readDoc, startReview });
 Object.assign(ACT, MC.ACT); Object.assign(FORM, MC.FORM); Object.assign(CHANGE, MC.CHANGE);
 document.addEventListener("click", (ev) => {
   const el = ev.target.closest("[data-act]"); if (!el || el.tagName === "SELECT" || el.tagName === "INPUT") return;

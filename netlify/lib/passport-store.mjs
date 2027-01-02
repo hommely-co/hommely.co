@@ -105,7 +105,7 @@ export async function setQueue(acct, next) {
 }
 
 // ---------- files ----------
-export async function putFile(acct, id, bytes) { await store().set(`f/${acct}/${id}`, seal(acct, `f/${acct}/${id}`, bytes)); }
+export async function putFile(acct, id, bytes) { const b = seal(acct, `f/${acct}/${id}`, bytes); await store().set(`f/${acct}/${id}`, b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); }
 export async function getFile(acct, id) {
   const b = await store().get(`f/${acct}/${id}`, { type: "arrayBuffer" });
   return b ? open(acct, `f/${acct}/${id}`, Buffer.from(b)) : null;

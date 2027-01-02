@@ -82,7 +82,7 @@ export const CATEGORIES = {
   card: { g: '("card ending" OR "ending in" OR "terminada en" OR "purchase protection" OR "card benefit" OR "beneficios de tu tarjeta")', o: "\\\"card ending\\\" OR \\\"purchase protection\\\" OR \\\"card benefit\\\" OR \\\"terminada en\\\"" },
 };
 export function scanQueries(months, now = Date.now()) {
-  const m = [3, 12, 24].includes(Number(months)) ? Number(months) : 12;
+  const m = [3, 12, 24, 240].includes(Number(months)) ? Number(months) : 12;
   const after = new Date(now - m * 30.44 * 864e5).toISOString().slice(0, 10);
   return Object.entries(CATEGORIES).map(([cat, q]) => ({ cat, gmail: `${q.g} after:${after.replaceAll("-", "/")} -category:promotions -category:social`, outlook: `"${q.o}"`, after }));
 }

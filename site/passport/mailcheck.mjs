@@ -8,13 +8,13 @@ const W = {
     nav: "Email check", title: "Email check", lead: "Find receipts, warranties, protection plans and claim updates in your email, plus purchases paid by card, whose card may add its own protection. You review each one; nothing is saved on its own.",
     what: ["Receipts and order confirmations", "Warranty registrations and protection plans", "Claim, case and repair updates, including card benefit claims", "Purchases paid by credit card"],
     connectTitle: "Check your mailbox", connectLead: "Passport reads only messages that match these searches. It never sends, changes or deletes email, and you can disconnect at any time.",
-    period: "Look back", months: { 3: "3 months", 12: "1 year", 24: "2 years" }, scan: "Check {p} now", scanning: "Checking your email…",
+    period: "Look back", months: { 3: "3 months", 12: "1 year", 24: "2 years", 240: "All my email" }, scan: "Check {p} now", scanning: "Checking your email…", progress: "Checked {n} emails, {a} found so far…", newItem: "Add as something new",
     scanned: "Checked {n} emails. {a} new to review.", notConfigured: "Not available yet (needs setup by Hommely)", connect: "Connect {p}", auto: "Keep checking every day (suggestions only)",
     fileTitle: "No connection needed", fileLead: "Add an email as a file. Passport reads it the same way, and keeps the file private until you save or dismiss it.",
     fileBtn: "Add an email file (.eml)", fileHow: "How to save an email as a file", how: ["Gmail: open the email, click ⋮ (More), then “Download message”.", "Outlook.com: open the email, click … (More actions), then “Save” or “Download”.", "Outlook for Windows or Mac: drag the email to your desktop, or use File → Save As.", "Apple Mail: drag the email to your desktop.", "Any app: print the email to PDF and add the PDF from Documents."],
     found: "To review", none: "Nothing to review yet.", all: "All", type: { receipt: "Receipt", warranty: "Warranty or plan", claim: "Claim update", other: "Email", card: "Paid by card" },
     item: "Belonging", noItem: "Not linked yet", claim: "Claim", newClaim: "Start a new claim",
-    saveAs: { receipt: "Save receipt", warranty: "Save protection", claim: "Save to claim", other: "Save email" },
+    saveAs: { receipt: "Add to my belongings", warranty: "Save protection", claim: "Save to claim", other: "Save email" },
     cardLine: "Paid with {c}. Many cards add extended warranty or purchase protection. Passport doesn't know your card's terms: check your card's benefit guide.", cardAdd: "Add a card protection to fill in",
     plan: "Plan number", ends: "Ends", ref: "Reference", status: { needs_info: "They asked for more information", denied: "Looks declined", approved: "Looks approved", closed: "Looks closed", shipped: "Shipping mentioned", received: "Received" },
     cardBenefit: "Card benefit claim", from: "From your email", fromFile: "From an email file", dismiss: "Dismiss",
@@ -25,13 +25,13 @@ const W = {
     nav: "Revisar correo", title: "Revisar mi correo", lead: "Encuentra recibos, garantías, planes de protección y novedades de reclamos en tu correo, y también compras pagadas con tarjeta, que puede dar su propia protección. Tú revisas cada una; nada se guarda solo.",
     what: ["Recibos y confirmaciones de pedido", "Registros de garantía y planes de protección", "Novedades de reclamos, casos y reparaciones, incluidos reclamos de beneficios de tarjeta", "Compras pagadas con tarjeta de crédito"],
     connectTitle: "Revisar tu buzón", connectLead: "Passport solo lee los mensajes que coinciden con estas búsquedas. Nunca envía, cambia ni borra correos, y puedes desconectarlo cuando quieras.",
-    period: "Revisar los últimos", months: { 3: "3 meses", 12: "12 meses", 24: "2 años" }, scan: "Revisar {p} ahora", scanning: "Revisando tu correo…",
+    period: "Revisar los últimos", months: { 3: "3 meses", 12: "12 meses", 24: "2 años", 240: "Todo mi correo" }, scan: "Revisar {p} ahora", scanning: "Revisando tu correo…", progress: "{n} correos revisados, {a} encontrados…", newItem: "Agregar como algo nuevo",
     scanned: "Se revisaron {n} correos. {a} nuevos para revisar.", notConfigured: "Todavía no disponible (Hommely debe configurarlo)", connect: "Conectar {p}", auto: "Seguir revisando cada día (solo sugerencias)",
     fileTitle: "Sin conectar nada", fileLead: "Agrega un correo como archivo. Passport lo lee igual y guarda el archivo en privado hasta que lo guardes o lo descartes.",
     fileBtn: "Agregar un archivo de correo (.eml)", fileHow: "Cómo guardar un correo como archivo", how: ["Gmail: abre el correo, toca ⋮ (Más) y luego “Descargar mensaje”.", "Outlook.com: abre el correo, toca … (Más acciones) y luego “Guardar” o “Descargar”.", "Outlook para Windows o Mac: arrastra el correo al escritorio, o usa Archivo → Guardar como.", "Apple Mail: arrastra el correo al escritorio.", "Cualquier app: imprime el correo como PDF y agrega el PDF desde Documentos."],
     found: "Para revisar", none: "Todavía no hay nada para revisar.", all: "Todo", type: { receipt: "Recibo", warranty: "Garantía o plan", claim: "Novedad de reclamo", other: "Correo", card: "Pagado con tarjeta" },
     item: "Pertenencia", noItem: "Sin enlazar", claim: "Reclamo", newClaim: "Empezar un reclamo nuevo",
-    saveAs: { receipt: "Guardar recibo", warranty: "Guardar protección", claim: "Guardar en el reclamo", other: "Guardar correo" },
+    saveAs: { receipt: "Agregar a mis pertenencias", warranty: "Guardar protección", claim: "Guardar en el reclamo", other: "Guardar correo" },
     cardLine: "Pagado con {c}. Muchas tarjetas dan garantía extendida o protección de compras. Passport no conoce las condiciones de tu tarjeta: revisa la guía de beneficios de tu tarjeta.", cardAdd: "Agregar una protección de tarjeta para completar",
     plan: "Número de plan", ends: "Termina", ref: "Referencia", status: { needs_info: "Piden más información", denied: "Parece rechazado", approved: "Parece aprobado", closed: "Parece cerrado", shipped: "Envío mencionado", received: "Recibido" },
     cardBenefit: "Reclamo de beneficios de tarjeta", from: "De tu correo", fromFile: "De un archivo de correo", dismiss: "Descartar",
@@ -42,11 +42,11 @@ const W = {
 T.en.mc = W.en; T.es.mc = W.es;
 
 export function mailCheck(x) {
-  const { S, t, esc, icon, shell, head, chip, sel, api, toast, busy, render, fmtDate, pick, go } = x;
+  const { S, t, esc, icon, shell, head, chip, sel, api, toast, busy, render, fmtDate, pick, go, readDoc, startReview } = x;
   const V = () => S.vault;
   const cardLabel = (c) => `${c.network || (S.lang === "es" ? "tarjeta" : "card")} ${S.lang === "es" ? "terminada en" : "ending"} ${c.last4}`;
   function finding(f) {
-    const v = V(), items = [["", t("mc.noItem")], ...v.item.filter((i) => i.status === "active").map((i) => [i.id, i.name || "—"])];
+    const v = V(), items = [["", t(f.type === "receipt" ? "mc.newItem" : "mc.noItem")], ...v.item.filter((i) => i.status === "active").map((i) => [i.id, i.name || "—"])];
     const facts = [];
     if (f.amount) facts.push(chip(`${f.amount.amount} ${f.amount.cur || ""}`.trim()));
     if (f.orderNo) facts.push(chip("# " + f.orderNo));
@@ -83,7 +83,7 @@ export function mailCheck(x) {
       <section class="card"><ul class="ticks">${t("mc.what").map((w) => `<li>${icon("check")} ${esc(w)}</li>`).join("")}</ul></section>
       <div class="grid2">
         <section class="card"><h2>${t("mc.connectTitle")}</h2><p class="muted">${t("mc.connectLead")}</p>
-          <label class="fld"><span>${t("mc.period")}</span>${sel("mcMonths", [3, 12, 24].map((m) => [m, t("mc.months." + m)]), S.mcMonths || 12, 'data-act-change="mcMonths"')}</label>${provs}</section>
+          <label class="fld"><span>${t("mc.period")}</span>${sel("mcMonths", [3, 12, 24, 240].map((m) => [m, t("mc.months." + m)]), S.mcMonths || 240, 'data-act-change="mcMonths"')}</label>${provs}</section>
         <section class="card"><h2>${t("mc.fileTitle")}</h2><p class="muted">${t("mc.fileLead")}</p><button class="btn ghost" data-act="mcFile">${icon("upload")} ${t("mc.fileBtn")}</button>
           <details><summary>${t("mc.fileHow")}</summary><ul>${t("mc.how").map((h) => `<li>${esc(h)}</li>`).join("")}</ul></details></section>
       </div>
@@ -94,8 +94,17 @@ export function mailCheck(x) {
   const ACT = {
     mcScan: async (el) => {
       busy(t("mc.scanning"));
-      try { const r = await api("emailScan", { provider: el.dataset.p, months: Number(S.mcMonths || 12) }); S.vault.inbox = r.inbox; busy(false); toast(t("mc.scanned", { n: r.searched, a: r.added })); render(); }
-      catch (e) { busy(false); throw e; }
+      // Goes through the whole mailbox a few dozen emails at a time, until nothing new comes back.
+      let n = 0, a = 0;
+      try {
+        for (let round = 0; round < 40; round++) {
+          const r = await api("emailScan", { provider: el.dataset.p, months: Number(S.mcMonths || 240) });
+          S.vault.inbox = r.inbox; n += r.searched; a += r.added;
+          if (!r.searched || r.inbox.length >= 550) break;
+          busy(t("mc.progress", { n, a }));
+        }
+      } catch (e) { busy(false); if (S.session) render(); if (!n) throw e; }
+      busy(false); toast(t("mc.scanned", { n, a })); render();
     },
     mcFile: async () => {
       const files = await pick({ accept: ".eml,message/rfc822", multiple: true });
@@ -120,6 +129,9 @@ export function mailCheck(x) {
       try {
         const r = await api("inboxSave", { id: f.id, itemId: fd.get("itemId") || "", claimId: fd.get("claimId") || "", card: fd.get("card") === "on" });
         S.vault = r.vault; busy(false);
+        // A receipt for something new: read it and let the customer confirm what it is, like any other receipt.
+        const fresh = f.type === "receipt" && !fd.get("itemId") && S.vault.document.find((d) => d.id === r.saved.docId);
+        if (fresh) { startReview(await readDoc(fresh)); return; }
         toast(t("mc.saved." + (f.type || "other")));
         if (r.saved.claimId) go("#/claim/" + r.saved.claimId); else if (r.saved.protectionId && fd.get("itemId")) go("#/item/" + fd.get("itemId")); else render();
       } catch (e) { busy(false); throw e; }

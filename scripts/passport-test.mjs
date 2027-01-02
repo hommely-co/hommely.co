@@ -70,6 +70,7 @@ await assert.rejects(upload(Buffer.from("<svg onload=alert(1)>"), { ...A, name: 
 await assert.rejects(upload(Buffer.from("%PDF-1.4 /OpenAction << /S /JavaScript /JS (app.alert(1)) >>"), { ...A, name: "x.pdf" }), (e) => e.code === "FILE_UNSAFE"); ok("pdf with script refused");
 await assert.rejects(upload(Buffer.concat([jpeg(), Buffer.alloc(4.2e6)]), { ...A, name: "big.jpg" }), (e) => e.code === "TOO_BIG"); ok("oversize refused");
 await assert.rejects(upload(jpeg(), { ...A, name: "p.pdf", mime: "application/pdf" }), (e) => e.code === "FILE_TYPE"); ok("mismatched type refused");
+{ const r = await upload(Buffer.concat([jpeg(), Buffer.from("mislabelled")]), { ...A, name: "phone.webp", mime: "image/webp" }); assert.equal((r.document || r.duplicateOf).mime, "image/jpeg"); if (r.document) await api(A, { op: "remove", kind: "document", id: r.document.id }); ok("a phone photo with the wrong label is still accepted"); }
 assert.equal(checkFile(Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from("ftypheic"), Buffer.alloc(20)])).mime, "image/heic"); ok("heic accepted");
 // Duplicate documents are caught and the person chooses.
 const dup = await upload(pdf("BestBuy receipt total 1299.99"), { ...A, name: "again.pdf" });
