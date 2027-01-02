@@ -65,3 +65,16 @@ Old products are not moved over automatically. Every Amazon link says the purcha
 1. **Content check of the guide pages:** fix outdated prices, unavailable products and holiday wording. Amazon can't be reached from this workspace, so prices and availability need checking in a browser or by the owner.
 2. Add links from relevant guides to Hommely's own tools, for example from the room guides to the Move-In Kit once it has a free preview.
 3. There are two Move-In Kit branches (pull request #51 and `movein-kit-dev`). Choose one before building further.
+
+## Bundle (owner decision, 1 January 2027)
+
+**Hommely All-in-One: CA$59, one time.** It includes:
+
+- Move-In Kit / Estrena tu Casa (CA$19 alone)
+- Home Passport (CA$29 alone)
+- Hommely Abroad, with Flit as its guide, living inside the Knook Hub app (CA$39 alone)
+- Homfetti Celebration Book, Group plan (CA$39 alone)
+
+That's CA$126 bought separately, so the buyer saves CA$67. Knook Hub stays free to join and earns its 15% fee per job, so it isn't in the bundle.
+
+**Rule:** the bundle and its homepage offer go on sale only when all four products are finished and tested, with real payments approved by the owner. Until then nothing is sold as available. Other currencies get equivalent local prices, to be set at launch.
