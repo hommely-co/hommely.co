@@ -103,14 +103,14 @@ async function pepper(s) {
 // Forgive spaces, line breaks or quotes picked up while copying the key, and the name with an S that is in Netlify.
 const mailKey = () => (process.env.RESEND_API_KEY || process.env.RESEND_API_KEYS || "").replace(/[\s"']/g, "");
 const canEmail = () => !!(birdOn() || mailKey() || process.env.HOMFETTI_MEMORY);
-async function sendCode(email, code) {
+async function sendCode(email, code, app, lang) {
   if (birdOn()) return birdSend(email); // Bird makes its own code; ours is never used
   if (process.env.HOMFETTI_MEMORY) { console.log("code for", email, code); return; }
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { authorization: "Bearer " + mailKey(), "content-type": "application/json", "user-agent": "homfetti/1.0" },
     // Until HOMFETTI_FROM is set to an address on a verified domain, Resend only delivers to the owner's own email.
-    body: JSON.stringify({ from: process.env.HOMFETTI_FROM || "Homfetti <onboarding@resend.dev>", to: [email], ...acc.codeEmail(code) }),
+    body: JSON.stringify({ from: acc.codeFrom(app), to: [email], ...acc.codeEmail(code, app, lang) }),
   });
   if (!r.ok) {
     const why = (await r.text()).slice(0, 300);
@@ -128,7 +128,8 @@ async function account(s, body, ip) {
     await change(s, "n/ip/" + now.slice(0, 13) + "/" + acc.accountId("ip:" + ip, key).slice(0, 24), () => ({}), (c) => acc.count(c, acc.LIMITS.perIpHour, "Too many tries. Please wait an hour."));
     const { out: code } = await change(s, "l/" + acc.accountId(email, key), acc.newLogin, (l) => acc.makeCode(l));
     await change(s, "n/day/" + now.slice(0, 10), () => ({}), (c) => acc.count(c, birdOn() ? birdDay() : acc.LIMITS.allDay, "Sign-in is very busy today. Please try again tomorrow."));
-    try { await sendCode(email, code); }
+    const app = body.app === "passport" ? "passport" : "homfetti", lang = body.lang === "es" ? "es" : "en";
+    try { await sendCode(email, code, app, lang); }
     catch (e) { await change(s, "l/" + acc.accountId(email, key), acc.newLogin, (l) => { l.sent.pop(); l.hash = ""; }); throw e; }
     return { sent: true };
   }

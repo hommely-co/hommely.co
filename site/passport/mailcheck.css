@@ -1,0 +1,8 @@
+/* Email check (#/email) and its entry cards. Kept apart from passport.css. */
+.card.service{display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--ink);border:1.5px dashed var(--gold)}
+.card.service:hover{background:var(--gold-soft)}.card.service .ic{width:30px;height:30px;color:var(--ever);flex:none}
+.card.service b{display:block;font-family:var(--display);color:var(--ever);font-size:1.1rem}.card.service small{color:var(--muted)}
+.ticks{list-style:none;padding:0;margin:0;display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.ticks li{display:flex;gap:8px;align-items:flex-start}.ticks .ic{color:var(--ok);flex:none;margin-top:3px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}.tabs a{padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);text-decoration:none;font-weight:700;font-size:.9rem}.tabs a.on{background:var(--ever);color:#f6e7c4;border-color:var(--ever)}
+.mcf blockquote{margin:6px 0;padding:6px 10px;border-left:3px solid var(--gold);background:var(--paper);font-size:.9rem;color:var(--muted)}
+.mcf .stack{margin-top:8px}.chip.k-warranty{background:var(--ever-soft);color:var(--ok)}.chip.k-claim{background:var(--berry-soft);color:var(--berry)}

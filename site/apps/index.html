@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en-CA"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light only">
+<title>Hommely apps | Home Passport, Homfetti, Move-In Kit</title>
+<meta name="description" content="Open or install each Hommely app on your phone or computer: Home Passport with Knook Hub, Homfetti and the Move-In Kit. Free to install, no app store needed.">
+<link rel="canonical" href="https://hommely.co/apps">
+<meta property="og:site_name" content="Hommely"><meta property="og:title" content="Hommely apps"><meta property="og:description" content="Home Passport, Homfetti and the Move-In Kit: each its own app on your phone or computer."><meta property="og:url" content="https://hommely.co/apps">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#2b3a45">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--cream:#faf6ec;--card:#fffdf7;--ink:#24323c;--slate-d:#2b3a45;--olive-d:#3f4a2c;--gold:#b8975f;--gold-l:#e2cfa2;--muted:#5a6670;--line:#e6dfcd;--display:'Cormorant Garamond',Georgia,serif;--body:'Instrument Sans',system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.5 var(--body)}
+a{color:inherit}.wrap{width:min(1080px,100% - 32px);margin-inline:auto}
+.top{background:var(--slate-d);color:#fff}.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:10px}
+.top img{height:34px;display:block}.top nav{display:flex;gap:6px;align-items:center}
+.top nav a,.top button{font:600 .88rem var(--body);color:#fff;text-decoration:none;padding:7px 12px;border-radius:999px;background:none;border:1px solid rgba(255,255,255,.3);cursor:pointer}
+header.hero{padding:clamp(32px,6vw,64px) 0 10px;text-align:center}
+.eyebrow{font-size:.76rem;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--olive-d)}
+h1{font-family:var(--display);font-weight:500;font-size:clamp(2.6rem,7vw,4.4rem);line-height:.98;margin:10px 0 0}
+h1 em{color:#5f6b47}.lead{color:var(--muted);max-width:56ch;margin:16px auto 0;font-size:1.08rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin:32px 0}
+.app{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 18px 40px -30px rgba(36,50,60,.5)}
+.app .ic{width:96px;height:96px;border-radius:24px;box-shadow:0 8px 22px -10px rgba(0,0,0,.35);display:block}
+.app h2{font-family:var(--display);font-weight:600;font-size:2rem;line-height:1;margin:4px 0 0}
+.app .who{font-size:.82rem;font-weight:700;color:var(--olive-d)}
+.app p{margin:0;color:var(--muted);font-size:.95rem}
+.app ul{margin:0;padding-left:18px;font-size:.9rem;display:grid;gap:4px}
+.addr{font:700 .8rem ui-monospace,Menlo,monospace;color:var(--slate-d);background:#f1ead9;border-radius:8px;padding:4px 8px;align-self:flex-start}
+.go{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.btn{display:inline-flex;align-items:center;gap:6px;font:700 .95rem var(--body);text-decoration:none;border-radius:999px;padding:11px 20px;background:var(--slate-d);color:#fff;border:1.5px solid var(--slate-d)}
+.btn.ghost{background:transparent;color:var(--slate-d)}
+.btn:focus-visible,.top a:focus-visible,.top button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.soon{opacity:.92}.soon .badge{align-self:flex-start;font-size:.75rem;font-weight:700;background:var(--gold-l);color:var(--slate-d);border-radius:999px;padding:4px 10px}
+.how{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:clamp(20px,4vw,34px);margin-bottom:48px}
+.how h2{font-family:var(--display);font-weight:500;font-size:2.2rem;margin:0}
+.how .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:16px}
+.how h3{margin:0 0 6px;font-size:1.05rem}.how ol{margin:0;padding-left:20px;display:grid;gap:4px;font-size:.93rem}
+.how .note{color:var(--muted);font-size:.9rem;margin:18px 0 0}
+[data-l="es"] .en,[data-l="en"] .es{display:none!important}
+</style></head>
+<body data-l="en">
+<div class="top"><div class="wrap"><a href="/" aria-label="Hommely home"><img src="/hommely-logo.png" alt="Hommely"></a><nav><a href="/"><span class="en">Home</span><span class="es">Inicio</span></a><button type="button" id="lang"><span class="en">Español</span><span class="es">English</span></button></nav></div></div>
+<main class="wrap">
+<header class="hero">
+<p class="eyebrow"><span class="en">Hommely apps</span><span class="es">Apps de Hommely</span></p>
+<h1><span class="en">One app for <em>each part of home.</em></span><span class="es">Una app para <em>cada parte del hogar.</em></span></h1>
+<p class="lead"><span class="en">Each Hommely app has its own address, its own icon and its own sign-in. Open it in your browser, or install it so it sits on your phone or computer like any other app. No app store needed.</span><span class="es">Cada app de Hommely tiene su propia dirección, su propio ícono y su propio acceso. Ábrela en el navegador o instálala para tenerla en tu teléfono o computadora como cualquier otra app. Sin tienda de apps.</span></p>
+</header>
+
+<div class="grid">
+<article class="app" id="passport">
+<img class="ic" src="/passport/img/icon-192.png" alt="" width="96" height="96">
+<div><span class="who"><span class="en">with Nook · Knook Hub inside</span><span class="es">con Nook · incluye Knook Hub</span></span><h2>Home Passport</h2></div>
+<p><span class="en">A private record of everything important you own: belongings, purchases, homes and insurance.</span><span class="es">Un registro privado de todo lo importante que tienes: tus cosas, compras, propiedades y seguros.</span></p>
+<ul><li><span class="en">Receipts, warranties and policies with each item</span><span class="es">Recibos, garantías y pólizas con cada cosa</span></li><li><span class="en">Knook Hub: maintenance, claims, repairs, parts and replacement</span><span class="es">Knook Hub: mantenimiento, reclamos, reparaciones, repuestos y reemplazo</span></li><li><span class="en">Sign in with a code sent to your email</span><span class="es">Entras con un código que llega a tu correo</span></li></ul>
+<span class="addr">hommely.co/passport</span>
+<div class="go"><a class="btn" href="/passport/"><span class="en">Open app</span><span class="es">Abrir app</span></a><a class="btn ghost" href="/passport/?install=1"><span class="en">Install</span><span class="es">Instalar</span></a></div>
+</article>
+
+<article class="app" id="homfetti">
+<img class="ic" src="/homfetti/img/icon-192.png" alt="" width="96" height="96">
+<div><span class="who"><span class="en">with Pip</span><span class="es">con Pip</span></span><h2>Homfetti</h2></div>
+<p><span class="en">Celebrations for families near and far: invitations, Secret Santa, wish lists, party games and Voice Letters.</span><span class="es">Celebraciones para familias cerca y lejos: invitaciones, amigo secreto, listas de deseos, juegos y cartas de voz.</span></p>
+<ul><li><span class="en">Free to start</span><span class="es">Gratis para empezar</span></li><li><span class="en">Invite family with a link</span><span class="es">Invita a tu familia con un enlace</span></li><li><span class="en">Sign in with a code sent to your email</span><span class="es">Entras con un código que llega a tu correo</span></li></ul>
+<span class="addr">hommely.co/homfetti</span>
+<div class="go"><a class="btn" href="/homfetti/"><span class="en">Open app</span><span class="es">Abrir app</span></a><a class="btn ghost" href="/homfetti/?install=1"><span class="en">Install</span><span class="es">Instalar</span></a></div>
+</article>
+
+<article class="app" id="move-in">
+<img class="ic" src="/estrena-tu-casa/img/icon-192.png" alt="" width="96" height="96">
+<div><span class="who"><span class="en">with Spark · Estrena tu Casa</span><span class="es">con Spark · Estrena tu Casa</span></span><h2>Move-In Kit</h2></div>
+<p><span class="en">Plan your move, set up each room, pack boxes with labels and keep track of purchases and deliveries.</span><span class="es">Planea tu mudanza, arma cada cuarto, empaca cajas con etiquetas y sigue tus compras y entregas.</span></p>
+<ul><li><span class="en">A plan built around your dates</span><span class="es">Un plan según tus fechas</span></li><li><span class="en">Photo of a shelf becomes a packing list</span><span class="es">Una foto de un estante se vuelve una lista de empaque</span></li><li><span class="en">Sign in to keep your move on every device</span><span class="es">Entra para ver tu mudanza en todos tus dispositivos</span></li></ul>
+<span class="addr">hommely.co/move-in</span>
+<div class="go"><a class="btn" href="/estrena-tu-casa/"><span class="en">Open app</span><span class="es">Abrir app</span></a><a class="btn ghost" href="/estrena-tu-casa/?install=1"><span class="en">Install</span><span class="es">Instalar</span></a></div>
+</article>
+
+<article class="app soon" id="abroad">
+<img class="ic" src="/homfetti/img/flit.svg" alt="" width="96" height="96" style="background:#eef3f6">
+<div><span class="who"><span class="en">with Flit</span><span class="es">con Flit</span></span><h2>Hommely Abroad</h2></div>
+<span class="badge"><span class="en">Coming soon</span><span class="es">Muy pronto</span></span>
+<p><span class="en">Run a home you have in another country: bills, insurance, taxes and the people who look after it.</span><span class="es">Maneja una casa que tienes en otro país: cuentas, seguros, impuestos y las personas que la cuidan.</span></p>
+<div class="go"><a class="btn ghost" href="/#hw-products"><span class="en">Tell me when it's ready</span><span class="es">Avísame cuando esté lista</span></a></div>
+</article>
+</div>
+
+<section class="how" aria-labelledby="how-h">
+<h2 id="how-h"><span class="en">How to install an app</span><span class="es">Cómo instalar una app</span></h2>
+<div class="cols">
+<div><h3>iPhone · iPad</h3><ol class="en"><li>Open the app in Safari.</li><li>Tap Share (the square with an arrow).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol><ol class="es"><li>Abre la app en Safari.</li><li>Toca Compartir (el cuadrado con una flecha).</li><li>Toca <b>Agregar a inicio</b> y luego <b>Agregar</b>.</li></ol></div>
+<div><h3>Android</h3><ol class="en"><li>Open the app in Chrome.</li><li>Tap <b>Install</b> when it appears, or open the ⋮ menu.</li><li>Tap <b>Install app</b>.</li></ol><ol class="es"><li>Abre la app en Chrome.</li><li>Toca <b>Instalar</b> cuando aparezca, o abre el menú ⋮.</li><li>Toca <b>Instalar app</b>.</li></ol></div>
+<div><h3><span class="en">Computer</span><span class="es">Computadora</span></h3><ol class="en"><li>Chrome or Edge: click the install icon at the right of the address bar.</li><li>Safari on Mac: <b>File</b> then <b>Add to Dock</b>.</li></ol><ol class="es"><li>Chrome o Edge: haz clic en el ícono de instalar a la derecha de la barra de direcciones.</li><li>Safari en Mac: <b>Archivo</b> y luego <b>Agregar al Dock</b>.</li></ol></div>
+</div>
+<p class="note"><span class="en">Installing is free. Each app opens in its own window with its own icon, and your sign-in and records are the same on every device.</span><span class="es">Instalar es gratis. Cada app se abre en su propia ventana con su propio ícono, y tu cuenta y tus datos son los mismos en todos tus dispositivos.</span></p>
+</section>
+</main>
+<script>
+(function(){var b=document.body,q=new URLSearchParams(location.search).get("lang"),s=null;try{s=localStorage.getItem("hommely-lang")}catch(e){}
+var l=q||s||(/^es/i.test(navigator.language)?"es":"en");function set(x){b.dataset.l=x;document.documentElement.lang=x==="es"?"es":"en-CA";try{localStorage.setItem("hommely-lang",x)}catch(e){}}
+set(l==="es"?"es":"en");document.getElementById("lang").addEventListener("click",function(){set(b.dataset.l==="es"?"en":"es")});})();
+</script>
+</body></html>

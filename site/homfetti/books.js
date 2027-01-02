@@ -105,7 +105,7 @@
     var m = mineAll(), ids = Object.keys(m).sort(function (a, b) { return m[b].at - m[a].at; }), list = h("div", { class: "stack" });
     page(t("name"), function () {
       X.render(top([
-        h("section", { class: "bk-hero" }, h("div", { class: "stack" }, h("h1", { text: t("name") }), h("p", { class: "lead", text: t("tagline") }), h("div", { class: "row" }, link("spark", t("start"), "#/book/new"), btn("ghost", t("example"), example), link("ghost", t("plans"), "#/plans"))),
+        h("section", { class: "bk-hero" }, h("div", { class: "stack" }, h("h1", { text: t("name") }), h("p", { class: "lead", text: t("tagline") }), h("div", { class: "row" }, link("spark", t("start"), "#/book/new"), btn("ghost", t("example"), example), link("ghost", t("plans"), "#/plans/books"))),
           h("div", { class: "bk-art", "aria-hidden": "true" }, h("i"), h("i"), h("i", null, X.img("flit"), X.img("pip"), X.img("spark")))),
         list,
         h("ol", { class: "bk-how" }, [1, 2, 3].map(function (n) { return h("li", null, h("b", { text: t("how" + n) }), h("span", { text: t("how" + n + "t") })); })),

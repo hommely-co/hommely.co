@@ -5,6 +5,10 @@
 import { HttpError, hash } from "../lib/homfetti-core.mjs";
 import * as B from "../lib/homfetti-books.mjs";
 import * as P from "../lib/homfetti-pay.mjs";
+import { PLANS as HOME_PLANS } from "../lib/homfetti-home.mjs";
+import { PLANS as MEMORY_PLANS } from "../lib/homfetti-memory.mjs";
+import { PLANS as TG_PLANS } from "../lib/homfetti-together.mjs";
+import { PLANS as INVITE_PLANS } from "../lib/homfetti-invites.mjs";
 import { checkPart, day } from "../lib/homfetti-letters.mjs";
 import { costs } from "../lib/homfetti-together-store.mjs";
 import { change, count } from "../lib/homfetti-letter-store.mjs";
@@ -25,6 +29,12 @@ async function post({ s, open, m }, body, ip, req, country) {
   switch (body.op) {
     case "hit": { if (["visits", "plans"].includes(body.what)) { await count(s, `n/${d}/hit/${who("hit", ip)}`, 60); await tally(s, body.what); } return { ok: true }; }
     case "plans": { const c = await prices(s), cur = P.currencyFor(c, country); return { mode: m, currency: P.CURRENCIES.includes(body.currency) && c.prices[body.currency] ? body.currency : cur, prices: c.prices, plans: B.PLANS }; }
+    case "allPlans": { // every Homfetti product's plans and current prices, for the "Plans and prices" page
+      const limits = { book: B.PLANS, home: HOME_PLANS, memory: MEMORY_PLANS, tg: TG_PLANS, invite: INVITE_PLANS }, out = {};
+      for (const k of Object.keys(limits)) out[k] = { plans: limits[k], prices: (await prices(s, P.KINDS[k])).prices };
+      const cur = P.CURRENCIES.includes(body.currency) && out.book.prices[body.currency] ? body.currency : P.currencyFor({ base: "cad", prices: out.book.prices }, country);
+      return { mode: m, currency: cur, kinds: out };
+    }
     case "create": {
       await count(s, `n/${d}/new/${who("new", ip)}`, 15); await count(s, `n/${d}/newall`, 600);
       const { book: b, owner } = B.newBook(body, now);

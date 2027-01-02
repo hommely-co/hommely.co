@@ -9,5 +9,11 @@ https://www.hommely-hub.shop/*  https://hommely.co/:splat  301!
 /greener-home  /shop  301!
 /made-in-canada-gifts  /christmas-gifts  301!
 
+# Each app's short address
+/move-in  /estrena-tu-casa/  301
+/movein  /estrena-tu-casa/  301
+/mudanza  /estrena-tu-casa/  301
+/aplicaciones  /apps/?lang=es  302
+
 # Home Passport in Spanish
 /pasaporte  /passport/?lang=es  302

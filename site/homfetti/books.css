@@ -43,3 +43,11 @@
 @media(min-width:760px){.s-book.has{grid-template-columns:1fr 1fr;align-items:center}.lt-body:has(.s-book.has){max-width:980px}}
 .bk-game{display:grid;gap:14px;justify-items:center;width:100%}.bk-quote{background:#fffdf6;color:#33242c;border-radius:16px;padding:18px;font:500 clamp(1.1rem,4.6vw,1.4rem)/1.5 'Lora',Georgia,serif!important}.bk-names{display:grid;gap:10px;width:100%;max-width:420px}.bk-names button{min-height:58px;border:0;border-radius:18px;background:#fff;color:#2c2433;font:700 1.15rem var(--body);cursor:pointer;padding:8px 14px;overflow-wrap:anywhere}.bk-names button:disabled{cursor:default;opacity:.65}.bk-names .yes:disabled{background:#bfeadf;opacity:1}.bk-names .no:disabled{background:#f6cfc8;opacity:1}.bk-tell{min-height:1.5em;font-weight:700}
 .bk-card{position:relative;width:min(100%,460px);min-height:250px;border-radius:22px;overflow:hidden;background:#fffdf6;color:#33242c;display:grid;box-shadow:0 26px 50px -22px rgba(0,0,0,.6)}.bk-card canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity .7s}.bk-card canvas.off{opacity:0;pointer-events:none}.bk-gift{display:grid;gap:10px;justify-items:center;align-content:center;padding:26px 20px}.bk-gift img{width:84px;height:84px}.bk-gift h2{font-size:clamp(1.5rem,6.4vw,2.2rem)}.bk-gift p{font-size:1.1rem}
+/* Plans and prices for every Homfetti product (plans.js) */
+.hp-plans{max-width:1100px}
+.hp-sign{align-items:center;justify-content:space-between;gap:14px;border-left:8px solid var(--flit)}.hp-sign h2{margin:0 0 4px}
+.hp-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.hp-kind{border-top:8px solid var(--pip);align-content:start}.hp-kind:nth-child(2){border-top-color:var(--flit)}.hp-kind:nth-child(3){border-top-color:var(--spark)}.hp-kind:nth-child(4){border-top-color:var(--teal)}.hp-kind:nth-child(5){border-top-color:var(--pip-d)}
+.hp-kind h2{margin:0}.hp-kind h3{margin:6px 0 0;font-size:1rem}.hp-kind .btn{align-self:flex-start;margin-top:auto}
+.hp-list{margin:0;padding-left:20px;display:grid;gap:4px}.hp-add{list-style:none;padding:0;gap:10px}
+.hp-add li{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.hp-add li span{display:grid}.hp-add small{color:var(--muted)}.hp-add strong{white-space:nowrap}

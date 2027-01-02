@@ -357,6 +357,7 @@
     if (/^(voice-from-home|home|join|listen)$/.test(p[0])) return window.HomfettiHome.route(p, LX());
     if (p[0] === "say") return window.HomfettiSay.route(LX());
     if (p[0] === "together") return window.HomfettiTogether.route(p, LX());
+    if (p[0] === "plans" && !p[1]) return window.HomfettiPlans.route(p, LX());
     if (/^(books|book|b|add|plans|pay|owner)$/.test(p[0])) return window.HomfettiBooks.route(p, LX());
     if (p[0] === "family" || p[0] === "visit") return window.HomfettiMemory.route(p, LX());
     if (/^(invites|invite|design|i)$/.test(p[0])) return window.HomfettiInvites.route(p, LX());
@@ -1529,6 +1530,8 @@
       h("div", { class: "row" }, h("a", { class: "btn spark", href: "#/" }, "Back to Homfetti"))
     ));
   });
+  // The homepage's "Install" link opens Homfetti with ?install=1: show the install steps straight away.
+  if (/[?&]install=1/.test(location.search) && !standalone) setTimeout(function () { installBtn.click(); }, deferred ? 0 : 900);
   // The home-screen app can stay open for days: look for a new version whenever it comes back, and
   // switch to it as soon as nobody is typing or in the middle of a game.
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {

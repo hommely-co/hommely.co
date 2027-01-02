@@ -1,0 +1,20 @@
+{
+  "id": "/estrena-tu-casa/",
+  "name": "Move-In Kit by Hommely",
+  "short_name": "Move-In Kit",
+  "description": "Plan your move, set up each room, pack boxes with labels and track purchases and deliveries. Estrena tu Casa, in English and Spanish.",
+  "lang": "en",
+  "start_url": "/estrena-tu-casa/?app=1",
+  "scope": "/estrena-tu-casa/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#faf6ec",
+  "theme_color": "#2b3a45",
+  "categories": ["lifestyle", "productivity"],
+  "icons": [
+    { "src": "/estrena-tu-casa/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/estrena-tu-casa/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/estrena-tu-casa/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/estrena-tu-casa/img/spark.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

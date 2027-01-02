@@ -6,6 +6,8 @@ import { claimPdf } from "./lib/pdf.mjs";
 import { makeZip } from "./lib/zip.mjs";
 import { searchTerms } from "./lib/match.mjs";
 import { T } from "./i18n.mjs";
+import { PLANS } from "./lib/plans.mjs";
+import { mailCheck } from "./mailcheck.mjs";
 
 const SK = "hommely-passport-session-v1", LK = "hommely-passport-lang";
 const S = { session: null, vault: null, status: null, email: null, lang: "en", busy: false, links: new Map(), review: null, wiz: null, found: null, queue: [] };
@@ -140,7 +142,7 @@ function shell(active, body) {
   </div></header>
   ${live}<main id="main" class="wrap page">${body}</main>
   <button class="fab" data-act="add">${icon("plus")}<span>${t("add")}</span></button>
-  <footer class="foot wrap"><span>Home Passport · <a href="/">Hommely</a> · <a href="https://hommelyhub.com/">Knook Hub</a></span><a href="/homfetti/">Homfetti</a></footer>`;
+  <footer class="foot wrap"><span>Home Passport · <a href="/">Hommely</a> · <a href="https://hommelyhub.com/">Knook Hub</a> · <a href="#/plans">${PLANS[S.lang].title}</a></span><a href="/homfetti/">Homfetti</a></footer>`;
 }
 const head = (title, lead, extra = "") => `<div class="phead"><div><h1>${title}</h1>${lead ? `<p class="lead">${lead}</p>` : ""}</div>${extra}</div>`;
 const empty = (msg, btn = true) => `<div class="empty"><img src="/passport/img/pip-hmm.svg" alt="" width="90" height="90"><p>${msg}</p>${btn ? `<button class="btn pri" data-act="add">${icon("plus")} ${t("add")}</button>` : ""}</div>`;
@@ -155,14 +157,14 @@ function roomOpts(pid) { const p = byId("property", pid); return [["", "—"], .
 // ---------- screens ----------
 function vSignin() {
   const st = S.signin || {};
-  return `<header class="top"><div class="wrap"><a class="brand" href="/"><img src="/passport/img/nook.svg" alt="" width="40" height="40"><span><b>${t("appName")}</b><small>${t("by")}</small></span></a><div class="topr"><button class="lang" data-act="lang">${S.lang === "es" ? "English" : "Español"}</button></div></div></header>
+  return `<header class="top"><div class="wrap"><a class="brand" href="/"><img src="/passport/img/nook.svg" alt="" width="40" height="40"><span><b>${t("appName")}</b><small>${t("by")}</small></span></a><div class="topr"><a class="toplink" href="#/plans">${PLANS[S.lang].title}</a><a class="btn pri sm" href="#signin">${t("signin.short")}</a><button class="lang" data-act="lang">${S.lang === "es" ? "English" : "Español"}</button></div></div></header>
   <main id="main" class="wrap land">
     <section class="hero"><div>
       <span class="eyebrow">${t("hero.eyebrow")}</span><h1>${t("hero.title")}</h1><p class="lead">${t("hero.lead")}</p>
       <ol class="steps"><li>${icon("camera")}${t("hero.p1")}</li><li>${icon("check")}${t("hero.p2")}</li><li>${icon("bell")}${t("hero.p3")}</li></ol>
       <p class="note">${icon("shield")} ${t("hero.private")}</p>
     </div>
-    <div class="card signin">
+    <div class="card signin" id="signin">
       <img class="bird" src="/passport/img/pip-hello.svg" alt="" width="96" height="96">
       <h2>${t("signin.title")}</h2><p class="muted">${t("signin.intro")}</p>
       ${st.notReady ? `<p class="banner bad">${t("signin.notReady")}</p>` : ""}
@@ -170,7 +172,26 @@ function vSignin() {
         : `<form data-form="email" class="stack">${inp("email", t("signin.email"), st.email || "", "email", 'autocomplete="email" required')}<button class="btn pri big">${t("signin.send")}</button></form>`}
       ${st.err ? `<p class="err" role="alert">${esc(st.err)}</p>` : ""}
     </div></section>
+    <p class="plansline">${esc(PLANS[S.lang].lead.split(". ")[0])}. <a href="#/plans">${PLANS[S.lang].title} →</a></p>
     <section class="knookband"><img src="/passport/img/flit.svg" alt="" width="80" height="80"><p><b>Knook Hub</b> · ${S.lang === "es" ? "dentro de tu Passport: mantenimiento, garantías, reclamos, reparaciones, repuestos y reemplazos." : "inside your Passport: maintenance, warranties, claims, repairs, parts and replacement."}</p></section>
+  </main>`;
+}
+function vPlans() {
+  const P = PLANS[S.lang], price = (c) => fmtMoney({ amount: c / 100, cur: PLANS.currency }, S.lang);
+  const signedIn = !!S.session;
+  return `<header class="top"><div class="wrap"><a class="brand" href="${signedIn ? "#/" : "/passport/"}"><img src="/passport/img/nook.svg" alt="" width="40" height="40"><span><b>${t("appName")}</b><small>${t("by")}</small></span></a><div class="topr">${signedIn ? `<a class="toplink" href="#/">${t("nav.overview")}</a>` : `<a class="btn pri sm" href="#signin">${t("signin.short")}</a>`}<button class="lang" data-act="lang">${S.lang === "es" ? "English" : "Español"}</button></div></div></header>
+  <main id="main" class="wrap page plans">
+    <div class="phead"><div><h1>${esc(P.title)}</h1><p class="lead">${esc(P.lead)}</p></div></div>
+    ${PLANS.forSale ? "" : `<p class="banner">${esc(P.preview)}</p>`}
+    <div class="tiers">${P.tiers.map((x) => `<section class="card tier t-${x.id}"><span class="chip">${esc(x.tag)}</span><h2>${esc(x.name)}</h2>
+      <p class="price"><b>${x.price ? price(x.price) : PLANS.currency + " 0"}</b>${x.price ? `<small>${P.per.month}</small>` : ""}</p>
+      ${x.yearly ? `<p class="muted small">${esc(P.or.replace("{p}", price(x.yearly) + P.per.year))}</p>` : ""}
+      ${x.price && !PLANS.forSale ? `<p class="muted small">${esc(P.planned)}</p>` : ""}
+      <p>${esc(x.lead)}</p><ul class="ticks">${x.has.map((h) => `<li>${icon("check")}<span>${esc(h)}</span></li>`).join("")}</ul>
+      ${x.id === "free" && !signedIn ? `<a class="btn pri big" href="#signin">${esc(P.signin)}</a>` : ""}</section>`).join("")}</div>
+    <h2>${esc(P.addonsTitle)}</h2><p class="muted">${esc(P.addonsLead)}</p>
+    <div class="addons">${P.addons.map((a) => `<div class="card addon"><div><b>${esc(a.name)}</b><p class="muted">${esc(a.text)}</p>${a.soon ? `<span class="chip">${esc(P.soon)}</span>` : ""}</div><p class="price"><b>${price(a.price)}</b><small>${a.per === "once" ? " " + P.per.once : P.per[a.per]}</small></p></div>`).join("")}</div>
+    <div class="card"><h2>${esc(P.always)}</h2><p>${esc(P.alwaysText)}</p></div>
   </main>`;
 }
 function vOnboard() {
@@ -204,7 +225,8 @@ function vOverview() {
   const a = attention(), recent = [...v.item].sort((x, y) => y.created.localeCompare(x.created)).slice(0, 6);
   return shell("overview", `${head(t("ov.hi", { name: v.profile.name ? ", " + esc(v.profile.name) : "" }), t("ov.counts", { items: v.item.length, docs: v.document.length, policies: v.policy.length }))}
   <div class="grid2"><section class="card"><h2>${t("ov.attention")}</h2>${a.now.length ? `<div class="atts">${a.now.join("")}</div>` : `<p class="muted">${t("ov.nothing")}</p>`}<h2 class="mt">${t("ov.upcoming")}</h2>${a.soon.length ? `<div class="atts">${a.soon.join("")}</div>` : `<p class="muted">${t("none")}</p>`}</section>
-  <section class="card"><h2>${t("ov.recent")}</h2><div class="list">${recent.map(itemRow).join("") || `<p class="muted">${t("none")}</p>`}</div>${v.inbox?.length ? `<a class="btn ghost" href="#/documents">${icon("receipt")} ${t("docs.inbox")} (${v.inbox.length})</a>` : ""}</section></div>
+  <section class="card"><h2>${t("ov.recent")}</h2><div class="list">${recent.map(itemRow).join("") || `<p class="muted">${t("none")}</p>`}</div>${v.inbox?.length ? `<a class="btn ghost" href="#/email">${icon("receipt")} ${t("docs.inbox")} (${v.inbox.length})</a>` : ""}</section></div>
+  <a class="card service" href="#/email">${icon("search")}<span><b>${t("mc.ovTitle")}</b><small>${t("mc.ovLead")}</small></span></a>
   <section class="knook card"><img src="/passport/img/nook.svg" alt="" width="70" height="70"><div><h2>${t("it.wrong")}?</h2><p class="muted">${t("cl.lead")}</p></div><a class="btn pri" href="#/wrong">${icon("alert")} ${t("it.wrong")}</a></section>`);
 }
 function itemRow(i) {
@@ -507,7 +529,7 @@ function vProperty(id, panel) {
 function vDocuments() {
   const v = V(), docs = [...v.document].sort((a, b) => b.created.localeCompare(a.created));
   return shell("documents", `${head(t("docs.title"), t("docs.lead"), `<button class="btn pri" data-act="uploadAdd">${icon("upload")} ${t("addSheet.upload")}</button>`)}
-  ${v.inbox?.length ? `<section class="card"><h2>${t("docs.inbox")}</h2><p class="muted">${t("docs.inboxLead")}</p><ul class="cards">${v.inbox.map((x) => `<li class="card"><b>${esc(x.seller)}</b> · ${fmtDate(x.date)}<p>${esc(x.subject)}</p><p>${x.amount ? chip(x.amount.amount + " " + (x.amount.cur || "?")) : ""}${x.orderNo ? chip("# " + x.orderNo) : ""}</p><button class="link" data-act="inboxDismiss" data-id="${x.id}">${t("docs.dismiss")}</button></li>`).join("")}</ul></section>` : ""}
+  <a class="card service" href="#/email">${icon("search")}<span><b>${t("mc.ovTitle")}</b><small>${v.inbox?.length ? t("docs.inbox") + " (" + v.inbox.length + ")" : t("mc.ovLead")}</small></span></a>
   <section class="card"><ul class="docs big">${docs.map((d) => `<li>${d.mime.startsWith("image/") && d.mime !== "image/heic" ? `<img data-doc="${d.id}" alt="" class="dthumb">` : `<span class="dthumb ph">${icon("doc")}</span>`}<span class="grow"><button class="link" data-act="openDoc" data-id="${d.id}">${esc(d.name)}</button><small>${t("dk." + d.kind)} · ${fmtDate(d.created)} · ${d.itemIds.length ? t("docs.linked", { x: esc(d.itemIds.map(itemName).join(", ")) }) : t("docs.unlinked")}${d.extraction?.status === "done" ? " · " + t("docs.extracted", { d: fmtDate(d.extraction.at) }) : d.extraction?.status === "failed" ? " · " + t("docs.failed") : ""}</small></span><span class="row"><button class="btn ghost sm" data-act="review" data-id="${d.id}">${d.extraction?.status === "done" ? t("rv.title") : t("docs.readIt")}</button><button class="link danger" data-act="delDoc" data-id="${d.id}">${t("remove")}</button></span></li>`).join("") || `<li class="muted">${t("docs.none")}</li>`}</ul></section>`);
 }
 function vInsurance() {
@@ -624,12 +646,12 @@ function vSettings(q) {
   <form data-form="profile" class="card stack"><div class="two"><label class="fld"><span>${t("set.lang")}</span>${sel("lang", [["en", "English"], ["es", "Español"]], S.lang)}</label><label class="fld"><span>${t("set.tz")}</span>${sel("tz", zones.map((z) => [z, z.replace(/_/g, " ")]), p.tz)}</label></div>
   ${inp("name", t("f.name") + " (" + t("optional") + ")", p.name)}${inp("notifyEmail", t("set.notify"), p.notifyEmail || S.session?.email || "", "email")}
   <label class="check"><input type="checkbox" name="emailReminders" ${p.emailReminders ? "checked" : ""}> ${t("set.emailReminders")}</label>${!S.status?.reminders ? `<p class="hint">${t("rem.emailNotReady")}</p>` : ""}<button class="btn pri">${t("save")}</button></form>
-  <section class="card"><h2>${t("set.email")}</h2><p class="muted">${t("set.emailLead")}</p>${["google", "microsoft"].map((pv) => { const x = e[pv] || {}; return `<div class="mailrow"><b>${t("prov." + pv)}</b>${!x.configured ? `<span class="muted">${t("set.notConfigured")}</span>` : x.connected ? `<span class="ok">${t("set.connected", { d: fmtDate(x.since) })}</span><label class="check"><input type="checkbox" data-act-change="ongoing" data-p="${pv}" ${x.ongoing ? "checked" : ""}> ${t("set.ongoing")}</label><button class="btn ghost sm" data-act="mailDisconnect" data-p="${pv}">${t("set.disconnect")}</button>` : `<span class="muted">${t("set.notConnected")}</span><button class="btn ghost sm" data-act="mailConnect" data-p="${pv}">${t("rcpt.connect", { p: t("prov." + pv) })}</button>`}</div>`; }).join("")}</section>
+  <section class="card"><h2>${t("set.email")}</h2><p class="muted">${t("set.emailLead")} <a href="#/email">${t("mc.title")}</a></p>${["google", "microsoft"].map((pv) => { const x = e[pv] || {}; return `<div class="mailrow"><b>${t("prov." + pv)}</b>${!x.configured ? `<span class="muted">${t("set.notConfigured")}</span>` : x.connected ? `<span class="ok">${t("set.connected", { d: fmtDate(x.since) })}</span><label class="check"><input type="checkbox" data-act-change="ongoing" data-p="${pv}" ${x.ongoing ? "checked" : ""}> ${t("set.ongoing")}</label><button class="btn ghost sm" data-act="mailDisconnect" data-p="${pv}">${t("set.disconnect")}</button>` : `<span class="muted">${t("set.notConnected")}</span><button class="btn ghost sm" data-act="mailConnect" data-p="${pv}">${t("rcpt.connect", { p: t("prov." + pv) })}</button>`}</div>`; }).join("")}</section>
   <section class="card"><h2>${t("set.security")}</h2><ul class="sec"><li>${t("set.sec1")}</li><li>${t("set.sec2")}</li><li>${t("set.sec3")}</li><li>${t("set.sec4")}</li></ul>
   <details><summary>${t("set.activity")}</summary><ul class="audit">${(v.audit || []).slice(-30).reverse().map((a) => `<li>${fmtDT(a.at)} · ${esc(a.op)} ${esc(a.kind)}</li>`).join("")}</ul></details></section>
   <section class="card"><h2>${t("set.export")}</h2><p class="muted">${t("set.exportLead")}</p><button class="btn ghost" data-act="exportAll">${icon("box")} ${t("set.export")}</button></section>
   <section class="card danger"><h2>${t("set.del")}</h2><p>${t("set.delLead", { w: `<b>${t("set.delWord")}</b>` })}</p><form data-form="deleteAll" class="inline"><input name="w" aria-label="${t("set.delWord")}" autocomplete="off"><button class="btn bad">${t("set.del")}</button></form></section>
-  <p><button class="btn ghost" data-act="signout">${t("signin.out")}</button></p>`);
+  <p><a class="btn ghost" href="#/plans">${PLANS[S.lang].title}</a> <button class="btn ghost" data-act="signout">${t("signin.out")}</button></p>`);
 }
 
 // ---------- render ----------
@@ -637,7 +659,8 @@ let rendering = 0;
 async function render() {
   const app = $("#app"), my = ++rendering;
   document.documentElement.lang = S.lang;
-  if (!S.session) { app.innerHTML = vSignin(); return; }
+  if (route().parts[0] === "plans") { app.innerHTML = vPlans(); window.scrollTo(0, 0); return; }
+  if (!S.session) { app.innerHTML = vSignin(); if (location.hash === "#signin") { const f = $("#signin"); f?.scrollIntoView({ block: "start" }); f?.querySelector("input")?.focus({ preventScroll: true }); } return; }
   if (!S.vault) {
     app.innerHTML = `<div class="loading"><img src="/passport/img/pip.svg" alt="" width="80" height="80"><p>${t("loading")}</p></div>`;
     try { await refresh(); } catch (e) { if (!S.session) return render(); app.innerHTML = `<main class="wrap narrow"><div class="card"><p class="err">${esc(e.message)}</p><button class="btn pri" data-act="reload">${t("retry")}</button> <button class="btn ghost" data-act="signout">${t("signin.out")}</button></div></main>`; return; }
@@ -645,7 +668,7 @@ async function render() {
   }
   if (!S.vault.profile.onboarded) { app.innerHTML = vOnboard(); return; }
   const { parts, q } = route(), [a, b, c] = parts;
-  const views = { "": () => vOverview(), belongings: () => vBelongings(q), item: () => vItem(b, c, q), properties: () => vProperties(), property: () => vProperty(b, c), documents: () => vDocuments(), insurance: () => vInsurance(), policy: () => vPolicy(b, q), reminders: () => vReminders(), claims: () => vClaims(), claim: () => vClaim(b), wrong: () => vWrong(q), review: () => vReview(b), settings: () => vSettings(q) };
+  const views = { "": () => vOverview(), belongings: () => vBelongings(q), item: () => vItem(b, c, q), properties: () => vProperties(), property: () => vProperty(b, c), documents: () => vDocuments(), insurance: () => vInsurance(), policy: () => vPolicy(b, q), reminders: () => vReminders(), claims: () => vClaims(), claim: () => vClaim(b), wrong: () => vWrong(q), review: () => vReview(b), settings: () => vSettings(q), email: () => MC.view(q) };
   const html = (views[a || ""] || views[""])();
   if (html) { app.innerHTML = html; fillThumbs(app); const h = $("#main h1"); if (h && !render.first) h.setAttribute("tabindex", "-1"); }
   render.first = false;
@@ -659,7 +682,7 @@ const ACT = {
   signinOther: () => { S.signin = {}; render(); },
   signout: async () => { try { await post("/api/homfetti", { op: "signout", acct: S.session.acct, token: S.session.token }); } catch {} signOutLocal(); location.hash = ""; render(); },
   skipOnboard: async () => { const r = await api("profile", { profile: { onboarded: true, lang: S.lang, tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC", notifyEmail: S.session.email || "" } }); S.vault.profile = r.profile; render(); },
-  add: () => ask(`<h2>${t("addSheet.title")}</h2><div class="sheet">${[["photo", "camera"], ["upload", "upload"], ["policy", "shield"], ["property", "home"], ["manual", "pen"]].map(([k, ic]) => `<button value="${k}" class="sheetbtn">${icon(ic)}<span><b>${t("addSheet." + k)}</b><small>${t("addSheet." + k + "Sub")}</small></span></button>`).join("")}</div>`, [[t("cancel"), ""]]).then((v) => v && ACT[{ photo: "photo", upload: "uploadAdd", policy: "addPolicy", property: "addProperty", manual: "manual" }[v]]()),
+  add: () => ask(`<h2>${t("addSheet.title")}</h2><div class="sheet">${[["photo", "camera"], ["upload", "upload"], ["policy", "shield"], ["property", "home"], ["manual", "pen"]].map(([k, ic]) => `<button value="${k}" class="sheetbtn">${icon(ic)}<span><b>${t("addSheet." + k)}</b><small>${t("addSheet." + k + "Sub")}</small></span></button>`).join("")}<button value="email" class="sheetbtn">${icon("search")}<span><b>${t("mc.ovTitle")}</b><small>${t("mc.ovLead")}</small></span></button></div>`, [[t("cancel"), ""]]).then((v) => v === "email" ? go("#/email") : v && ACT[{ photo: "photo", upload: "uploadAdd", policy: "addPolicy", property: "addProperty", manual: "manual" }[v]]()),
   photo: async () => addFlow(await pick({ camera: true, accept: "image/*" })),
   uploadAdd: async () => addFlow(await pick({})),
   addPolicy: async () => { const files = await pick({ accept: "application/pdf,image/*" }); if (files.length) return addFlow(files, "insurance_policy"); go("#/policy/new"); },
@@ -757,7 +780,7 @@ function promptText(title, ph = "", type = "text") {
 const FORM = {
   email: async (fd) => {
     const email = String(fd.get("email")).trim(); S.signin = { email };
-    try { await post("/api/homfetti", { op: "signinStart", email }); S.signin = { email, sent: true }; }
+    try { await post("/api/homfetti", { op: "signinStart", email, app: "passport", lang: S.lang }); S.signin = { email, sent: true }; }
     catch (e) { S.signin = { email, err: e.message, notReady: e.status === 503 }; }
     render();
   },
@@ -832,6 +855,8 @@ const FORM = {
   deleteAll: async (fd) => { const w = String(fd.get("w") || "").trim(); if (w !== t("set.delWord")) return toast(t("set.delLead", { w: t("set.delWord") }), true); await api("deleteAll", { confirm: w }); S.vault = null; toast(t("set.deleted")); location.hash = ""; render(); },
 };
 
+const MC = mailCheck({ S, t, esc, icon, shell, head, chip, sel, api, toast, busy, render, fmtDate, pick, go });
+Object.assign(ACT, MC.ACT); Object.assign(FORM, MC.FORM); Object.assign(CHANGE, MC.CHANGE);
 document.addEventListener("click", (ev) => {
   const el = ev.target.closest("[data-act]"); if (!el || el.tagName === "SELECT" || el.tagName === "INPUT") return;
   const fn = ACT[el.dataset.act]; if (!fn) return;
@@ -846,6 +871,6 @@ document.addEventListener("submit", (ev) => {
   const btn = form.querySelector("button:not([type=button])"); if (btn) btn.disabled = true;
   Promise.resolve(fn(new FormData(form), form)).catch((e) => { busy(false); toast(e.message || t("err.generic"), true); }).finally(() => { if (btn?.isConnected) btn.disabled = false; });
 });
-window.addEventListener("hashchange", () => { if (!location.hash.startsWith("#/review")) S.review = S.review && location.hash.includes(S.review.docId) ? S.review : null; S.editProt = null; render(); window.scrollTo(0, 0); });
+window.addEventListener("hashchange", () => { if (!location.hash.startsWith("#/review")) S.review = S.review && location.hash.includes(S.review.docId) ? S.review : null; S.editProt = null; render(); if (location.hash !== "#signin") window.scrollTo(0, 0); });
 render.first = true;
 render();

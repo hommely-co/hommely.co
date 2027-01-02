@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<defs>
+<radialGradient id="spark2Body" cx="0.36" cy="0.3" r="0.85"><stop offset="0" stop-color="#FFB49F"></stop><stop offset="0.5" stop-color="#EF7358"></stop><stop offset="1" stop-color="#A33822"></stop></radialGradient>
+<radialGradient id="spark2Eye" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#55535F"></stop><stop offset="1" stop-color="#141318"></stop></radialGradient>
+<filter id="spark2Blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter>
+<filter id="spark2Soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"></feGaussianBlur></filter>
+</defs>
+<path d="M36 46 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4z" fill="#F2B544"></path><path d="M204 186 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3z" fill="#2A9D8F"></path><circle cx="206" cy="50" r="5" fill="#7B5EA7"></circle><circle cx="30" cy="192" r="5" fill="#2A9D8F"></circle>
+<ellipse cx="120" cy="218" rx="58" ry="8" fill="#6E2416" opacity="0.28" filter="url(#spark2Blur)"></ellipse>
+<polygon points="120,44 143.5,95.6 199.9,102 158,140.4 169.4,196 120,168 70.6,196 82,140.4 40.1,102 96.5,95.6" fill="#A33822" stroke="#A33822" stroke-width="20" stroke-linejoin="round" transform="translate(0 5)"></polygon>
+<polygon points="120,44 143.5,95.6 199.9,102 158,140.4 169.4,196 120,168 70.6,196 82,140.4 40.1,102 96.5,95.6" fill="url(#spark2Body)" stroke="url(#spark2Body)" stroke-width="20" stroke-linejoin="round"></polygon>
+<ellipse cx="104" cy="82" rx="12" ry="22" fill="#FFFFFF" opacity="0.45" transform="rotate(25 104 82)" filter="url(#spark2Soft)"></ellipse>
+<circle cx="106" cy="124" r="8" fill="url(#spark2Eye)"></circle><circle cx="134" cy="124" r="8" fill="url(#spark2Eye)"></circle>
+<circle cx="108.5" cy="120.5" r="2.8" fill="#FFFFFF"></circle><circle cx="136.5" cy="120.5" r="2.8" fill="#FFFFFF"></circle>
+<circle cx="93" cy="141" r="8" fill="#FFC9BC" opacity="0.75" filter="url(#spark2Soft)"></circle><circle cx="147" cy="141" r="8" fill="#FFC9BC" opacity="0.75" filter="url(#spark2Soft)"></circle>
+<path d="M110 142 q10 11 20 0" stroke="#2B2A33" stroke-width="4.5" stroke-linecap="round" fill="none"></path>
+</svg>

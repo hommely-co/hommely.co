@@ -10,11 +10,17 @@
 <meta name="referrer" content="same-origin">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
 <link rel="icon" href="/passport/img/nook.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="/passport/img/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Home Passport">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="application-name" content="Home Passport">
 <link rel="manifest" href="/passport/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="/passport/passport.css">
+<link rel="stylesheet" href="/passport/mailcheck.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -24,5 +30,6 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <noscript><p style="padding:20px">Home Passport needs JavaScript. / Home Passport necesita JavaScript.</p></noscript>
 <script type="module" src="/passport/app.js"></script>
+<script src="/hm-install.js" data-sw="/passport/sw.js" data-name="Home Passport" data-icon="/passport/img/icon-192.png" defer></script>
 </body>
 </html>
