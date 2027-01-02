@@ -10,6 +10,7 @@ import { PLANS } from "./lib/plans.mjs";
 import { mailCheck } from "./mailcheck.mjs";
 import { homeBills, HB_ICONS } from "./homebills.mjs";
 import { cards, CD_ICONS } from "./cards.mjs";
+import { homeCosts } from "./homecosts.mjs";
 
 const SK = "hommely-passport-session-v1", LK = "hommely-passport-lang";
 const S = { session: null, vault: null, status: null, email: null, lang: "en", busy: false, links: new Map(), review: null, wiz: null, found: null, queue: [] };
@@ -41,6 +42,7 @@ const ICONS = {
 };
 for (const [k, v] of Object.entries(HB_ICONS)) ICONS["hb_" + k] = v;
 Object.assign(ICONS, CD_ICONS);
+ICONS.chart = '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>';
 function toast(msg, bad) { const el = $("#toast"); el.textContent = msg; el.className = "toast on" + (bad ? " bad" : ""); clearTimeout(toast.t); toast.t = setTimeout(() => (el.className = "toast"), 4200); }
 function go(h) { if (location.hash === h) render(); else location.hash = h; }
 function route() { const h = location.hash.replace(/^#\/?/, ""), [path, q] = h.split("?"); return { parts: path.split("/").filter(Boolean), q: new URLSearchParams(q || "") }; }
@@ -153,8 +155,8 @@ function ask(html, buttons) {
 }
 
 // ---------- layout ----------
-const NAV = ["overview", "belongings", "properties", "cards", "travel", "claims", "reminders", "documents", "insurance"];
-const NAVI = { overview: "home", belongings: "box", properties: "hb_condo", cards: "card", travel: "plane", documents: "doc", insurance: "shield", reminders: "bell", claims: "claim" };
+const NAV = ["overview", "belongings", "properties", "costs", "cards", "travel", "claims", "reminders", "documents", "insurance"];
+const NAVI = { overview: "home", belongings: "box", properties: "hb_condo", costs: "chart", cards: "card", travel: "plane", documents: "doc", insurance: "shield", reminders: "bell", claims: "claim" };
 function shell(active, body) {
   const live = S.status && !S.status.vault ? `<div class="banner bad">${t("setup.vault")}</div>` : "";
   return `<header class="top"><div class="wrap">
@@ -239,6 +241,7 @@ function attention() {
   if (loose.length) out.push(`<a href="#/documents" class="att warn">${icon("camera")}<span>${t("ov.loose", { n: loose.length })}</span></a>`);
   const failed = v.reminder.reduce((n, r) => n + (r.occ || []).filter((o) => o.status === "failed").length, 0);
   if (failed) out.push(`<a href="#/reminders" class="att bad">${icon("alert")}<span>${t("ov.failed", { n: failed })}</span></a>`);
+  out.push(...HC.attention());
   for (const task of v.task) { const n = M.taskNext(task); if (task.confirmed && ((n.due && n.due < day) || n.overdue)) out.push(`<a href="${task.itemId ? `#/item/${task.itemId}/maintenance` : "#/reminders"}" class="att warn">${icon("wrench")}<span>${t("ov.overdue", { t: esc(task.title) })}</span></a>`); }
   const up = [];
   for (const p of v.protection) if (p.end && p.end >= day && p.end <= soon) up.push([p.end, `<a href="#/item/${p.itemIds[0]}/protection" class="att">${icon("shield")}<span>${t("ov.expiring", { t: esc((p.provider || t("pk." + p.kind)) + " · " + itemName(p.itemIds[0])), d: fmtDate(p.end) })}</span></a>`]);
@@ -255,6 +258,7 @@ function vOverview() {
   ${CD.sections()}
   <div class="grid2"><section class="card"><h2>${t("ov.attention")}</h2>${a.now.length ? `<div class="atts">${a.now.join("")}</div>` : `<p class="muted">${t("ov.nothing")}</p>`}<h2 class="mt">${t("ov.upcoming")}</h2>${a.soon.length ? `<div class="atts">${a.soon.join("")}</div>` : `<p class="muted">${t("none")}</p>`}</section>
   <section class="card"><h2>${t("ov.recent")}</h2><div class="list">${recent.map(itemRow).join("") || `<p class="muted">${t("none")}</p>`}</div>${v.inbox?.length ? `<a class="btn ghost" href="#/email">${icon("receipt")} ${t("docs.inbox")} (${v.inbox.length})</a>` : ""}</section></div>
+  ${HC.overviewCard()}
   <a class="card service" href="#/email">${icon("search")}<span><b>${t("mc.ovTitle")}</b><small>${t("mc.ovLead")}</small></span></a>
   <section class="knook card"><img src="/passport/img/nook.svg" alt="" width="70" height="70"><div><h2>${t("it.wrong")}?</h2><p class="muted">${t("cl.lead")}</p></div><a class="btn pri" href="#/wrong">${icon("alert")} ${t("it.wrong")}</a></section>`);
 }
@@ -560,6 +564,7 @@ function vProperty(id, panel) {
   const items = V().item.filter((i) => i.propertyId === id), pols = V().policy.filter((x) => x.subject.propertyId === id && x.type !== "travel"), tasks = V().task.filter((x) => x.propertyId === id);
   return shell("properties", `<a class="crumb" href="#/properties">← ${t("props.title")}</a>${head(esc(p.name), esc([t("props.kind." + p.kind), p.city, p.country].filter(Boolean).join(" · ")), `<a class="btn ghost" href="#/property/${id}/edit">${icon("pen")} ${t("edit")}</a>`)}
   ${HB.section(id, pols)}
+  ${HC.propertyLine(id)}
   ${p.rooms.map((r) => { const ri = items.filter((i) => i.roomId === r.id); return `<section class="card"><h2>${esc(r.name)} <small class="muted">(${ri.length})</small></h2><div class="list">${ri.map(itemRow).join("")}</div></section>`; }).join("")}
   <section class="card"><h2>${t("items.title")}</h2><div class="list">${items.filter((i) => !p.rooms.some((r) => r.id === i.roomId)).map(itemRow).join("") || `<p class="muted">${t("none")}</p>`}</div></section>
   <section class="card"><h2>${t("mt.title")}</h2><ul class="cards">${tasks.map(taskCard).join("")}</ul><details><summary>${t("mt.add")}</summary>${taskForm({ propertyId: id })}</details></section>
@@ -585,13 +590,14 @@ function vPolicy(id, q) {
   <div class="two"><label class="fld"><span>${t("f.insuredSubject")}</span>${sel("subjectKind", Object.entries(t("ins.subject")), x.subject.kind)}</label><label class="fld"><span>${t("f.property")}</span>${sel("propertyId", propOpts(), x.subject.propertyId)}</label></div>${inp("person", t("ins.subject.person"), x.subject.person)}
   <div class="two">${inp("effective", t("f.effective"), x.effective, "date")}${inp("expiry", t("f.expiry"), x.expiry, "date")}</div>${inp("renewal", t("f.renewal"), x.renewal, "date")}
   <div class="two">${inp("deductible", t("f.deductible"), x.deductible?.amount ?? "", "number", 'step="0.01" min="0"')}<label class="fld"><span>${t("f.currency")}</span>${sel("cur", curOpts(), x.deductible?.cur || defaultCur())}</label></div>
+  ${HC.premiumFields(x)}
   <div class="two">${inp("claimsPhone", t("f.claimsPhone"), x.claimsPhone, "tel")}${inp("claimsUrl", t("f.claimsUrl"), x.claimsUrl, "url", 'placeholder="https://"')}</div>
   <label class="fld"><span>${t("f.notes")}</span><textarea name="notes">${esc(x.notes || "")}</textarea></label><button class="btn pri">${t("save")}</button></form>`;
   if (!p || q.get("edit")) return shell("insurance", `<a class="crumb" href="#/insurance">← ${t("ins.title")}</a><h1>${p ? t("edit") : t("ins.add")}</h1>${form}`);
   const day = q.get("d") || todayStr(), on = M.statusOn({ start: p.effective, end: p.expiry, status: "confirmed" }, day);
   return shell("insurance", `<a class="crumb" href="#/insurance">← ${t("ins.title")}</a>${head(esc(p.insurer || "—"), `${t("pt." + p.type)} · ${esc(p.policyNo)}`, `<a class="btn ghost" href="#/policy/${p.id}?edit=1">${icon("pen")} ${t("edit")}</a>`)}
   <section class="card"><dl class="facts">${[["effective", fmtDate(p.effective)], ["expiry", fmtDate(p.expiry)], ["renewal", fmtDate(p.renewal)], ["deductible", p.deductible ? money(p.deductible) : ""], ["claimsPhone", p.claimsPhone]].map(([k, val]) => (val ? `<div class="fact"><dt>${t("f." + k)}</dt><dd>${esc(val)} ${provBadge(p, k)}</dd></div>` : "")).join("")}</dl>
-  <div class="row">${p.claimsPhone ? `<a class="btn pri sm" href="tel:${esc(p.claimsPhone.replace(/[^\d+]/g, ""))}">${icon("phone")} ${t("call.callBtn")}</a>` : ""}${p.claimsUrl ? `<a class="btn ghost sm" href="${esc(p.claimsUrl)}" target="_blank" rel="noopener">${t("f.claimsUrl")}</a>` : ""}</div></section>
+  ${HC.policyLine(p)}<div class="row">${p.claimsPhone ? `<a class="btn pri sm" href="tel:${esc(p.claimsPhone.replace(/[^\d+]/g, ""))}">${icon("phone")} ${t("call.callBtn")}</a>` : ""}${p.claimsUrl ? `<a class="btn ghost sm" href="${esc(p.claimsUrl)}" target="_blank" rel="noopener">${t("f.claimsUrl")}</a>` : ""}</div></section>
   <form class="filters" data-form="polDate" data-id="${p.id}"><label class="fld"><span>${t("prot.onDate")}</span><input type="date" name="d" value="${day}"></label><button class="btn ghost">${t("confirm")}</button><p class="on ${on}">${fmtDate(day)}: ${t("prot.result." + on)}</p></form>
   ${p.summary.length ? `<section class="card"><h2>${t("ins.summary")}</h2><p class="hint">${t("rv.coverageNote")}</p><ul class="cov">${p.summary.map((s) => `<li>${esc(s.text)} ${s.uncertain ? chip(t("ins.uncertain"), "warn") : ""}<small class="src"><button class="link" data-act="openDoc" data-id="${s.doc}">${t("ins.page", { p: s.page })}</button> “${esc(s.ex)}”</small></li>`).join("")}</ul><p class="hint">${t("ins.breakdown")}</p></section>` : ""}
   <section class="card"><h2>${t("ins.versions")}</h2><ul>${p.versions.map((v) => `<li>${t("ins.vkind." + v.kind)} · ${fmtDate(v.effective)} ${v.docId ? `<button class="link" data-act="openDoc" data-id="${v.docId}">${esc(byId("document", v.docId)?.name || "")}</button>` : ""} ${esc(v.note)}</li>`).join("") || `<li class="muted">${t("none")}</li>`}</ul>
@@ -707,7 +713,7 @@ async function render() {
   }
   if (!S.vault.profile.onboarded) { app.innerHTML = vOnboard(); return; }
   const { parts, q } = route(), [a, b, c] = parts;
-  const views = { "": () => vOverview(), belongings: () => vBelongings(q), item: () => vItem(b, c, q), properties: () => vProperties(), property: () => vProperty(b, c), home: () => HB.view(b, c), homefile: () => HB.file(b), cards: () => CD.household(), travel: () => CD.travel(), card: () => CD.one(b, q), cardfile: () => CD.file(b), claimfile: () => CD.claimFile(b), documents: () => vDocuments(), insurance: () => vInsurance(), policy: () => vPolicy(b, q), reminders: () => vReminders(), claims: () => vClaims(), claim: () => vClaim(b), wrong: () => vWrong(q), review: () => vReview(b), settings: () => vSettings(q), email: () => MC.view(q) };
+  const views = { "": () => vOverview(), belongings: () => vBelongings(q), item: () => vItem(b, c, q), properties: () => vProperties(), property: () => vProperty(b, c), home: () => HB.view(b, c), homefile: () => HB.file(b), cards: () => CD.household(), travel: () => CD.travel(), card: () => CD.one(b, q), cardfile: () => CD.file(b), claimfile: () => CD.claimFile(b), documents: () => vDocuments(), insurance: () => vInsurance(), policy: () => vPolicy(b, q), reminders: () => vReminders(), claims: () => vClaims(), claim: () => vClaim(b), wrong: () => vWrong(q), costs: () => HC.view(q, b, c), review: () => vReview(b), settings: () => vSettings(q), email: () => MC.view(q) };
   const html = (views[a || ""] || views[""])();
   if (html) { app.innerHTML = html; fillThumbs(app); const h = $("#main h1"); if (h && !render.first) h.setAttribute("tabindex", "-1"); }
   render.first = false;
@@ -871,7 +877,7 @@ const FORM = {
   },
   policy: async (fd, form) => {
     const old = form.dataset.id ? byId("policy", form.dataset.id) : null, g = (k) => String(fd.get(k) ?? "").trim();
-    const rec = { ...(old || {}), type: g("type"), insurer: g("insurer"), policyNo: g("policyNo"), subject: { ...(old?.subject || {}), kind: g("subjectKind"), propertyId: g("propertyId"), person: g("person") }, effective: g("effective"), expiry: g("expiry"), renewal: g("renewal"), deductible: g("deductible") ? { amount: g("deductible"), cur: g("cur") } : null, claimsPhone: g("claimsPhone"), claimsUrl: g("claimsUrl"), notes: g("notes") };
+    const rec = { ...(old || {}), type: g("type"), insurer: g("insurer"), policyNo: g("policyNo"), subject: { ...(old?.subject || {}), kind: g("subjectKind"), propertyId: g("propertyId"), person: g("person") }, effective: g("effective"), expiry: g("expiry"), renewal: g("renewal"), deductible: g("deductible") ? { amount: g("deductible"), cur: g("cur") } : null, claimsPhone: g("claimsPhone"), claimsUrl: g("claimsUrl"), notes: g("notes"), ...HC.premiumFrom(fd) };
     const prov = { ...(old?.prov || {}) }; for (const k of ["insurer", "policyNo", "effective", "expiry", "renewal", "claimsPhone"]) if (old && rec[k] !== old[k]) prov[k] = { o: "user" }; rec.prov = prov;
     const r = await save("policy", rec);
     if (rec.renewal && rec.renewal !== old?.renewal) await save("reminder", { kind: "renewal", title: rec.insurer + " " + rec.policyNo, refKind: "policy", refId: r.record.id, date: rec.renewal, lead: [30, 7] });
@@ -898,6 +904,8 @@ const HB = homeBills({ S, t, esc, icon, shell, head, sel, inp, curOpts, defaultC
 Object.assign(ACT, HB.ACT); Object.assign(FORM, HB.FORM);
 const CD = cards({ S, t, esc, icon, shell, head, sel, inp, chip, save, toast, busy, render, pick, go, uploadAll, docList, byId, itemRow, fmtDate, todayStr, startReview, addFlow, next: () => { if (S.queue.length) nextInQueue(location.hash); } });
 Object.assign(ACT, CD.ACT); Object.assign(FORM, CD.FORM);
+const HC = homeCosts({ S, t, esc, icon, shell, head, chip, sel, inp, save, toast, render, fmtDate, go, money, curOpts, defaultCur, byId, todayStr });
+Object.assign(ACT, HC.ACT); Object.assign(FORM, HC.FORM); Object.assign(CHANGE, HC.CHANGE);
 const MC = mailCheck({ S, t, esc, icon, shell, head, chip, sel, api, toast, busy, render, fmtDate, pick, go, readDoc, startReview });
 Object.assign(ACT, MC.ACT); Object.assign(FORM, MC.FORM); Object.assign(CHANGE, MC.CHANGE);
 document.addEventListener("click", (ev) => {

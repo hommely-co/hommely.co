@@ -12,6 +12,7 @@ export const CATEGORIES = ["electronics", "computer", "phone", "appliance", "sma
 export const CURRENCIES = ["CAD", "USD", "EUR", "GBP", "MXN", "COP", "ARS", "CLP", "PEN", "BRL", "AUD", "NZD", "CHF", "JPY", "CNY", "INR", "OTHER"];
 export const DOC_KINDS = ["receipt", "invoice", "warranty", "manual", "insurance_policy", "endorsement", "product_photo", "damage_photo", "estimate", "correspondence", "installation", "utility_bill", "mortgage", "property_tax", "card_benefits", "claim_letter", "other"];
 export const PROTECTION_KINDS = ["product", "installation", "extended", "card", "other"];
+export const PREMIUM_FREQS = ["monthly", "quarterly", "yearly"];
 export const POLICY_TYPES = ["home", "tenant", "condo", "vehicle", "travel", "other"];
 export const REMINDER_KINDS = ["warranty", "renewal", "return", "maintenance", "appointment", "claim", "other"];
 export const ORIGINS = ["extracted", "user", "unverified", "email"];
@@ -76,7 +77,7 @@ const CLEAN = {
   },
   account(r) {
     const bills = (Array.isArray(r.bills) ? r.bills : []).map((b) => { const use = Number(b?.usage); return { id: isId(b?.id) ? b.id : newId(), month: /^(19|20|21)\d\d-(0[1-9]|1[0-2])$/.test(b?.month || "") ? b.month : "", amount: money(b?.amount), usage: b?.usage !== "" && b?.usage != null && Number.isFinite(use) && use >= 0 ? use : null, unit: str(b?.unit, 12), docId: isId(b?.docId) ? b.docId : "" }; }).filter((b) => b.month && b.amount);
-    return { kind: pick(r.kind, HOME_KINDS, "water"), propertyId: isId(r.propertyId) ? r.propertyId : "", provider: str(r.provider, 120), accountNo: str(r.accountNo, 60), phone: phone(r.phone), url: url(r.url), notes: text(r.notes, 1000), docIds: ids(r.docIds, 300), bills: bills.sort((a, b) => a.month.localeCompare(b.month)).slice(-360) };
+    return { kind: pick(r.kind, HOME_KINDS, "water"), propertyId: isId(r.propertyId) ? r.propertyId : "", provider: str(r.provider, 120), accountNo: str(r.accountNo, 60), phone: phone(r.phone), url: url(r.url), notes: text(r.notes, 1000), docIds: ids(r.docIds, 300), bills: bills.sort((a, b) => a.month.localeCompare(b.month)).slice(-360), limit: money(r.limit), usageLimit: r.usageLimit !== "" && r.usageLimit != null && Number.isFinite(Number(r.usageLimit)) && Number(r.usageLimit) >= 0 ? Number(r.usageLimit) : null };
   },
   property(r) {
     const sub = (v) => (Array.isArray(v) ? v.map((x) => ({ id: isId(x?.id) ? x.id : newId(), name: str(x?.name, 80) })).filter((x) => x.name).slice(0, 60) : []);
@@ -109,6 +110,7 @@ const CLEAN = {
       type: pick(r.type, POLICY_TYPES, "home"), insurer: str(r.insurer, 120), policyNo: str(r.policyNo, 80),
       subject: { kind: pick(sub.kind, ["property", "person", "items", "vehicle", "trip"], "property"), propertyId: isId(sub.propertyId) ? sub.propertyId : "", person: str(sub.person, 100), itemIds: ids(sub.itemIds, 200), text: str(sub.text, 200) },
       effective: date(r.effective), expiry: date(r.expiry), renewal: date(r.renewal), deductible: money(r.deductible), limits: lim,
+      premium: money(r.premium), premiumFreq: pick(r.premiumFreq, PREMIUM_FREQS, "yearly"),
       claimsPhone: phone(r.claimsPhone), claimsUrl: url(r.claimsUrl), claimsEmail: str(r.claimsEmail, 120), broker: contact(r.broker),
       docIds: ids(r.docIds, 100), versions: vers, notes: text(r.notes, 4000), prov: prov(r.prov),
       summary: Array.isArray(r.summary) ? r.summary.slice(0, 40).map((s) => ({ text: str(s?.text, 400), doc: isId(s?.doc) ? s.doc : "", page: Number.isInteger(s?.page) ? s.page : 0, ex: str(s?.ex, 300), uncertain: s?.uncertain !== false })).filter((s) => s.text && s.doc) : [],

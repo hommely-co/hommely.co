@@ -7,6 +7,7 @@ Private records for belongings, purchases, properties and insurance, with **Knoo
 | Part | Files |
 |---|---|
 | App (static, no build) | `site/passport/index.html`, `app.js`, `i18n.mjs`, `passport.css`, `img/` (Knook Hub birds) |
+| Home costs (`#/costs`) | `site/passport/homecosts.mjs` + `homecosts.css` (screens and words), `lib/costs.mjs` (month totals, comparisons, limits). Nothing is typed twice: amounts come from Home bills (`account` records, which can now hold a monthly limit and a use limit), insurance from the premium on each policy (`premium`, `premiumFreq`), maintenance from costs logged on tasks and belongings. Tests: `scripts/passport-costs-test.mjs`. |
 | Shared logic (browser + server) | `site/passport/lib/model.mjs` (records, duplicates, time zones, reminders, maintenance), `claim.mjs` (claim package), `pdf.mjs`, `zip.mjs`, `match.mjs` (email receipt matching), `errors.mjs` |
 | Home bills, cards, sorting | `site/passport/homebills.mjs` (bills per property, month comparison, filing), `cards.mjs` (household and travel cards, sections, claim letters); records and `sortDocs` in `lib/model.mjs`. Full card numbers are never stored. |
 | API | `netlify/functions/passport.mjs` (`/api/passport`), `passport-file.mjs` (`/api/passport-file`), `passport-oauth.mjs` (`/api/passport-oauth/callback`), `passport-reminders.mjs` (scheduled every 15 min) |
