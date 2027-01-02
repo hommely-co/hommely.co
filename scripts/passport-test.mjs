@@ -198,6 +198,7 @@ Date.now = realNow;
 // Spanish reminder email.
 const { reminderEmail } = await import("../netlify/lib/passport-notify.mjs");
 assert.match(reminderEmail({ kind: "renewal", title: "Seguro casa", date: "2026-08-01", lang: "es" }, { lead: 30 }, "https://hommely.co").subject, /Renovación del seguro/); ok("Spanish reminder email");
+assert.match(reminderEmail({ kind: "renewal", title: "x", date: "2026-08-01", lang: "en" }, { lead: 30 }, "https://hommely.co").html, /alt="Nook"/); ok("reminder email shows Nook");
 
 // ---------- claims: package, PDF, ZIP ----------
 const photo = (await upload(jpeg(7), { ...A, name: "water damage.jpg", kind: "damage_photo" })).document;
@@ -286,6 +287,13 @@ assert.ok((await api(B, { op: "load" })).vault); ok("other account untouched");
   assert.equal(codeFrom("passport", env), "Hommely Home Passport <hello@hommely.co>");
   assert.equal(codeFrom("passport", { HOMFETTI_FROM: "hello@hommely.co" }), "Hommely Home Passport <hello@hommely.co>");
   assert.equal(codeFrom("passport", { ...env, PASSPORT_FROM: "Passport <p@hommely.co>" }), "Passport <p@hommely.co>");
-  ok("sign-in email branded for Passport");
+  assert.match(pe.html, /passport\/img\/icon-192\.png/); assert.match(ps.html, /alt="Nook"/); assert.doesNotMatch(he.html, /Nook/);
+  ok("sign-in email branded for Passport, with Nook");
+  // Passport shows only Nook: no other characters, and none called birds.
+  const { readdirSync, readFileSync } = await import("node:fs");
+  const files = ["site/passport/app.js", "site/passport/index.html", "site/passport/passport.css", "site/passport/i18n.mjs", "site/passport/mailcheck.mjs", "netlify/lib/passport-notify.mjs"];
+  for (const f of files) assert.doesNotMatch(readFileSync(new URL("../" + f, import.meta.url), "utf8"), /\bpip\b|pip-|flit|spark\.svg|\bbirds?\b/i, f);
+  assert.deepEqual(readdirSync(new URL("../site/passport/img/", import.meta.url)).filter((n) => n.endsWith(".svg")), ["nook.svg"]);
+  ok("only Nook in Passport");
 }
 console.log(`passport: ${pass} checks ok`);
