@@ -1,14 +1,19 @@
-# English is now the main language; old /en/ and Spanish root paths move here
-/en                  /                   301!
-/en/                 /                   301!
-/en/request          /request            301!
-/en/pros             /pros               301!
-/en/terms            /terms              301!
-/en/thanks           /thanks             301!
-/en/thanks-contractor /thanks-contractor 301!
-/en/*                /                   301
-/terminos            /es/terminos        301!
-/gracias             /es/gracias         301!
-/gracias-maestro     /es/gracias-maestro 301!
-/es/terms            /es/terminos        301!
-/homzy-logo-128.png  /icon-192.png 301
+# Knook Hub is no longer a contractor marketplace: old request and provider pages go to the home page
+/request              /                 301!
+/pros                 /                 301!
+/thanks               /                 301!
+/thanks-contractor    /                 301!
+/es/request           /es/              301!
+/es/pros              /es/              301!
+/es/gracias           /es/              301!
+/es/gracias-maestro   /es/              301!
+# English is the main language; old /en/ and Spanish root paths move here
+/en                   /                 301!
+/en/                  /                 301!
+/en/terms             /terms            301!
+/en/*                 /                 301
+/terminos             /es/terminos      301!
+/gracias              /es/              301!
+/gracias-maestro      /es/              301!
+/es/terms             /es/terminos      301!
+/homzy-logo-128.png   /icon-192.png     301

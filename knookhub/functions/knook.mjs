@@ -1,13 +1,14 @@
-// Knook Hub matching: POST /api/knook with JSON { op, ... }.
-// - op "request": a customer's request is saved, then Google Places finds the closest providers for that job.
-// - op "job": public, minimal job details for a provider's invite link (no customer name or contact).
-// - op "admin": the owner's list of requests with nearby providers (needs KNOOK_ADMIN_KEY).
+// Knook Hub requests archive: POST /api/knook with JSON { op, ... }.
+// Knook Hub stopped being a contractor marketplace in January 2027 (it is now the action tool
+// inside Home Passport), so new requests and provider invite links are refused. Requests saved
+// before then stay readable on /admin so the owner can still reply or delete them.
+// - op "request" / "job": closed, answer 410.
+// - op "admin": the owner's list of saved requests with nearby providers (needs KNOOK_ADMIN_KEY).
 // - op "invited": the owner marks a provider as invited.
 // Environment variables (Netlify > Project configuration > Environment variables):
 //   GOOGLE_PLACES_KEY  Google Maps Platform key with "Places API (New)" enabled
 //   KNOOK_ADMIN_KEY    any long secret; you type it once on /admin
 import { getStore } from "@netlify/blobs";
-import { randomBytes } from "node:crypto";
 
 export const config = { path: "/api/knook" };
 
@@ -29,8 +30,6 @@ export const LABEL = {
 const json = (status, body) => new Response(JSON.stringify(body), {
   status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" },
 });
-const str = (v, max) => (typeof v === "string" ? v.trim().replace(/\s+/g, " ").slice(0, max) : "");
-const id = () => { const a = "abcdefghjkmnpqrstuvwxyz23456789"; return [...randomBytes(10)].map((b) => a[b % a.length]).join(""); };
 
 export function distanceKm(a, b) {
   if (!a || !b) return null;
@@ -71,10 +70,6 @@ export async function findProviders(job, key, fetchImpl = fetch) {
     .slice(0, 8);
 }
 
-export function publicJob(j) {
-  return { id: j.id, service: j.service, label: (LABEL[j.lang] || LABEL.en)[j.service] || j.service, what: j.what, city: j.city, date: j.date, time: j.time, lang: j.lang, createdAt: j.createdAt };
-}
-
 export default async (req) => {
   if (req.method !== "POST") return json(405, { error: "Use POST." });
   let b;
@@ -83,26 +78,8 @@ export default async (req) => {
   const s = getStore({ name: "knook", consistency: "strong" });
   const admin = () => process.env.KNOOK_ADMIN_KEY && b.key === process.env.KNOOK_ADMIN_KEY;
   try {
-    if (b.op === "request") {
-      if (b["bot-field"]) return json(200, { ok: true });
-      const job = {
-        id: id(), createdAt: Date.now(), lang: b.language === "es" ? "es" : "en",
-        service: SEARCH[b.service] ? b.service : "other", what: str(b.what, 200), details: str(b.details, 1500),
-        city: str(b.city, 80), area: str(b.postal_or_area, 80), date: str(b.date, 10), time: str(b.time, 20),
-        name: str(b.name, 80), phone: str(b.phone, 40), email: str(b.email, 120), contactBy: str(b.contact_by, 20),
-        providers: [], searchNote: "",
-      };
-      if (!job.city) return json(400, { error: "Missing city." });
-      if (process.env.GOOGLE_PLACES_KEY) {
-        try { job.providers = await findProviders(job, process.env.GOOGLE_PLACES_KEY); job.searchNote = job.providers.length ? "" : "No providers found nearby."; }
-        catch (e) { job.searchNote = "Search failed: " + e.message; }
-      } else job.searchNote = "Add GOOGLE_PLACES_KEY in Netlify to search for providers automatically.";
-      await s.setJSON("job/" + job.id, job);
-      return json(200, { ok: true, jobId: job.id });
-    }
-    if (b.op === "job") {
-      const j = typeof b.jobId === "string" && /^[a-z0-9]{10}$/.test(b.jobId) ? await s.get("job/" + b.jobId, { type: "json" }) : null;
-      return j ? json(200, { job: publicJob(j) }) : json(404, { error: "This job is no longer available." });
+    if (b.op === "request" || b.op === "job") {
+      return json(410, { error: "Knook Hub no longer takes contractor requests. Home Passport is at https://hommely.co/passport/." });
     }
     if (b.op === "admin") {
       if (!admin()) return json(403, { error: "Wrong admin key." });
