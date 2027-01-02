@@ -6,6 +6,7 @@ import { claimPdf } from "./lib/pdf.mjs";
 import { makeZip } from "./lib/zip.mjs";
 import { searchTerms } from "./lib/match.mjs";
 import { T } from "./i18n.mjs";
+import { PLANS } from "./lib/plans.mjs";
 
 const SK = "hommely-passport-session-v1", LK = "hommely-passport-lang";
 const S = { session: null, vault: null, status: null, email: null, lang: "en", busy: false, links: new Map(), review: null, wiz: null, found: null, queue: [] };
@@ -140,7 +141,7 @@ function shell(active, body) {
   </div></header>
   ${live}<main id="main" class="wrap page">${body}</main>
   <button class="fab" data-act="add">${icon("plus")}<span>${t("add")}</span></button>
-  <footer class="foot wrap"><span>Home Passport · <a href="/">Hommely</a> · <a href="https://hommelyhub.com/">Knook Hub</a></span><a href="/homfetti/">Homfetti</a></footer>`;
+  <footer class="foot wrap"><span>Home Passport · <a href="/">Hommely</a> · <a href="https://hommelyhub.com/">Knook Hub</a> · <a href="#/plans">${PLANS[S.lang].title}</a></span><a href="/homfetti/">Homfetti</a></footer>`;
 }
 const head = (title, lead, extra = "") => `<div class="phead"><div><h1>${title}</h1>${lead ? `<p class="lead">${lead}</p>` : ""}</div>${extra}</div>`;
 const empty = (msg, btn = true) => `<div class="empty"><img src="/passport/img/pip-hmm.svg" alt="" width="90" height="90"><p>${msg}</p>${btn ? `<button class="btn pri" data-act="add">${icon("plus")} ${t("add")}</button>` : ""}</div>`;
@@ -155,14 +156,14 @@ function roomOpts(pid) { const p = byId("property", pid); return [["", "—"], .
 // ---------- screens ----------
 function vSignin() {
   const st = S.signin || {};
-  return `<header class="top"><div class="wrap"><a class="brand" href="/"><img src="/passport/img/nook.svg" alt="" width="40" height="40"><span><b>${t("appName")}</b><small>${t("by")}</small></span></a><div class="topr"><button class="lang" data-act="lang">${S.lang === "es" ? "English" : "Español"}</button></div></div></header>
+  return `<header class="top"><div class="wrap"><a class="brand" href="/"><img src="/passport/img/nook.svg" alt="" width="40" height="40"><span><b>${t("appName")}</b><small>${t("by")}</small></span></a><div class="topr"><a class="toplink" href="#/plans">${PLANS[S.lang].title}</a><a class="btn pri sm" href="#signin">${t("signin.short")}</a><button class="lang" data-act="lang">${S.lang === "es" ? "English" : "Español"}</button></div></div></header>
   <main id="main" class="wrap land">
     <section class="hero"><div>
       <span class="eyebrow">${t("hero.eyebrow")}</span><h1>${t("hero.title")}</h1><p class="lead">${t("hero.lead")}</p>
       <ol class="steps"><li>${icon("camera")}${t("hero.p1")}</li><li>${icon("check")}${t("hero.p2")}</li><li>${icon("bell")}${t("hero.p3")}</li></ol>
       <p class="note">${icon("shield")} ${t("hero.private")}</p>
     </div>
-    <div class="card signin">
+    <div class="card signin" id="signin">
       <img class="bird" src="/passport/img/pip-hello.svg" alt="" width="96" height="96">
       <h2>${t("signin.title")}</h2><p class="muted">${t("signin.intro")}</p>
       ${st.notReady ? `<p class="banner bad">${t("signin.notReady")}</p>` : ""}
@@ -170,7 +171,26 @@ function vSignin() {
         : `<form data-form="email" class="stack">${inp("email", t("signin.email"), st.email || "", "email", 'autocomplete="email" required')}<button class="btn pri big">${t("signin.send")}</button></form>`}
       ${st.err ? `<p class="err" role="alert">${esc(st.err)}</p>` : ""}
     </div></section>
+    <p class="plansline">${esc(PLANS[S.lang].lead.split(". ")[0])}. <a href="#/plans">${PLANS[S.lang].title} →</a></p>
     <section class="knookband"><img src="/passport/img/flit.svg" alt="" width="80" height="80"><p><b>Knook Hub</b> · ${S.lang === "es" ? "dentro de tu Passport: mantenimiento, garantías, reclamos, reparaciones, repuestos y reemplazos." : "inside your Passport: maintenance, warranties, claims, repairs, parts and replacement."}</p></section>
+  </main>`;
+}
+function vPlans() {
+  const P = PLANS[S.lang], price = (c) => fmtMoney({ amount: c / 100, cur: PLANS.currency }, S.lang);
+  const signedIn = !!S.session;
+  return `<header class="top"><div class="wrap"><a class="brand" href="${signedIn ? "#/" : "/passport/"}"><img src="/passport/img/nook.svg" alt="" width="40" height="40"><span><b>${t("appName")}</b><small>${t("by")}</small></span></a><div class="topr">${signedIn ? `<a class="toplink" href="#/">${t("nav.overview")}</a>` : `<a class="btn pri sm" href="#signin">${t("signin.short")}</a>`}<button class="lang" data-act="lang">${S.lang === "es" ? "English" : "Español"}</button></div></div></header>
+  <main id="main" class="wrap page plans">
+    <div class="phead"><div><h1>${esc(P.title)}</h1><p class="lead">${esc(P.lead)}</p></div></div>
+    ${PLANS.forSale ? "" : `<p class="banner">${esc(P.preview)}</p>`}
+    <div class="tiers">${P.tiers.map((x) => `<section class="card tier t-${x.id}"><span class="chip">${esc(x.tag)}</span><h2>${esc(x.name)}</h2>
+      <p class="price"><b>${x.price ? price(x.price) : PLANS.currency + " 0"}</b>${x.price ? `<small>${P.per.month}</small>` : ""}</p>
+      ${x.yearly ? `<p class="muted small">${esc(P.or.replace("{p}", price(x.yearly) + P.per.year))}</p>` : ""}
+      ${x.price && !PLANS.forSale ? `<p class="muted small">${esc(P.planned)}</p>` : ""}
+      <p>${esc(x.lead)}</p><ul class="ticks">${x.has.map((h) => `<li>${icon("check")}<span>${esc(h)}</span></li>`).join("")}</ul>
+      ${x.id === "free" && !signedIn ? `<a class="btn pri big" href="#signin">${esc(P.signin)}</a>` : ""}</section>`).join("")}</div>
+    <h2>${esc(P.addonsTitle)}</h2><p class="muted">${esc(P.addonsLead)}</p>
+    <div class="addons">${P.addons.map((a) => `<div class="card addon"><div><b>${esc(a.name)}</b><p class="muted">${esc(a.text)}</p>${a.soon ? `<span class="chip">${esc(P.soon)}</span>` : ""}</div><p class="price"><b>${price(a.price)}</b><small>${a.per === "once" ? " " + P.per.once : P.per[a.per]}</small></p></div>`).join("")}</div>
+    <div class="card"><h2>${esc(P.always)}</h2><p>${esc(P.alwaysText)}</p></div>
   </main>`;
 }
 function vOnboard() {
@@ -629,7 +649,7 @@ function vSettings(q) {
   <details><summary>${t("set.activity")}</summary><ul class="audit">${(v.audit || []).slice(-30).reverse().map((a) => `<li>${fmtDT(a.at)} · ${esc(a.op)} ${esc(a.kind)}</li>`).join("")}</ul></details></section>
   <section class="card"><h2>${t("set.export")}</h2><p class="muted">${t("set.exportLead")}</p><button class="btn ghost" data-act="exportAll">${icon("box")} ${t("set.export")}</button></section>
   <section class="card danger"><h2>${t("set.del")}</h2><p>${t("set.delLead", { w: `<b>${t("set.delWord")}</b>` })}</p><form data-form="deleteAll" class="inline"><input name="w" aria-label="${t("set.delWord")}" autocomplete="off"><button class="btn bad">${t("set.del")}</button></form></section>
-  <p><button class="btn ghost" data-act="signout">${t("signin.out")}</button></p>`);
+  <p><a class="btn ghost" href="#/plans">${PLANS[S.lang].title}</a> <button class="btn ghost" data-act="signout">${t("signin.out")}</button></p>`);
 }
 
 // ---------- render ----------
@@ -637,7 +657,8 @@ let rendering = 0;
 async function render() {
   const app = $("#app"), my = ++rendering;
   document.documentElement.lang = S.lang;
-  if (!S.session) { app.innerHTML = vSignin(); return; }
+  if (route().parts[0] === "plans") { app.innerHTML = vPlans(); window.scrollTo(0, 0); return; }
+  if (!S.session) { app.innerHTML = vSignin(); if (location.hash === "#signin") { const f = $("#signin"); f?.scrollIntoView({ block: "start" }); f?.querySelector("input")?.focus({ preventScroll: true }); } return; }
   if (!S.vault) {
     app.innerHTML = `<div class="loading"><img src="/passport/img/pip.svg" alt="" width="80" height="80"><p>${t("loading")}</p></div>`;
     try { await refresh(); } catch (e) { if (!S.session) return render(); app.innerHTML = `<main class="wrap narrow"><div class="card"><p class="err">${esc(e.message)}</p><button class="btn pri" data-act="reload">${t("retry")}</button> <button class="btn ghost" data-act="signout">${t("signin.out")}</button></div></main>`; return; }
@@ -846,6 +867,6 @@ document.addEventListener("submit", (ev) => {
   const btn = form.querySelector("button:not([type=button])"); if (btn) btn.disabled = true;
   Promise.resolve(fn(new FormData(form), form)).catch((e) => { busy(false); toast(e.message || t("err.generic"), true); }).finally(() => { if (btn?.isConnected) btn.disabled = false; });
 });
-window.addEventListener("hashchange", () => { if (!location.hash.startsWith("#/review")) S.review = S.review && location.hash.includes(S.review.docId) ? S.review : null; S.editProt = null; render(); window.scrollTo(0, 0); });
+window.addEventListener("hashchange", () => { if (!location.hash.startsWith("#/review")) S.review = S.review && location.hash.includes(S.review.docId) ? S.review : null; S.editProt = null; render(); if (location.hash !== "#signin") window.scrollTo(0, 0); });
 render.first = true;
 render();
