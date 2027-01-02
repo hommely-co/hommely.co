@@ -121,3 +121,9 @@ dialog{border:0;border-radius:24px;padding:0;max-width:min(560px,calc(100% - 24p
 .addon{display:flex;flex-direction:column;gap:6px;margin:0}.addon p{margin:4px 0}.addon .price b{font-size:1.15rem}
 .small{font-size:.85rem}
 @media (max-width:560px){.topr .toplink{display:none}}
+
+/* home bills and documents */
+.hbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}.hbt{display:grid;gap:4px;align-content:start;justify-items:start;text-align:left;padding:14px;min-height:108px;border-radius:16px;border:1.5px dashed var(--line);background:#fff;color:var(--ink);text-decoration:none}.hbt.has{border:1.5px solid var(--ever2);background:var(--ever-soft)}.hbt:hover{border-color:var(--ever)}.hbt .ic{width:26px;height:26px;color:var(--ever)}.hbt small{color:var(--muted);overflow-wrap:anywhere}
+small.up,.hbt small.up{color:var(--berry);font-weight:700}small.down,.hbt small.down{color:var(--ok);font-weight:700}.bignum{font-family:var(--display);font-size:1.9rem;color:var(--ever)}.bignum small{font-size:1rem;color:var(--muted)}
+.bars{list-style:none;padding:0;margin:10px 0;display:grid;gap:8px}.bars li{display:grid;grid-template-columns:84px 1fr 112px;gap:10px;align-items:center}.bars b{text-align:right}.fld input[type=month]{width:100%;min-height:48px;padding:10px 14px;border:1.5px solid #cdbf9f;border-radius:12px;background:#fff;-webkit-appearance:none;appearance:none}.bm{font-size:.9rem;color:var(--muted)}.bt{height:14px;border-radius:8px;background:#f3ead8;overflow:hidden}.bt i{display:block;height:100%;background:var(--ever2);border-radius:8px}.bx{grid-column:2/-1;display:flex;justify-content:space-between;gap:10px;font-size:.88rem}
+.pre{white-space:pre-line}.hbt b{overflow-wrap:anywhere}button.hbt{font:inherit;cursor:pointer}.card>h2 .ic{display:inline;vertical-align:-3px}

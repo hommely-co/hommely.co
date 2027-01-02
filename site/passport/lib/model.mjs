@@ -2,10 +2,15 @@
 // (netlify/functions/passport.mjs imports this file, so the server always re-checks what the browser sends).
 // Nothing here talks to the network or storage.
 
-export const KINDS = ["property", "item", "document", "policy", "protection", "task", "reminder", "claim"];
+export const KINDS = ["property", "item", "document", "policy", "protection", "task", "reminder", "claim", "account", "card"];
+// Home bills and documents kept with a property. Insurance is a policy, so it isn't repeated here.
+export const HOME_KINDS = ["mortgage", "tax", "water", "gas", "hydro", "wifi", "condo"];
+export const CARD_USES = ["household", "travel", "both"], CARD_NETWORKS = ["Visa", "Mastercard", "Amex", "Discover", "Debit", "Other"];
+export const HOME_POLICIES = ["home", "tenant", "condo"];
+export const HOME_DOCS = ["utility_bill", "mortgage", "property_tax"];
 export const CATEGORIES = ["electronics", "computer", "phone", "appliance", "small_appliance", "furniture", "finish", "jewellery", "bicycle", "vehicle", "tool", "clothing", "art", "sentimental", "outdoor", "other"];
 export const CURRENCIES = ["CAD", "USD", "EUR", "GBP", "MXN", "COP", "ARS", "CLP", "PEN", "BRL", "AUD", "NZD", "CHF", "JPY", "CNY", "INR", "OTHER"];
-export const DOC_KINDS = ["receipt", "invoice", "warranty", "manual", "insurance_policy", "endorsement", "product_photo", "damage_photo", "estimate", "correspondence", "installation", "other"];
+export const DOC_KINDS = ["receipt", "invoice", "warranty", "manual", "insurance_policy", "endorsement", "product_photo", "damage_photo", "estimate", "correspondence", "installation", "utility_bill", "mortgage", "property_tax", "card_benefits", "claim_letter", "other"];
 export const PROTECTION_KINDS = ["product", "installation", "extended", "card", "other"];
 export const POLICY_TYPES = ["home", "tenant", "condo", "vehicle", "travel", "other"];
 export const REMINDER_KINDS = ["warranty", "renewal", "return", "maintenance", "appointment", "claim", "other"];
@@ -27,7 +32,7 @@ export const time = (v) => (typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/
 export function money(v) {
   if (!v || typeof v !== "object") return null;
   const a = typeof v.amount === "number" ? v.amount : Number(String(v.amount ?? "").replace(/[^\d.-]/g, ""));
-  if (!Number.isFinite(a) || a < 0 || a > 1e10 || String(v.amount ?? "") === "") return null;
+  if (!Number.isFinite(a) || a < 0 || a > 1e10 || !/\d/.test(String(v.amount ?? ""))) return null;
   return { amount: Math.round(a * 100) / 100, cur: CURRENCIES.includes(v.cur) ? v.cur : "OTHER" };
 }
 const pick = (v, list, d) => (list.includes(v) ? v : d);
@@ -63,7 +68,16 @@ function contact(c) {
 const contacts = (v) => (Array.isArray(v) ? v.map(contact).filter(Boolean).slice(0, 20) : []);
 
 // ---------- records ----------
+// Anything that looks like a full card number is cut to its last 4 digits before it is stored, wherever it was typed.
+const noPan = (s) => s.replace(/\d(?:[ .-]?\d){12,18}/g, (m) => "•••• " + m.replace(/\D/g, "").slice(-4));
 const CLEAN = {
+  card(r) {
+    return { name: noPan(str(r.name, 80)), network: pick(r.network, CARD_NETWORKS, "Other"), last4: /^\d{4}$/.test(r.last4 || "") ? r.last4 : "", issuer: noPan(str(r.issuer, 80)), use: pick(r.use, CARD_USES, "household"), phone: /\d{13}/.test(String(r.phone || "").replace(/\D/g, "")) ? "" : phone(r.phone), url: url(r.url), benefits: noPan(text(r.benefits, 2000)), notes: noPan(text(r.notes, 1000)), docIds: ids(r.docIds, 50) };
+  },
+  account(r) {
+    const bills = (Array.isArray(r.bills) ? r.bills : []).map((b) => { const use = Number(b?.usage); return { id: isId(b?.id) ? b.id : newId(), month: /^(19|20|21)\d\d-(0[1-9]|1[0-2])$/.test(b?.month || "") ? b.month : "", amount: money(b?.amount), usage: b?.usage !== "" && b?.usage != null && Number.isFinite(use) && use >= 0 ? use : null, unit: str(b?.unit, 12), docId: isId(b?.docId) ? b.docId : "" }; }).filter((b) => b.month && b.amount);
+    return { kind: pick(r.kind, HOME_KINDS, "water"), propertyId: isId(r.propertyId) ? r.propertyId : "", provider: str(r.provider, 120), accountNo: str(r.accountNo, 60), phone: phone(r.phone), url: url(r.url), notes: text(r.notes, 1000), docIds: ids(r.docIds, 300), bills: bills.sort((a, b) => a.month.localeCompare(b.month)).slice(-360) };
+  },
   property(r) {
     const sub = (v) => (Array.isArray(v) ? v.map((x) => ({ id: isId(x?.id) ? x.id : newId(), name: str(x?.name, 80) })).filter((x) => x.name).slice(0, 60) : []);
     return { name: str(r.name, 80) || "Home", kind: pick(r.kind, ["house", "apartment", "condo", "cottage", "rental", "land", "other"], "house"), country: str(r.country, 60), city: str(r.city, 80), address: str(r.address, 200), rooms: sub(r.rooms), projects: sub(r.projects), notes: text(r.notes, 1000) };
@@ -172,8 +186,39 @@ export function missing(item) {
   return m;
 }
 
+// ---------- home bills ----------
+const mainCur = (bills) => { const n = {}; for (const b of bills) n[b.amount.cur] = (n[b.amount.cur] || 0) + 1; return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || ""; };
+const byMonth = (bills) => { const m = new Map(); for (const b of bills) { const r = m.get(b.month) || { month: b.month, amount: 0, usage: 0, unit: "" }; r.amount = Math.round((r.amount + b.amount.amount) * 100) / 100; if (b.usage != null) { r.usage = Math.round((r.usage + b.usage) * 1000) / 1000; r.unit = b.unit; } m.set(b.month, r); } return [...m.values()].sort((a, b) => b.month.localeCompare(a.month)); };
+const monthBack = (m, n) => { const d = new Date(Date.UTC(Number(m.slice(0, 4)), Number(m.slice(5)) - 1 - n, 1)); return d.toISOString().slice(0, 7); };
+// One account: newest month, the calendar month before it (only if there is one) and the same month last year.
+export function billCompare(account) {
+  const cur = mainCur(account.bills || []); if (!cur) return null;
+  const rows = byMonth(account.bills.filter((b) => b.amount.cur === cur)), last = rows[0];
+  return { cur, rows, last, prev: rows.find((r) => r.month === monthBack(last.month, 1)) || null, yearAgo: rows.find((r) => r.month === monthBack(last.month, 12)) || null };
+}
+// Every account of one home, added up by month in its main currency. Currencies are never mixed.
+export function homeTotals(accounts) {
+  const bills = accounts.flatMap((a) => a.bills || []), cur = mainCur(bills);
+  return { cur, rows: byMonth(bills.filter((b) => b.amount.cur === cur)), mixed: bills.some((b) => b.amount.cur !== cur) };
+}
+
+// ---------- where each paper belongs ----------
+// What a paper is linked to decides its section. Not linked to anything yet: "sort".
+export function sortDocs(v) {
+  const where = new Map(), set = (ids, s) => { for (const id of ids || []) if (id && !where.has(id)) where.set(id, s); };
+  for (const c of v.claim) set([...c.docIds, ...(c.timeline || []).map((x) => x.docId)], "claims");
+  for (const a of v.account || []) set([...a.docIds, ...a.bills.map((b) => b.docId)], "home");
+  for (const c of v.card || []) set(c.docIds, c.use === "travel" ? "travelCards" : "cards");
+  for (const p of v.policy) set([...p.docIds, ...(p.versions || []).map((x) => x.docId)], p.type === "travel" ? "travelIns" : HOME_POLICIES.includes(p.type) ? "home" : "insurance");
+  for (const i of v.item) set([...i.docIds, ...i.photos, ...i.history.flatMap((h) => h.docIds)], "belongings");
+  for (const p of v.protection) set(p.docIds, "belongings");
+  const out = { belongings: [], home: [], cards: [], travelCards: [], travelIns: [], insurance: [], claims: [], sort: [] };
+  for (const d of v.document) out[where.get(d.id) || (d.itemIds.length ? "belongings" : "sort")].push(d);
+  return out;
+}
+
 // ---------- the vault ----------
-export const emptyVault = () => ({ v: 1, rev: 0, profile: { lang: "en", tz: "UTC", name: "", notifyEmail: "", emailReminders: false, onboarded: false }, property: [], item: [], document: [], policy: [], protection: [], task: [], reminder: [], claim: [], inbox: [], audit: [] });
+export const emptyVault = () => ({ v: 1, rev: 0, profile: { lang: "en", tz: "UTC", name: "", notifyEmail: "", emailReminders: false, onboarded: false }, property: [], item: [], document: [], policy: [], protection: [], task: [], reminder: [], claim: [], account: [], card: [], inbox: [], audit: [] });
 export function cleanProfile(p = {}) {
   const e = str(p.notifyEmail, 200).toLowerCase();
   return { lang: lang(p.lang), tz: tz(p.tz), name: str(p.name, 100), notifyEmail: /^[^\s@<>,;:"()[\]\\]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(e) ? e : "", emailReminders: bool(p.emailReminders), onboarded: bool(p.onboarded) };
@@ -214,6 +259,9 @@ export function remove(vault, kind, id) {
   for (const p of vault.protection) { p.docIds = drop(p.docIds); p.itemIds = drop(p.itemIds); }
   for (const c of vault.claim) { c.docIds = drop(c.docIds); c.itemIds = drop(c.itemIds); }
   for (const d of vault.document) d.itemIds = drop(d.itemIds);
+  for (const a of vault.account || []) { a.docIds = drop(a.docIds); for (const b of a.bills) if (b.docId === id) b.docId = ""; }
+  for (const c of vault.card || []) c.docIds = drop(c.docIds);
+  if (kind === "property") vault.account = (vault.account || []).filter((a) => a.propertyId !== id);
   if (kind === "item" || kind === "policy" || kind === "protection" || kind === "task" || kind === "claim") vault.reminder = vault.reminder.filter((r) => r.refId !== id);
   return true;
 }

@@ -83,7 +83,7 @@ export async function authorize(acct, token) {
 export async function loadVault(acct) {
   const r = await store().getWithMetadata("v/" + acct, { type: "json" });
   if (!r?.data) return { vault: emptyVault(), etag: null };
-  return { vault: openJSON(acct, "v/" + acct, r.data), etag: r.etag };
+  return { vault: { ...emptyVault(), ...openJSON(acct, "v/" + acct, r.data) }, etag: r.etag }; // older vaults get any list added since
 }
 // Read, change, write back only if nobody else wrote in between.
 export async function changeVault(acct, fn) {
