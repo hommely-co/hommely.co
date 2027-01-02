@@ -129,6 +129,8 @@ export function mergeFamilies(a, { families, familiesGone } = {}, now = Date.now
   return a.families;
 }
 
+// Nook, the Knook Hub character, is Home Passport's face in its emails. PNG, because many mail apps block SVG.
+export const NOOK_IMG = `<img src="https://hommely.co/passport/img/icon-192.png" width="88" height="88" alt="Nook" style="display:block;margin:0 auto 12px;border:0">`;
 export function codeEmail(code, app = "homfetti", lang = "en") {
   if (app === "passport") {
     const es = lang === "es";
@@ -139,7 +141,7 @@ export function codeEmail(code, app = "homfetti", lang = "en") {
     return {
       subject: lines.subject,
       text: `${lines.title}: ${code}\n\n${lines.use}\n\n${lines.ignore}`,
-      html: `<div style="font-family:Arial,sans-serif;background:#f7f1e3;padding:32px 16px;color:#1f3d36;text-align:center"><p style="font-size:14px;font-weight:bold;letter-spacing:2px;color:#2f5d50;margin:0 0 8px">HOMMELY</p><h1 style="font-size:24px;margin:0 0 12px">${lines.title}</h1><p style="font-size:40px;font-weight:bold;letter-spacing:8px;margin:16px 0">${code}</p><p style="font-size:16px">${lines.use}</p><p style="font-size:14px;color:#5b6b66">${lines.ignore}</p></div>`,
+      html: `<div style="font-family:Arial,sans-serif;background:#f7f1e3;padding:32px 16px;color:#1f3d36;text-align:center">${NOOK_IMG}<p style="font-size:14px;font-weight:bold;letter-spacing:2px;color:#2f5d50;margin:0 0 8px">HOMMELY</p><h1 style="font-size:24px;margin:0 0 12px">${lines.title}</h1><p style="font-size:40px;font-weight:bold;letter-spacing:8px;margin:16px 0">${code}</p><p style="font-size:16px">${lines.use}</p><p style="font-size:14px;color:#5b6b66">${lines.ignore}</p></div>`,
     };
   }
   return {
